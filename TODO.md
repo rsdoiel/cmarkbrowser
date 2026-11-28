@@ -5,6 +5,10 @@ Ideas, not quite a roadmap. The design brief is
 `agents/projects/cmarkbrowser/design/cmarkbrowser-design.md` in the Laboratory
 workspace.
 
+## Edit menu (wanted later, 2026-11-28)
+
+- [ ] Build the Edit menu's real content once the menu bar exists (cmarkbrowser DR-0006 gives it one item, Edit this page): **Select** (mark a stretch of the page), **Copy** (the selection to the clipboard) and **Copy as link** (the selection as a Markdown link to this page, or the focused link's address). Not designed: how a terminal program selects text with no mouse (keys to extend by line or word), the clipboard route over SSH (OSC 52) and whether it is allowed, and what Copy as link makes when nothing is selected. File, Edit and Help are the conventional menus, which is why the Edit menu exists before it has much in it.
+
 ## Bug
 
 - [x] The numbered links are really ugly if a table contains links (antenna website homepage is a good example). It also make footnotes/endnotes problematic visually Fixed 2026-11-21: glamour listed table links again under the table and showed `[1][1]`; the renderer now sets `WithInlineTableLinks(true)` (`internal/render/glamour_test.go`). The URL is still printed after link text, in cells too: see the hide-the-URL item.

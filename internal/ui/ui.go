@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/rsdoiel/markdownweb/local"
+	"github.com/rsdoiel/markdownweb/opensearch"
 	"github.com/rsdoiel/markdownweb/page"
 	"net/url"
 	"path/filepath"
@@ -83,6 +84,9 @@ type Model struct {
 	findPrompt bool          // a query is being typed
 	find       string
 	filling    bool // a fill is running
+
+	// the search services the current page offers in its Link headers (DR-0005)
+	services []opensearch.Service
 
 	// an address being typed (o), and the history file (H)
 	addrPrompt bool
@@ -265,6 +269,7 @@ func (m Model) loaded(msg loadMsg) Model {
 		m.offs[m.idx] = m.vp.YOffset()
 	}
 	m.view = msg.v
+	m.services = servicesOf(msg.v.Page)
 	addr := msg.v.Page.URL
 	if msg.idx < 0 {
 		if m.idx+1 < len(m.hist) {
@@ -569,7 +574,12 @@ func (m Model) View() tea.View {
 			foot += "  ] next"
 		}
 	}
-	if m.corpusPath != "" {
+	switch hint := m.searchHint(); {
+	case hint != "" && m.corpusPath != "":
+		foot += "  S " + hint + "  F fill"
+	case hint != "":
+		foot += "  S " + hint
+	case m.corpusPath != "":
 		foot += "  S find  F fill"
 	}
 	foot += "  q quit"

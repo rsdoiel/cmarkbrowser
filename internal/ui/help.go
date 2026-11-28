@@ -1,0 +1,168 @@
+package ui
+
+import (
+	"context"
+	"fmt"
+	"strings"
+
+	"charm.land/bubbles/v2/viewport"
+	tea "charm.land/bubbletea/v2"
+	"github.com/rsdoiel/cmarkbrowser"
+	"github.com/rsdoiel/cmarkbrowser/internal/browse"
+)
+
+// footerLeft is the left end of the footer in every ordinary state (DR-0006 item 7):
+// how to reach the menu and the help, and how to quit, which a clipped footer
+// never loses.
+const footerLeft = ": menu  ? help  q quit"
+
+/** keyHelpRow is a key, or a group of keys, that does something outside the menus.
+ *
+ * Fields:
+ *   Keys     (string)   — how the keys are named in the help
+ *   Does     (string)   — what they do
+ *   Literals ([]string) — the key names the key handler compares against, so a test can
+ *                         tell that every key it handles is in a menu or here
+ *
+ * Example:
+ *   r := keyHelpRow{Keys: "Enter", Does: "follow the focused link", Literals: []string{"enter"}}
+ */
+type keyHelpRow struct {
+	Keys     string
+	Does     string
+	Literals []string
+}
+
+// keyHelp is every key that is not a menu item. The help and a test that reads
+// the key handler's source both use it.
+var keyHelp = []keyHelpRow{
+	{"Tab, Shift+Tab", "move the focus from link to link (between menus while a menu is open)", []string{"tab", "shift+tab"}},
+	{"Enter", "follow the focused link", []string{"enter"}},
+	{"1 to 9, then Enter", "follow a link by its number; Backspace edits the number", []string{"backspace"}},
+	{"Esc", "undo one thing: a typed number, the focus, or the search matches; close a menu or a view", []string{"esc"}},
+	{"Left, Right", "go back and forward in history, as b and f do", []string{"left", "right"}},
+	{"Up, Down, PgUp, PgDn, Space", "scroll the page", nil},
+	{": or Alt+letter", "open the menu bar (Alt+F, E, S, G or H opens that menu)", []string{":"}},
+	{"Ctrl+C", "quit from anywhere", []string{"ctrl+c"}},
+}
+
+// infoKind names the views that replace the page: help, About and License.
+const (
+	infoKeys    = "keys"
+	infoAbout   = "about"
+	infoLicense = "license"
+)
+
+// infoOpen reports whether the help, About or License is showing.
+func (m Model) infoOpen() bool { return m.info.up }
+
+// infoState is the open view: which, and its scrolling text.
+type infoState struct {
+	up    bool
+	kind  string
+	title string
+	vp    viewport.Model
+}
+
+// helpMarkdown is the help: every menu and its items with their keys, then the
+// keys outside the menus. It is made from the same table the menu bar draws.
+func (m Model) helpMarkdown() string {
+	var b strings.Builder
+	b.WriteString("# cmarkbrowser keys\n\n")
+	b.WriteString("Press `:` for the menus, `?` for this help, `Esc` to close either, `q` to quit.\n")
+	for _, md := range m.menuList() {
+		fmt.Fprintf(&b, "\n## %s  (Alt+%s)\n\n", md.Name, strings.ToUpper(string(md.Mnemonic)))
+		for _, it := range md.Items {
+			switch {
+			case it.Sep:
+			case len(it.Sub) > 0:
+				fmt.Fprintf(&b, "- **%s**\n", it.Label)
+				for _, s := range it.Sub {
+					if !s.Sep {
+						fmt.Fprintf(&b, "  - %s  %s\n", s.Label, keyOrNothing(s.Key))
+					}
+				}
+			default:
+				fmt.Fprintf(&b, "- **%s**  %s\n", it.Label, keyOrNothing(it.Key))
+			}
+		}
+	}
+	b.WriteString("\n## Elsewhere\n\n")
+	for _, kh := range keyHelp {
+		fmt.Fprintf(&b, "- `%s`: %s\n", kh.Keys, kh.Does)
+	}
+	return b.String()
+}
+
+func keyOrNothing(k string) string {
+	if k == "" {
+		return ""
+	}
+	return "`" + k + "`"
+}
+
+// infoText is the text of a view, ready to show at the current width.
+func (m Model) infoText(kind string) (title, text string) {
+	switch kind {
+	case infoLicense:
+		return "License", cmarkbrowser.LicenseText
+	case infoAbout:
+		return "About cmarkbrowser", m.renderInfo("about:cmarkbrowser", cmarkbrowser.AboutText)
+	}
+	return "Help: keys", m.renderInfo("help:keys", m.helpMarkdown())
+}
+
+// renderInfo renders Markdown the way a page is, with no links to follow.
+func (m Model) renderInfo(addr, src string) string {
+	v, err := browse.OpenMarkdown(context.Background(), addr, src, m.r, m.width())
+	if err != nil {
+		return src
+	}
+	return v.Display(0)
+}
+
+// openInfo shows the help, About or License in place of the page, closing a menu.
+// It does not touch the history.
+func (m Model) openInfo(kind string) Model {
+	title, text := m.infoText(kind)
+	vp := viewport.New(viewport.WithWidth(m.w), viewport.WithHeight(max(m.h-2, 1)))
+	vp.SetContent(text)
+	m.info = infoState{up: true, kind: kind, title: title, vp: vp}
+	m.menu = menuState{}
+	m.status = ""
+	return m
+}
+
+// reflowInfo draws the open view again after a resize, at the same place.
+func (m Model) reflowInfo() Model {
+	off := m.info.vp.YOffset()
+	m = m.openInfo(m.info.kind)
+	m.info.vp.SetYOffset(off)
+	return m
+}
+
+// infoKey handles a key while the help, About or License is showing: Esc
+// closes it, q and ctrl+c quit, the scroll keys scroll it, and nothing reaches
+// the page.
+func (m Model) infoKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	switch s := msg.String(); s {
+	case "ctrl+c", "q":
+		m.log.Event("quit", "key", s)
+		return m, tea.Quit
+	case "esc":
+		m.info = infoState{}
+	case "home":
+		m.info.vp.GotoTop()
+	case "end":
+		m.info.vp.GotoBottom()
+	case "?", ":", "enter", "tab", "shift+tab", "backspace":
+	default:
+		if strings.HasPrefix(s, "alt+") {
+			return m, nil
+		}
+		var cmd tea.Cmd
+		m.info.vp, cmd = m.info.vp.Update(msg)
+		return m, cmd
+	}
+	return m, nil
+}

@@ -92,6 +92,9 @@ type Model struct {
 	menus []menuDef
 	menu  menuState
 
+	// the help, About or License view that replaces the page (DR-0006 item 6)
+	info infoState
+
 	// an address being typed (o), and the history file (H)
 	addrPrompt bool
 	addr       string
@@ -228,6 +231,9 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.w, m.h = msg.Width, msg.Height
 		m.vp.SetWidth(m.w)
 		m.vp.SetHeight(max(m.h-2, 1))
+		if m.info.up {
+			m = m.reflowInfo()
+		}
 		if m.view != nil {
 			if err := m.view.Rerender(m.r, m.width()); err != nil {
 				m.status = err.Error()
@@ -309,6 +315,9 @@ func (m Model) loaded(msg loadMsg) Model {
 
 // key handles one key press.
 func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	if m.info.up {
+		return m.infoKey(msg)
+	}
 	if m.menu.up {
 		return m.menuKey(msg)
 	}
@@ -345,6 +354,8 @@ func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case s == ":" && m.num == "":
 		return m.openMenu(0), nil
+	case s == "?" && m.num == "":
+		return m.openInfo(infoKeys), nil
 	case strings.HasPrefix(s, "alt+") && m.num == "":
 		if nm, ok := m.altMenu(s); ok {
 			return nm, nil
@@ -578,26 +589,19 @@ func (m Model) View() tea.View {
 			title += "  [file, not downloaded]"
 		}
 	}
-	foot := "Tab focus link  Enter follow  / search  m bookmark  B bookmarks  b back  f forward"
+	foot := footerLeft
 	if m.view != nil {
-		if v := m.view.Page.URLPrev(); v != "" {
-			foot += "  [ prev"
-		}
-		if v := m.view.Page.URLNext(); v != "" {
-			foot += "  ] next"
-		}
+		foot += fmt.Sprintf("  %3.0f%%", m.vp.ScrollPercent()*100)
 	}
-	switch hint := m.searchHint(); {
-	case hint != "" && m.corpusPath != "":
-		foot += "  S " + hint + "  F fill"
-	case hint != "":
-		foot += "  S " + hint
-	case m.corpusPath != "":
-		foot += "  S find  F fill"
-	}
-	foot += "  q quit"
 	if len(m.matches) > 0 {
-		foot = fmt.Sprintf("/%s  %d of %d  n next  N prev  Esc clear", m.pattern, m.cur+1, len(m.matches))
+		foot += fmt.Sprintf("  /%s  %d of %d  n next  N prev  Esc clear", m.pattern, m.cur+1, len(m.matches))
+	}
+	if m.focus != 0 && m.view != nil {
+		for _, l := range m.view.Links {
+			if l.N == m.focus {
+				foot = footerLeft + "  → " + shown(l.URL)
+			}
+		}
 	}
 	switch {
 	case m.findPrompt:
@@ -608,22 +612,17 @@ func (m Model) View() tea.View {
 		foot = "/" + m.query + "▏"
 	case m.status != "":
 		foot = m.status
+	case m.info.up:
+		foot = "Esc close  Up/Down scroll  q quit"
 	case m.menu.up:
 		foot = m.menuFooter()
 	case m.num != "":
 		foot = "link " + m.num + "  (Enter to follow, Esc to cancel)"
 	}
-	if m.focus != 0 && m.status == "" && m.num == "" && m.view != nil {
-		for _, l := range m.view.Links {
-			if l.N == m.focus {
-				foot = "→ " + shown(l.URL)
-			}
-		}
-	}
-	if m.view != nil && m.status == "" && m.num == "" && !m.prompt && !m.addrPrompt && !m.findPrompt && !m.menu.up {
-		foot = fmt.Sprintf("%3.0f%%  %s", m.vp.ScrollPercent()*100, foot)
-	}
 	body := m.vp.View()
+	if m.info.up {
+		title, body = m.info.title, m.info.vp.View()
+	}
 	if m.menu.up {
 		title = m.barLine()
 		body = overlay(body, m.dropdown(m.w), m.w)

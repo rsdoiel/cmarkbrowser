@@ -309,10 +309,14 @@ func TestTabShiftTabLeftAndRightMoveBetweenMenusAndWrap(t *testing.T) {
 	m, _ = pk(t, m, "right")
 	want("Go")
 	m, _ = pk(t, m, "tab")
+	want("Help")
+	m, _ = pk(t, m, "tab")
 	want("File") // wraps
 	m, _ = pk(t, m, "shift+tab")
-	want("Go") // wraps back
+	want("Help") // wraps back
 	m, _ = pk(t, m, "left")
+	want("Go")
+	m, _ = pk(t, m, "shift+tab")
 	want("Search")
 	m, _ = pk(t, m, "shift+tab")
 	want("Edit")

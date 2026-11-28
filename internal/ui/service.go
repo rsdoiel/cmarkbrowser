@@ -2,7 +2,6 @@ package ui
 
 import (
 	"net/url"
-	"strings"
 
 	"github.com/rsdoiel/markdownweb/opensearch"
 	"github.com/rsdoiel/markdownweb/page"
@@ -29,25 +28,4 @@ func servicesOf(p *page.Page) []opensearch.Service {
 		return nil
 	}
 	return opensearch.FromLinks(p.Links, opensearch.Policy{Origin: u.Scheme + "://" + u.Host, AnyOrigin: true})
-}
-
-// searchHint is what the footer's S key says when the page offers a service:
-// "search TITLE", the title being the link's, else the service's host; a
-// service on another origin also names its host. "" when there is none.
-func (m Model) searchHint() string {
-	if len(m.services) == 0 {
-		return ""
-	}
-	s := m.services[0]
-	host := ""
-	if u, err := url.Parse(s.Description); err == nil {
-		host = u.Host
-	}
-	name := strings.TrimSpace(s.Title)
-	if name == "" {
-		name = host
-	} else if s.CrossOrigin {
-		name += " (" + host + ")"
-	}
-	return "search " + name
 }

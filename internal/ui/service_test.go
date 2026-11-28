@@ -88,32 +88,11 @@ func TestAPageWithTheLinkHeaderOffersAServiceAndTheFooterSaysSo(t *testing.T) {
 	if sv.Title != "Wren" || sv.Description != s.URL+"/opensearch.xml" || sv.CrossOrigin {
 		t.Errorf("service: %#v", sv)
 	}
-	if f := footer(m); !strings.Contains(f, "S search Wren") || strings.Contains(f, "S find") {
-		t.Errorf("footer: %q", f)
+	if f := footer(m); strings.Contains(f, "S search") {
+		t.Errorf("the footer hints at search: %q", f)
 	}
 	if s.total() != 1 || s.hits("/a.md") != 1 {
 		t.Errorf("the page cost %d requests (%v); the hint must cost none", s.total(), s.paths)
-	}
-}
-
-func TestTheHintKeepsFillWhenThereIsACorpus(t *testing.T) {
-	s := newSearchSite(t, map[string]string{"/a.md": descLink})
-	m := New(s.URL+"/a.md", render.Glamour{Style: "notty"})
-	m = withCorpus(m, corpusFile(t))
-	m = drive(t, m, m.Init())
-	next, _ := m.Update(tea_size())
-	f := footer(next.(Model))
-	if !strings.Contains(f, "S search Wren") || !strings.Contains(f, "F fill") {
-		t.Errorf("footer: %q", f)
-	}
-}
-
-func TestWithoutATitleTheHintNamesTheHost(t *testing.T) {
-	s := newSearchSite(t, map[string]string{"/a.md": `</opensearch.xml>; rel="search"; type="application/opensearchdescription+xml"`})
-	m := openAt(t, s.URL+"/a.md")
-	host := strings.TrimPrefix(s.URL, "http://")
-	if f := footer(m); !strings.Contains(f, "S search "+host) {
-		t.Errorf("footer: %q", f)
 	}
 }
 
@@ -122,16 +101,6 @@ func TestAPageWithoutTheHeaderOffersNoServiceAndTheFooterIsAsBefore(t *testing.T
 	m := openAt(t, s.URL+"/a.md")
 	if len(m.services) != 0 {
 		t.Errorf("services: %#v", m.services)
-	}
-	if f := footer(m); strings.Contains(f, "S search") || strings.Contains(f, "S find") {
-		t.Errorf("footer: %q", f)
-	}
-	m2 := New(s.URL+"/a.md", render.Glamour{Style: "notty"})
-	m2 = withCorpus(m2, corpusFile(t))
-	m2 = drive(t, m2, m2.Init())
-	next, _ := m2.Update(tea_size())
-	if f := footer(next.(Model)); !strings.Contains(f, "S find  F fill") {
-		t.Errorf("with a corpus the footer is DR-0003's: %q", f)
 	}
 }
 
@@ -147,12 +116,12 @@ func TestTheHintGoesWhenTheReaderLeavesAndComesBackWithThePage(t *testing.T) {
 	s := newSearchSite(t, map[string]string{"/a.md": descLink})
 	m := openAt(t, s.URL+"/a.md")
 	m = press(t, m, "1", "enter") // plain.md has no header
-	if len(m.services) != 0 || strings.Contains(footer(m), "S search") {
-		t.Errorf("hint stayed: %#v / %q", m.services, footer(m))
+	if len(m.services) != 0 {
+		t.Errorf("the service stayed: %#v", m.services)
 	}
 	m = press(t, m, "b")
-	if len(m.services) != 1 || !strings.Contains(footer(m), "S search Wren") {
-		t.Errorf("hint did not come back: %#v / %q", m.services, footer(m))
+	if len(m.services) != 1 {
+		t.Errorf("the service did not come back: %#v", m.services)
 	}
 }
 
@@ -162,31 +131,13 @@ func TestAServiceOnAnotherOriginIsKnownAndNamedWithItsHost(t *testing.T) {
 	if len(m.services) != 1 || !m.services[0].CrossOrigin {
 		t.Fatalf("services: %#v", m.services)
 	}
-	if f := footer(m); !strings.Contains(f, "S search Provider (search.example)") {
-		t.Errorf("footer: %q", f)
-	}
 }
 
 func TestTheFirstOfSeveralServicesIsTheOneShown(t *testing.T) {
 	s := newSearchSite(t, map[string]string{"/a.md": descLink + `, </two.xml>; rel="search"; type="application/opensearchdescription+xml"; title="Second"`})
 	m := openAt(t, s.URL+"/a.md")
-	if len(m.services) != 2 || !strings.Contains(footer(m), "S search Wren") || strings.Contains(footer(m), "Second") {
-		t.Errorf("%#v / %q", m.services, footer(m))
-	}
-}
-
-func TestAHostileTitleIsShownAsTextNeverAsControlOrMarkup(t *testing.T) {
-	// U+0085 is a C1 control; the header carries it as UTF-8
-	s := newSearchSite(t, map[string]string{"/a.md": "</opensearch.xml>; rel=\"search\"; type=\"application/opensearchdescription+xml\"; title=\"re\u0085d<b>x</b>\u009b[31m\""})
-	m := openAt(t, s.URL+"/a.md")
-	f := footer(m)
-	for _, r := range f {
-		if r < 0x20 && r != '\t' || (r >= 0x7f && r <= 0x9f) {
-			t.Fatalf("control character %U in the footer %q", r, f)
-		}
-	}
-	if !strings.Contains(f, "S search re") {
-		t.Errorf("footer: %q", f)
+	if len(m.services) != 2 || m.services[0].Title != "Wren" || m.services[1].Title != "Second" {
+		t.Errorf("the first service should be first: %#v", m.services)
 	}
 }
 

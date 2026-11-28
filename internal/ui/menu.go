@@ -154,6 +154,11 @@ func defaultMenus() []menuDef {
 				return ""
 			}},
 		}},
+		{Name: "Help", Mnemonic: 'h', Items: []menuItem{
+			{Label: "Keys", Mnemonic: 'k', Key: "?"},
+			{Label: "License", Mnemonic: 'l', Run: func(m Model) (tea.Model, tea.Cmd) { return m.openInfo(infoLicense), nil }},
+			{Label: "About cmarkbrowser", Mnemonic: 'a', Run: func(m Model) (tea.Model, tea.Cmd) { return m.openInfo(infoAbout), nil }},
+		}},
 	}
 }
 
@@ -377,6 +382,8 @@ func (m Model) menuKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			}
 		}
 		return m, nil
+	case s == "?":
+		return m.openInfo(infoKeys), nil
 	case s == "tab":
 		return m.otherMenu(1), nil
 	case s == "shift+tab":

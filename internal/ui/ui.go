@@ -88,6 +88,10 @@ type Model struct {
 	// the search services the current page offers in its Link headers (DR-0005)
 	services []opensearch.Service
 
+	// the menu bar (DR-0006): nil menus means defaultMenus
+	menus []menuDef
+	menu  menuState
+
 	// an address being typed (o), and the history file (H)
 	addrPrompt bool
 	addr       string
@@ -305,6 +309,9 @@ func (m Model) loaded(msg loadMsg) Model {
 
 // key handles one key press.
 func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	if m.menu.up {
+		return m.menuKey(msg)
+	}
 	if m.findPrompt {
 		return m.findKey(msg)
 	}
@@ -336,6 +343,12 @@ func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 		m.num, m.status = "", ""
 		return m, nil
+	case s == ":" && m.num == "":
+		return m.openMenu(0), nil
+	case strings.HasPrefix(s, "alt+") && m.num == "":
+		if nm, ok := m.altMenu(s); ok {
+			return nm, nil
+		}
 	case s == "S" && m.num == "":
 		return m.openFindPrompt(), nil
 	case s == "F" && m.num == "":
@@ -595,6 +608,8 @@ func (m Model) View() tea.View {
 		foot = "/" + m.query + "▏"
 	case m.status != "":
 		foot = m.status
+	case m.menu.up:
+		foot = m.menuFooter()
 	case m.num != "":
 		foot = "link " + m.num + "  (Enter to follow, Esc to cancel)"
 	}
@@ -605,10 +620,15 @@ func (m Model) View() tea.View {
 			}
 		}
 	}
-	if m.view != nil && m.status == "" && m.num == "" && !m.prompt && !m.addrPrompt && !m.findPrompt {
+	if m.view != nil && m.status == "" && m.num == "" && !m.prompt && !m.addrPrompt && !m.findPrompt && !m.menu.up {
 		foot = fmt.Sprintf("%3.0f%%  %s", m.vp.ScrollPercent()*100, foot)
 	}
-	v := tea.NewView(clip(title, m.w) + "\n" + m.vp.View() + "\n" + clip(foot, m.w))
+	body := m.vp.View()
+	if m.menu.up {
+		title = m.barLine()
+		body = overlay(body, m.dropdown(m.w), m.w)
+	}
+	v := tea.NewView(clip(title, m.w) + "\n" + body + "\n" + clip(foot, m.w))
 	v.AltScreen = true
 	return v
 }

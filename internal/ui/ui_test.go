@@ -505,7 +505,7 @@ func TestSlashOpensThePromptAndKeysGoToIt(t *testing.T) {
 	m := openSearch(t)
 	m = typeQuery(t, m, "q1")
 	out := m.View().Content
-	if !strings.Contains(out, "/q1") {
+	if !strings.Contains(out, "search page: q1") {
 		t.Errorf("prompt not shown:\n%s", out)
 	}
 	// q did not quit and digits did not become a link number

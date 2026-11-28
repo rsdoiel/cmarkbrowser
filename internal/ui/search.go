@@ -59,9 +59,16 @@ func (m Model) promptKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 	case s == "esc":
 		m.prompt, m.query, m.status = false, "", ""
+	case s == "tab":
+		return m.cycleTarget(1), nil
+	case s == "shift+tab":
+		return m.cycleTarget(-1), nil
 	case s == "enter":
 		pattern := m.query
 		m.prompt, m.query, m.status = false, "", ""
+		if pattern != "" {
+			m.lastTarget = targetPage
+		}
 		if pattern == "" {
 			pattern = m.last
 		}

@@ -76,12 +76,17 @@ func (m Model) findKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 	case s == "esc":
 		m.findPrompt, m.find, m.status = false, "", ""
+	case s == "tab":
+		return m.cycleTarget(1), nil
+	case s == "shift+tab":
+		return m.cycleTarget(-1), nil
 	case s == "enter":
 		q := strings.TrimSpace(m.find)
 		m.findPrompt, m.find = false, ""
 		if q == "" {
 			return m, nil
 		}
+		m.lastTarget = targetLibrary
 		m.log.Event("search.corpus", "query", q)
 		m.busy, m.status = true, "searching"
 		return m, m.load(corpusScheme+url.QueryEscape(q), -1, "search")

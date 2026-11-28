@@ -85,7 +85,7 @@ func TestPromptsStillTakeTheWholeFooter(t *testing.T) {
 		t.Errorf("footer %q", f)
 	}
 	m, _ = pk(t, m, "esc", "/", "q")
-	if f := footerOf(m); !strings.HasPrefix(f, "/q") {
+	if f := footerOf(m); !strings.HasPrefix(f, "search page: q") {
 		t.Errorf("footer %q", f)
 	}
 }

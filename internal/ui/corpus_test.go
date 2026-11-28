@@ -214,19 +214,19 @@ func TestAHostileSnippetMakesNoLinkImageHeadingOrHTML(t *testing.T) {
 func TestSearchIsOffWithoutACorpusAndSaysWhatIsMissing(t *testing.T) {
 	srv, _ := tocUISite(t)
 	m := openTOC(t, srv, "/p/b.md") // no WithCorpus: -no-corpus
-	m = press(t, m, "S")
-	if m.findPrompt || !strings.Contains(m.status, "search is off") {
-		t.Errorf("status %q", m.status)
+	m = press(t, m, "S")            // DR-0007: Page is always a target, so S opens it; the corpus is not
+	if m.findPrompt || m.searchTarget() != "page" {
+		t.Errorf("target %q", m.searchTarget())
 	}
-	m = press(t, m, "F")
+	m = press(t, m, "esc", "F")
 	if !strings.Contains(m.status, "search is off") {
 		t.Errorf("status %q", m.status)
 	}
 	missing := filepath.Join(t.TempDir(), "none.db")
 	m = withCorpus(openTOC(t, srv, "/p/b.md"), missing)
 	m = press(t, m, "S")
-	if m.findPrompt || !strings.Contains(m.status, "no corpus at "+missing) || !strings.Contains(m.status, "F") {
-		t.Errorf("status %q", m.status)
+	if m.findPrompt || m.searchTarget() != "page" {
+		t.Errorf("a corpus that is not there is no target: %q", m.searchTarget())
 	}
 	if _, err := os.Stat(missing); err == nil {
 		t.Error("a search created the corpus")

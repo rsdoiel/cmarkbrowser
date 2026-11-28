@@ -122,7 +122,7 @@ func defaultMenus() []menuDef {
 			}},
 		}},
 		{Name: "Search", Mnemonic: 's', Items: []menuItem{
-			{Label: "Search…", Mnemonic: 's', Key: "S", Enabled: noCorpus},
+			{Label: "Search…", Mnemonic: 's', Key: "S"},
 			{Label: "Find in This Page…", Mnemonic: 'f', Key: "/"},
 			{Label: "Next Match", Mnemonic: 'n', Key: "n", Enabled: noMatches},
 			{Label: "Previous Match", Mnemonic: 'p', Key: "N", Enabled: noMatches},

@@ -81,8 +81,18 @@ type Model struct {
 	corpusUA   string        // the User-Agent a fill sends
 	fillBatch  int           // pages one F asks about
 	fillPause  time.Duration // between requests of a fill
-	findPrompt bool          // a query is being typed
+	findPrompt bool          // a query for the library is being typed
 	find       string
+	libSets    int // sets in the corpus, for the library prompt
+
+	// the search prompt's other targets (DR-0007): the service, the last target used,
+	// the origins the reader allowed in this run, and the descriptions fetched
+	svcPrompt  bool
+	svc        string
+	lastTarget string
+	allowed    map[string]bool
+	descs      *descCache
+	ask        askState
 	filling    bool // a fill is running
 
 	// the search services the current page offers in its Link headers (DR-0005)
@@ -123,7 +133,7 @@ type Model struct {
  *   m := ui.New("https://x.org/a.md", render.Glamour{Style: "dark"})
  */
 func New(start string, r render.Renderer) Model {
-	return Model{r: r, start: start, idx: -1, w: 80, h: 24, localOK: map[string]bool{}, rooted: map[string]bool{}, toc: toc.NewFinder(), probe: newProber(), vp: viewport.New(viewport.WithWidth(80), viewport.WithHeight(22))}
+	return Model{r: r, start: start, idx: -1, w: 80, h: 24, allowed: map[string]bool{}, descs: newDescCache(), localOK: map[string]bool{}, rooted: map[string]bool{}, toc: toc.NewFinder(), probe: newProber(), vp: viewport.New(viewport.WithWidth(80), viewport.WithHeight(22))}
 }
 
 /** WithDebug returns the browser with a debug logger: every key, load, status
@@ -321,6 +331,12 @@ func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	if m.menu.up {
 		return m.menuKey(msg)
 	}
+	if m.ask.up {
+		return m.askKey(msg)
+	}
+	if m.svcPrompt {
+		return m.svcKey(msg)
+	}
 	if m.findPrompt {
 		return m.findKey(msg)
 	}
@@ -361,7 +377,7 @@ func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			return nm, nil
 		}
 	case s == "S" && m.num == "":
-		return m.openFindPrompt(), nil
+		return m.startSearch(), nil
 	case s == "F" && m.num == "":
 		return m.startFill()
 	case s == "m" && m.num == "":
@@ -375,7 +391,7 @@ func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case s == "B" && m.num == "":
 		return m.openBookmarks()
 	case s == "/" && m.num == "":
-		return m.openPrompt(), nil
+		return m.openSearchOn(targetPage, ""), nil
 	case s == "n" && m.num == "":
 		return m.nextMatch(1), nil
 	case s == "N" && m.num == "":
@@ -604,12 +620,12 @@ func (m Model) View() tea.View {
 		}
 	}
 	switch {
-	case m.findPrompt:
-		foot = "search corpus: " + m.find + "▏"
+	case m.ask.up:
+		foot = "search is on " + m.ask.host + "; send queries there? (y/n)"
+	case m.findPrompt, m.prompt, m.svcPrompt:
+		foot = m.searchFooter()
 	case m.addrPrompt:
 		foot = "open: " + m.addr + "▏"
-	case m.prompt:
-		foot = "/" + m.query + "▏"
 	case m.status != "":
 		foot = m.status
 	case m.info.up:

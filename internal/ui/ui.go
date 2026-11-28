@@ -89,6 +89,11 @@ type Model struct {
 	// the origins the reader allowed in this run, and the descriptions fetched
 	svcPrompt  bool
 	svc        string
+	sitePrompt bool
+	siteText   string
+	siteHeld   bool   // the Library holds this site's set, for the prompt
+	ctxOrigin  string // the web site the search targets are about: the page's, kept on a results page
+	probes     *probes
 	lastTarget string
 	allowed    map[string]bool
 	descs      *descCache
@@ -133,7 +138,7 @@ type Model struct {
  *   m := ui.New("https://x.org/a.md", render.Glamour{Style: "dark"})
  */
 func New(start string, r render.Renderer) Model {
-	return Model{r: r, start: start, idx: -1, w: 80, h: 24, allowed: map[string]bool{}, descs: newDescCache(), localOK: map[string]bool{}, rooted: map[string]bool{}, toc: toc.NewFinder(), probe: newProber(), vp: viewport.New(viewport.WithWidth(80), viewport.WithHeight(22))}
+	return Model{r: r, start: start, idx: -1, w: 80, h: 24, allowed: map[string]bool{}, descs: newDescCache(), probes: newProbes(), localOK: map[string]bool{}, rooted: map[string]bool{}, toc: toc.NewFinder(), probe: newProber(), vp: viewport.New(viewport.WithWidth(80), viewport.WithHeight(22))}
 }
 
 /** WithDebug returns the browser with a debug logger: every key, load, status
@@ -260,6 +265,8 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.tocAnswered(msg)
 	case fillMsg:
 		return m.fillDone(msg), nil
+	case probeMsg:
+		return m.probed(msg), nil
 	case tea.KeyPressMsg:
 		return m.key(msg)
 	}
@@ -289,7 +296,13 @@ func (m Model) loaded(msg loadMsg) Model {
 		m.offs[m.idx] = m.vp.YOffset()
 	}
 	m.view = msg.v
-	m.services = servicesOf(msg.v.Page)
+	if !isCorpusAddr(msg.v.Page.URL) { // a results page made here belongs to the site it was made for
+		m.services = servicesOf(msg.v.Page)
+		m.ctxOrigin = ""
+		if offersService(msg.v.Page.URL) {
+			m.ctxOrigin = originOf(msg.v.Page.URL)
+		}
+	}
 	addr := msg.v.Page.URL
 	if msg.idx < 0 {
 		if m.idx+1 < len(m.hist) {
@@ -337,6 +350,9 @@ func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	if m.svcPrompt {
 		return m.svcKey(msg)
 	}
+	if m.sitePrompt {
+		return m.sitePromptKey(msg)
+	}
 	if m.findPrompt {
 		return m.findKey(msg)
 	}
@@ -377,7 +393,8 @@ func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			return nm, nil
 		}
 	case s == "S" && m.num == "":
-		return m.startSearch(), nil
+		nm := m.startSearch()
+		return nm, nm.probeCmd()
 	case s == "F" && m.num == "":
 		return m.startFill()
 	case s == "m" && m.num == "":
@@ -622,7 +639,7 @@ func (m Model) View() tea.View {
 	switch {
 	case m.ask.up:
 		foot = "search is on " + m.ask.host + "; send queries there? (y/n)"
-	case m.findPrompt, m.prompt, m.svcPrompt:
+	case m.findPrompt, m.prompt, m.svcPrompt, m.sitePrompt:
 		foot = m.searchFooter()
 	case m.addrPrompt:
 		foot = "open: " + m.addr + "▏"

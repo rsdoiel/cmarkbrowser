@@ -80,6 +80,8 @@ github.com/rsdoiel/cmarkfind v0.0.2-0.20261128043841-e1ad695fc6ab h1:xu8WywE9sau
 github.com/rsdoiel/cmarkfind v0.0.2-0.20261128043841-e1ad695fc6ab/go.mod h1:70PUTgyoF6e9sSQ/YCSm6yMVhPTqFh2r7v6LWksT6bM=
 github.com/rsdoiel/cmarkfind v0.0.2-0.20261128214506-d2d2149c6c38 h1:cqoI0MSlfzWGFe4M5hjRUeMT/8BCrwnvFOBG0KpoSxo=
 github.com/rsdoiel/cmarkfind v0.0.2-0.20261128214506-d2d2149c6c38/go.mod h1:AEiCCOV4YMu/H6yr6OkLactdmx9/waO1PS7Z8ZoolIY=
+github.com/rsdoiel/cmarkfind v0.0.2-0.20261128220727-c5bf12986c68 h1:MaKwab5qSS/BE3uDccAXdbXw5nfQu6tNU3tTbRB6MO8=
+github.com/rsdoiel/cmarkfind v0.0.2-0.20261128220727-c5bf12986c68/go.mod h1:AEiCCOV4YMu/H6yr6OkLactdmx9/waO1PS7Z8ZoolIY=
 github.com/rsdoiel/frontmatter v0.0.1 h1:cSAwuuOC1n3OG1W8BzyirqSE7Ee8PM5MlL7bgXrHAco=
 github.com/rsdoiel/frontmatter v0.0.1/go.mod h1:EzaB3V/d6vlxOsAubcX5hH4bTGYuLEPhq72iyu8bhVY=
 github.com/rsdoiel/markdownweb v0.0.6 h1:q7mXRWd1N9gbWHZpNvZTkce1y+yn1fHZ4eqB/9rVWaw=

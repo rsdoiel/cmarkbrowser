@@ -3,7 +3,6 @@ package ui
 import (
 	"context"
 	"fmt"
-	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -11,8 +10,6 @@ import (
 	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/rsdoiel/cmarkbrowser/internal/browse"
-	"github.com/rsdoiel/cmarkbrowser/internal/results"
 	"github.com/rsdoiel/cmarkfind/corpus"
 	"github.com/rsdoiel/markdownweb/debuglog"
 	"github.com/rsdoiel/markdownweb/fetch"
@@ -89,7 +86,11 @@ func (m Model) findKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.lastTarget = targetLibrary
 		m.log.Event("search.corpus", "query", q)
 		m.busy, m.status = true, "searching"
-		return m, m.load(corpusScheme+url.QueryEscape(q), -1, "search")
+		origin := ""
+		if m.siteIndexKnown() {
+			origin = m.pageOrigin()
+		}
+		return m, m.load(searchAddr(libScheme, q, origin), -1, "search")
 	case s == "backspace":
 		if m.find == "" {
 			m.findPrompt = false
@@ -103,36 +104,6 @@ func (m Model) findKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.find += msg.Text
 	}
 	return m, nil
-}
-
-// searchPage makes the command that runs the query an address names and shows
-// the results as a page. Going back to a results page runs it again.
-func (m Model) searchPage(addr string, idx int) tea.Cmd {
-	r, width, log, path := m.r, m.width(), m.log, m.corpusPath
-	log.Event("load.start", "addr", addr, "idx", idx, "why", "search")
-	return func() tea.Msg {
-		t0 := time.Now()
-		fail := func(err error) tea.Msg { return loadMsg{err: err, addr: addr, idx: idx, took: time.Since(t0)} }
-		q, err := url.QueryUnescape(strings.TrimPrefix(addr, corpusScheme))
-		if err != nil || path == "" {
-			return fail(fmt.Errorf("not a search address: %s", addr))
-		}
-		if _, err := os.Stat(path); err != nil {
-			return fail(fmt.Errorf("no corpus at %s", path))
-		}
-		db, err := corpus.Open(path)
-		if err != nil {
-			return fail(err)
-		}
-		defer db.Close()
-		ctx := debuglog.WithContext(context.Background(), log)
-		res, err := db.Search(ctx, q, maxHits)
-		if err != nil {
-			return fail(err)
-		}
-		v, err := browse.OpenMarkdown(ctx, addr, results.Page(q, res), r, width)
-		return loadMsg{v: v, err: err, addr: addr, idx: idx, took: time.Since(t0)}
-	}
 }
 
 func plural(n int, one, many string) string {

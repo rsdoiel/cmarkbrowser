@@ -241,8 +241,8 @@ func TestAnEmptyQueryDoesNothingOnAnyTarget(t *testing.T) {
 		}
 		m, _ = pk(t, m, "S", "tab", "enter") // the next target, empty
 	}
-	if s.total() != 1 { // only the home page
-		t.Errorf("the service was asked %d times: %v", s.total(), s.paths)
+	if s.hits("/search") != 0 || s.hits("/opensearch.xml") != 0 { // an empty query sent nothing to the service
+		t.Errorf("the service was asked: %v", s.paths)
 	}
 }
 
@@ -346,6 +346,10 @@ func TestTheServicePromptNamesTheServiceAndWhereTheQueryGoes(t *testing.T) {
 func TestTheCorpusSearchOfDR0003IsTheLibraryTarget(t *testing.T) {
 	m, _ := fillAll(t)
 	m, _ = pk(t, m, "S")
+	// the corpus holds this site's set, so Site is available and comes first (DR-0007 item 3)
+	for i := 0; i < 4 && target(m) != "library"; i++ {
+		m, _ = pk(t, m, "tab")
+	}
 	if target(m) != "library" {
 		t.Fatalf("target %q", target(m))
 	}

@@ -72,6 +72,8 @@ func (m Model) searchTarget() string {
 		return targetLibrary
 	case m.svcPrompt:
 		return targetService
+	case m.sitePrompt:
+		return targetSite
 	}
 	return ""
 }
@@ -93,10 +95,12 @@ func (m Model) targetAvailable(t string) bool {
 	switch t {
 	case targetPage:
 		return true
+	case targetSite:
+		return m.siteSearchable()
 	case targetLibrary:
-		return m.libraryAvailable()
+		return m.libraryAvailable() || m.siteIndexKnown()
 	case targetService:
-		return len(m.services) > 0
+		return len(m.allServices()) > 0
 	}
 	return false
 }
@@ -121,6 +125,8 @@ func (m Model) searchText() string {
 		return m.find
 	case m.svcPrompt:
 		return m.svc
+	case m.sitePrompt:
+		return m.siteText
 	}
 	return ""
 }
@@ -130,6 +136,7 @@ func (m Model) closeSearch() Model {
 	m.prompt, m.query = false, ""
 	m.findPrompt, m.find = false, ""
 	m.svcPrompt, m.svc = false, ""
+	m.sitePrompt, m.siteText = false, ""
 	return m
 }
 
@@ -149,6 +156,9 @@ func (m Model) openSearchOn(t, text string) Model {
 		m.libSets = m.librarySets()
 	case targetService:
 		m.svcPrompt, m.svc = true, text
+	case targetSite:
+		m.sitePrompt, m.siteText = true, text
+		m.siteHeld = m.libraryHolds(siteSetName(m.pageOrigin()))
 	}
 	return m
 }
@@ -184,6 +194,12 @@ func (m Model) cycleTarget(dir int) Model {
 
 // librarySets is how many sets the corpus holds, for the prompt.
 func (m Model) librarySets() int {
+	if !m.libraryAvailable() {
+		if m.siteIndexKnown() {
+			return 1
+		}
+		return 0
+	}
 	db, err := corpus.Open(m.corpusPath)
 	if err != nil {
 		return 0
@@ -193,18 +209,33 @@ func (m Model) librarySets() int {
 	if err != nil {
 		return 0
 	}
-	return len(sets)
+	n := len(sets)
+	if m.siteIndexKnown() {
+		held := false
+		for _, s := range sets {
+			held = held || s.Name == siteSetName(m.pageOrigin())
+		}
+		if !held {
+			n++ // the site's published index, searched with them
+		}
+	}
+	return n
 }
 
 // searchFooter is the prompt shown in place of the footer.
 func (m Model) searchFooter() string {
 	switch {
 	case m.prompt:
-		return "search page: " + m.query + "▏"
+		return "search page: " + m.query + "▏" + m.checkingNote()
 	case m.findPrompt:
-		return fmt.Sprintf("search library (%d %s): %s▏", m.libSets, plural(m.libSets, "set", "sets"), m.find)
+		return fmt.Sprintf("search library (%d %s): %s▏", m.libSets, plural(m.libSets, "set", "sets"), m.find) + m.checkingNote()
 	case m.svcPrompt:
-		return "search service (" + m.serviceLabel() + "): " + m.svc + "▏"
+		return "search service (" + m.serviceLabel() + "): " + m.svc + "▏" + m.checkingNote()
+	case m.sitePrompt:
+		if m.siteHeld {
+			return "search site (" + hostOf(m.pageOrigin()) + ", in your library): " + m.siteText + "▏"
+		}
+		return "search site (index of " + hostOf(m.pageOrigin()) + ", fetched as needed): " + m.siteText + "▏"
 	}
 	return ""
 }
@@ -212,11 +243,12 @@ func (m Model) searchFooter() string {
 // serviceLabel names the first service for the prompt: its title and host,
 // the host alone when it has no title.
 func (m Model) serviceLabel() string {
-	if len(m.services) == 0 {
+	all := m.allServices()
+	if len(all) == 0 {
 		return ""
 	}
-	s := m.services[0]
-	host := hostOf(s.Description)
+	s := all[0]
+	host := serviceHost(s)
 	if t := strings.TrimSpace(s.Title); t != "" {
 		return t + ", " + host
 	}
@@ -272,13 +304,14 @@ func (m Model) svcKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 // service is on another origin that has not been allowed in this run.
 func (m Model) runService(q string) (tea.Model, tea.Cmd) {
 	m = m.closeSearch()
-	if q == "" || len(m.services) == 0 || m.view == nil {
+	all := m.allServices()
+	if q == "" || len(all) == 0 || m.view == nil {
 		return m, nil
 	}
 	m.lastTarget = targetService
-	sv := m.services[0]
-	if sv.CrossOrigin && !m.allowed[originOf(sv.Description)] {
-		m.ask = askState{up: true, query: q, origin: originOf(sv.Description), host: hostOf(sv.Description)}
+	sv := all[0]
+	if sv.CrossOrigin && !m.allowed[serviceOrigin(sv)] {
+		m.ask = askState{up: true, query: q, origin: serviceOrigin(sv), host: serviceHost(sv)}
 		return m, nil
 	}
 	return m.sendService(q, sv)
@@ -302,10 +335,11 @@ func (m Model) askKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		a := m.ask
 		m.ask = askState{}
 		m.allowed[a.origin] = true
-		if len(m.services) == 0 {
+		all := m.allServices()
+		if len(all) == 0 {
 			return m, nil
 		}
-		return m.sendService(a.query, m.services[0])
+		return m.sendService(a.query, all[0])
 	case "n", "N", "esc":
 		a := m.ask
 		m.ask = askState{}
@@ -319,12 +353,19 @@ func (m Model) askKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 // ordinary page, so it has numbered links and an entry in history.
 func (m Model) serviceCmd(q string, sv opensearch.Service) tea.Cmd {
 	descs, log := m.descs, m.log
-	pageOrigin := originOf(m.view.Page.URL)
+	pageOrigin := m.pageOrigin()
 	anyOrigin := sv.CrossOrigin
 	loadAddr := func(addr string) tea.Msg { return m.load(addr, -1, "search")() }
-	host := hostOf(sv.Description)
+	host := serviceHost(sv)
 	return func() tea.Msg {
 		fail := func(err error) tea.Msg { return loadMsg{err: err, addr: sv.Description, idx: -1} }
+		if sv.Description == "" { // bonbon.json's urlSearch: a template, with no description to fetch
+			addr, err := sv.Url.Expand(q, 0, 0)
+			if err != nil {
+				return fail(fmt.Errorf("search service %s: %v", host, err))
+			}
+			return loadAddr(addr)
+		}
 		d, ok := descs.get(sv.Description)
 		if !ok {
 			ctx, cancel := context.WithTimeout(context.Background(), fetchTimeout)
@@ -354,4 +395,55 @@ func (m Model) serviceCmd(q string, sv opensearch.Service) tea.Cmd {
 		}
 		return loadAddr(addr)
 	}
+}
+
+// checkingNote says on the prompt that the site is still being asked what it offers.
+func (m Model) checkingNote() string {
+	if m.checking() {
+		return "   (checking this site…)"
+	}
+	return ""
+}
+
+// sitePromptKey handles a key while a query for the site's index is being typed.
+func (m Model) sitePromptKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	s := msg.String()
+	switch {
+	case s == "ctrl+c":
+		m.log.Event("quit", "key", s)
+		return m, tea.Quit
+	case s == "esc":
+		m = m.closeSearch()
+		m.status = ""
+	case s == "tab":
+		return m.cycleTarget(1), nil
+	case s == "shift+tab":
+		return m.cycleTarget(-1), nil
+	case s == "enter":
+		return m.runSite(strings.TrimSpace(m.siteText))
+	case s == "backspace":
+		if m.siteText == "" {
+			m.sitePrompt = false
+			return m, nil
+		}
+		_, size := utf8.DecodeLastRuneInString(m.siteText)
+		m.siteText = m.siteText[:len(m.siteText)-size]
+	case s == "ctrl+u":
+		m.siteText = ""
+	case msg.Text != "":
+		m.siteText += msg.Text
+	}
+	return m, nil
+}
+
+// runSite searches the site's index; the results are a page made here.
+func (m Model) runSite(q string) (tea.Model, tea.Cmd) {
+	origin := m.pageOrigin()
+	m = m.closeSearch()
+	if q == "" || origin == "" {
+		return m, nil
+	}
+	m.lastTarget = targetSite
+	m.busy, m.status = true, "searching"
+	return m, m.load(searchAddr(siteScheme, q, origin), -1, "search")
 }

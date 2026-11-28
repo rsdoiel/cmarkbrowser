@@ -95,6 +95,9 @@ type Model struct {
 	ctxOrigin  string // the web site the search targets are about: the page's, kept on a results page
 	probes     *probes
 	lastTarget string
+	// targetAuto: the open prompt was put on the first target by default, so the
+	// probe's answer may move it; Tab, typing or closing it ends that.
+	targetAuto bool
 	allowed    map[string]bool
 	descs      *descCache
 	ask        askState

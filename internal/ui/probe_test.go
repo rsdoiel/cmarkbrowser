@@ -1,6 +1,7 @@
 package ui
 
 import (
+	tea "charm.land/bubbletea/v2"
 	"context"
 	"fmt"
 	"net/http"
@@ -218,9 +219,8 @@ func TestAfterTheProbeASitesIndexIsASiteTargetAndTheNextSOpensOnIt(t *testing.T)
 	s := newPubSiteIndexed(t, nil, false)
 	m := atPub(t, s)
 	m, _ = pk(t, m, "S")
-	m, _ = pk(t, m, "tab")
 	if target(m) != "site" {
-		t.Fatalf("Tab went to %q: the site's index should be a target", target(m))
+		t.Fatalf("the prompt is on %q: the site's index should be a target, and the first", target(m))
 	}
 	host := strings.TrimPrefix(s.URL, "http://")
 	if f := footerOf(m); !strings.HasPrefix(f, "search site (index of "+host) {
@@ -600,4 +600,50 @@ func TestSearchingAgainFromAResultsPageKeepsTheSitesTargets(t *testing.T) {
 // indexDoc is a page of a published index.
 func indexDoc(addr, title, body string) index.Doc {
 	return index.Doc{Address: addr, Title: title, Body: "# " + title + "\n\n" + body}
+}
+
+// A real run showed the first S opening on Page or Library: the probe had not
+// answered yet, so Site was not known. The prompt follows the answer, until the
+// reader has chosen something.
+func TestTheFirstSMovesToSiteWhenTheProbeAnswersIfTheReaderHasChosenNothing(t *testing.T) {
+	s := newPubSiteIndexed(t, nil, false)
+	m := atPub(t, s)
+	m, finish := step(t, m, "S")
+	if target(m) == "site" {
+		t.Fatalf("the prompt was on site before the probe answered")
+	}
+	m = finish()
+	if target(m) != "site" {
+		t.Errorf("after the probe the first S is on %q, want site", target(m))
+	}
+}
+
+func TestTheProbesAnswerDoesNotMovePromptTheReaderHasChosenOrTyped(t *testing.T) {
+	// answer delivers the probe's answer to m after the reader has acted.
+	answer := func(m Model, cmd tea.Cmd) Model {
+		for cmd != nil {
+			nm, c := m.Update(cmd())
+			m, cmd = nm.(Model), c
+		}
+		return m
+	}
+	s := newPubSiteIndexed(t, nil, false)
+
+	m := atPub(t, s)
+	next, cmd := m.Update(keyOf("S"))
+	m, _ = pk(t, next.(Model), "tab") // the reader chose: Tab skips site while it is checked
+	chose := target(m)
+	m = answer(m, cmd)
+	if target(m) != chose {
+		t.Errorf("the answer moved a prompt the reader had moved: %q to %q", chose, target(m))
+	}
+
+	m = atPub(t, s)
+	next, cmd = m.Update(keyOf("S"))
+	m, _ = pk(t, next.(Model), "h", "i")
+	was := target(m)
+	m = answer(m, cmd)
+	if target(m) != was || m.searchText() != "hi" {
+		t.Errorf("the answer moved a prompt with text typed: %q to %q, text %q", was, target(m), m.searchText())
+	}
 }

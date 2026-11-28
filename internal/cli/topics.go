@@ -82,39 +82,83 @@ A site with no table of contents says so in the status line.
 
 cmarkbrowser(1), cmarkbrowser-local(7), cmarkbrowser-reading(7)
 `},
-	{"search", "search the page you are reading", `# DESCRIPTION
+	{"search", "search the page, the site, your library or a service", `# DESCRIPTION
 
-/ searches the page. Type a Go regular expression (the RE2 syntax of the regexp
-package) and press Enter: the page scrolls to the first match at or below the
-top of the window, every match is marked and the current one is highlighted. n
-goes to the next match and N to the previous one, wrapping at either end.
+S replaces the footer with a search prompt that names where the query will go.
+Tab moves to the next target and Shift+Tab to the previous one, Enter runs the
+query on the active target and Esc abandons it. A target that is not available
+is skipped. The targets are:
 
-A pattern with no upper-case letter ignores case; an upper-case letter makes it
-case sensitive; write (?i) or (?-i) to decide yourself.
+Page
+: Finds text in the page being read, which is also what / does. The query stays
+  here. Type a Go regular expression (the RE2 syntax of the regexp package): the
+  page scrolls to the first match at or below the top of the window, every match
+  is marked and the current one is highlighted. n goes to the next match and N to
+  the previous one, wrapping at either end. A pattern with no upper-case letter
+  ignores case; an upper-case letter makes it case sensitive; write (?i) or
+  (?-i) to decide yourself. The lines of one paragraph count as one run of words,
+  so a phrase is found even where the screen wrapped it. / then Enter on an empty
+  prompt repeats the last search.
 
-Text is searched as you read it: the lines of one paragraph count as one run of
-words, so a phrase is found even where the screen wrapped it, and a match never
-runs from one paragraph into the next. / then Enter on an empty prompt repeats
-the last search. A search belongs to the page it was run on.
+Site
+: Searches the index the site publishes for cmarkfind, here on your machine. The
+  query words are not sent. If your library holds a copy of that index (see
+  cmarkbrowser-corpus(7)) nothing is sent to the site at all. Otherwise the index
+  files the search needs are fetched, and which files are fetched depends on the
+  words, so the site can infer something about them. Downloading the index keeps
+  it off the wire.
 
-To search the sites you have read, not the page, see cmarkbrowser-corpus(7).
+Library
+: Searches every index set in your library together, filled, downloaded and
+  referenced, and the index the site publishes if it has one and the library does
+  not already hold it. A referenced set is fetched as Site does. A search service
+  is never part of it.
+
+Service
+: Searches the service the page offers (a Link header with rel="search", the
+  search entry of /.well-known/cmarkfind.json, or the urlSearch entry of
+  /.well-known/bonbon.json). This is the only target that sends the words you
+  typed to another program. A service on another origin than the page's is asked
+  about first, with a y/n question, and nothing is sent before y; a yes holds for
+  that origin until you quit.
+
+The prompt opens on the target you used last. The first time it opens on Site if
+the site publishes an index, else Library, else Page, and never on Service. Page
+results are marks in the page. Site and Library results are a page made here, like
+a corpus search (b runs the query again; it is not kept in the history). Service
+results are the service's own page and are in the history.
+
+What a site offers is learned once per site and run, when you first press S or
+open the Search menu, and never when a page loads; the prompt says (checking...)
+until it knows.
+
+The Search menu (Alt+S, or : then S) holds these searches, the refreshes and the
+Library submenu. Rows that do not apply are greyed, with the reason beside them.
 
 # SEE ALSO
 
 cmarkbrowser(1), cmarkbrowser-corpus(7), cmarkbrowser-reading(7)
 `},
-	{"corpus", "search and fill a cmarkfind corpus", `# SYNOPSIS
+	{"corpus", "your library of index sets: fill, download, refresh", `# SYNOPSIS
 
 cmarkbrowser -find QUERY [-corpus FILE]
 
 # DESCRIPTION
 
-S searches a corpus of pages that cmarkfind keeps in one SQLite file: type a
-query at the bottom of the screen and press Enter (Esc cancels). The results are
-a page like any other, with numbered links, the matching text and a count
-(including how many pages the sites list that are not fetched yet); b comes back
-to it and runs the query again. The query is words, "phrases", AND, OR, NOT and
-word*; anything else is searched as plain words.
+The library is the set of indexes cmarkfind keeps on your machine in one SQLite
+file, the corpus, searched offline. It holds three kinds of set. A filled set is
+made by fetching a site's pages and indexing them here (F). A downloaded set is
+a copy of an index a site publishes, kept whole; searching it sends the site
+nothing. A referenced set keeps only the manifest of a published index, and each
+search fetches index files from the site, which can show what you search for. The
+Search menu's Library submenu shows the page Library Contents, one row per set
+with its kind, generation, pages and when it was last checked.
+
+S then Tab to Library searches every set together (see cmarkbrowser-search(7)).
+Results are a page like any other, with numbered links, the matching text and a
+count (including how many pages the sites list that are not fetched yet); b comes
+back to it and runs the query again. The query is words, "phrases", AND, OR, NOT
+and word*; anything else is searched as plain words.
 
 When the set a result comes from has facets (the cmarkfind program defines them
 with set fields), the results page lists them first, under Facets: each facet's
@@ -125,10 +169,31 @@ same query narrowed to that value, a results page with facets of its own, so
 you can narrow again; b comes back to the page you left and runs its query
 again. A set with no facets shows only the hits. -find prints the same page.
 
-F fills the corpus from the site being read: one batch of 25 pages of the table
+F fills the library from the site being read: one batch of 25 pages of the table
 of contents that lists the page (a local site is filled whole). Press F again
-for the next batch. Nothing is added to the corpus unless F is pressed. To keep a
-big site up to date, use the cmarkfind program.
+for the next batch. Nothing is added unless F is pressed. To keep a big site up
+to date, use the cmarkfind program.
+
+The Search menu keeps the library up to date. Library > Download This Site's
+Index asks first, with the size: download about N files, at least X, from HOST?
+(the count is exact and the size a lower bound, since the page text files' sizes
+are not listed). y downloads it; n or Esc fetches nothing. Library > Add This
+Site's Index as Reference asks too, and says that each search will fetch files.
+Library > Remove This Site's Index from Library deletes a downloaded or
+referenced set after asking; it will not remove a set you filled.
+
+Refresh This Site's Index checks the manifest first. An equal generation says it
+is current and fetches no file; a newer one asks the download question; an older
+one is refused as a rollback. A referenced set only has its manifest replaced.
+Refresh All Library Indexes checks every downloaded and referenced set, asks once
+for all the newer ones, refreshes each, and ends with counts (refreshed 2,
+current 1, failed 1) and the first failure's reason. Filled sets are left alone;
+the cmarkfind program refreshes those. A failed download or refresh leaves the
+library as it was.
+
+These write to the corpus file you share with the cmarkfind program and with
+cmarkfind server. If another program has it locked the status line says the
+corpus is busy; try again, and nothing is half done.
 
 -find QUERY does the search with no browser: it prints the results page's
 Markdown on standard output. Exit 0 with matches, 1 with none, 66 when there is
@@ -136,14 +201,15 @@ no corpus, 65 when the file is not a corpus or has a newer schema.
 
 The file is named by -corpus FILE, else the corpus key of the configuration
 file, else the CMARKFIND_DB variable, else cmarkfind's own default. -no-corpus
-turns S and F off. -corpus and -no-corpus cannot be combined.
+turns S's Library target, F and the library menu rows off. -corpus and
+-no-corpus cannot be combined.
 
 Text stored in the corpus comes from sites you do not control. A result shows it
 as text only: it can make no link, image or terminal hyperlink of its own.
 
 # SEE ALSO
 
-cmarkbrowser(1), cmarkbrowser-config(7), cmarkfind(1), cmarkfind-query(7)
+cmarkbrowser(1), cmarkbrowser-search(7), cmarkbrowser-config(7), cmarkfind(1), cmarkfind-query(7)
 `},
 	{"bookmarks", "bookmarks and history", `# DESCRIPTION
 

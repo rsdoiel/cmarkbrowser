@@ -166,8 +166,12 @@ func (m Model) openSearchOn(t, text string) Model {
 // startSearch is S: the prompt opens on the target used last, else the first.
 func (m Model) startSearch() Model {
 	t := m.lastTarget
+	m.targetAuto = false
 	if t == "" || !m.targetAvailable(t) {
 		t = m.firstTarget()
+		// The probe may not have answered: the prompt then follows its answer
+		// until the reader chooses a target or types.
+		m.targetAuto = m.lastTarget == ""
 	}
 	return m.openSearchOn(t, "")
 }
@@ -177,6 +181,7 @@ func (m Model) startSearch() Model {
 func (m Model) cycleTarget(dir int) Model {
 	cur := m.searchTarget()
 	text := m.searchText()
+	m.targetAuto = false
 	at := 0
 	for i, t := range targetOrder {
 		if t == cur {

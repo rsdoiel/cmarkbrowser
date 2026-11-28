@@ -24,7 +24,7 @@ with it today.
   history, the next and previous page from the site's table of contents.
 - Browse a folder as a site: `cmarkbrowser ./`.
 - Edit the page you are reading in your own editor with `e`.
-- Search the sites you have read with `S`, and add the site you are reading to the corpus with `F`; the corpus is [cmarkfind](https://github.com/rsdoiel/cmarkfind)'s (`cmarkbrowser -find QUERY` for scripts).
+- Search with `S`: the page, the site's published index, your library of indexes, or a search service the site offers (only a service is sent your words). `F` adds the site you are reading to the library; the Search menu downloads and refreshes published indexes. The library is [cmarkfind](https://github.com/rsdoiel/cmarkfind)'s corpus (`cmarkbrowser -find QUERY` for scripts).
 
 The [User Manual](user_manual.md) says how, the
 [Command Reference](command_reference.md) lists every key and option, and

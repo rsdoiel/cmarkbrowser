@@ -203,7 +203,7 @@ func (m Model) askDownload() (tea.Model, tea.Cmd) {
 				if err != nil {
 					return "", err
 				}
-				return fmt.Sprintf("downloaded %d files from %s into your library (the corpus file was written)", rs.Files, host), nil
+				return fmt.Sprintf("downloaded %d files and the manifest from %s into your library (the corpus file was written)", max(rs.Files-1, 0), host), nil
 			})
 		}}
 	return m, nil

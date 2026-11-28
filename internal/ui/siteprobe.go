@@ -167,6 +167,12 @@ func (m Model) probed(msg probeMsg) Model {
 	if r == nil {
 		return m
 	}
+	if m.targetAuto && m.searchTarget() != "" && m.searchText() == "" {
+		if t := m.firstTarget(); t != m.searchTarget() {
+			m = m.openSearchOn(t, "")
+			m.targetAuto = false
+		}
+	}
 	host := hostOf(msg.origin)
 	for _, err := range []error{r.indexErr, r.svcErr} {
 		switch {

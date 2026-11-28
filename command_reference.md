@@ -55,17 +55,16 @@ page already in it is not added twice. Open it with B, or give it as the
 argument, and follow its links like any page; b comes back to it. Edit it by
 hand if you like.
 
-S searches a corpus of pages that cmarkfind keeps in one SQLite file: type a
-query at the bottom of the screen and press Enter (Esc cancels). The results
-are a page like any other, with numbered links, the matching text and a count
-(including how many pages the sites list that are not fetched yet); b comes
-back to it and runs the query again. The query is words, "phrases", AND, OR,
-NOT and word*; anything else is searched as plain words. F fills the corpus from
-the site being read: one batch of 25 pages of the table of contents that lists
-the page (a local site is filled whole); press F again for the next batch.
-Nothing is added to the corpus unless F is pressed. -corpus FILE names the
-file (default: the corpus key of the configuration file, then CMARKFIND_DB,
-then cmarkfind's own default) and -no-corpus turns S and F off.
+S replaces the footer with a search prompt; Tab cycles the targets Page, Site,
+Library and Service, Enter runs the query and Esc abandons it. Only Service sends
+the words you type to another program. The Library is the indexes cmarkfind keeps
+on your machine in one SQLite file (filled, downloaded or referenced); F fills it
+from the site being read, one batch of 25 pages per press (a local site whole),
+and nothing is added unless F is pressed. The Search menu (Alt+S) downloads, adds
+as a reference, refreshes and removes a site's published index, each after a
+question that says what it costs. -corpus FILE names the file (default: the
+corpus key of the configuration file, then CMARKFIND_DB, then cmarkfind's own
+default) and -no-corpus turns the Library off.
 
 o asks for an address to open, at the bottom of the screen: type it and press
 Enter (Esc cancels). An address starts with http:// or https://; a bare host

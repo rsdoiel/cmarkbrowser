@@ -58,33 +58,61 @@ press. A site with no table of contents says so in the status line.
 
 ## Searching
 
-Press `/`, type a regular expression and press Enter. Every match is marked and
-the page scrolls to the first one. `n` and `N` go to the next and previous match.
-A pattern with no capital letters ignores case. `/` then Enter repeats the last
-search.
+Press `S`: the footer becomes a search prompt that names where your words will go.
+`Tab` moves to the next target, `Shift+Tab` to the previous one, `Enter` runs the
+query and `Esc` abandons it. The same choices are in the Search menu (`Alt+S`).
 
-## Searching the sites you have read
+- **Page** finds text in the page. `/` opens the prompt on it. Type a regular
+  expression; every match is marked and the page scrolls to the first one. `n` and
+  `N` go to the next and previous match. A pattern with no capital letters ignores
+  case. `/` then Enter repeats the last search.
+- **Site** searches the index the site publishes for cmarkfind. Your words are not
+  sent: the search runs here. With a downloaded copy (below) nothing at all is sent
+  to the site; otherwise index files are fetched, and which ones depends on your
+  words.
+- **Library** searches every index you keep, together, offline.
+- **Service** searches the search service the page offers. This is the one target
+  that sends what you typed to another program. A service on another site is asked
+  about first, and nothing is sent until you answer `y`.
 
-cmarkbrowser can search a corpus of pages that [cmarkfind](https://github.com/rsdoiel/cmarkfind)
-keeps in one SQLite file. Nothing is sent anywhere by a search.
+A target the page cannot use is skipped. What a site offers is looked up once per
+site and run, when you first press `S` or open the Search menu, never when a page
+loads. The query for Site and Library is words, "phrases", `AND`, `OR`, `NOT` and
+`word*`. Their results are a page like any other (numbered links, the matching
+text, a count of pages listed but not fetched yet); `b` comes back to it and runs
+the query again.
 
-- `S` asks for a query at the bottom of the screen; Enter runs it, `Esc` cancels.
-  The query is words, "phrases", `AND`, `OR`, `NOT` and `word*`; anything else is
-  searched as plain words. The results are a page like any other: numbered links,
-  the matching text, and a count that says how many pages the sites list but have
-  not been fetched yet. `b` comes back to the results and runs the query again.
-- `F` fills the corpus from the site you are reading: one batch of 25 pages of the
-  table of contents that lists the page (a local site is filled whole). Press `F`
-  again for the next batch. Nothing is added to the corpus unless you press `F`.
+## Your library
+
+The library is the set of indexes cmarkfind keeps on your machine in one SQLite
+file. It holds three kinds: **filled** (made here by `F`), **downloaded** (a copy of
+an index a site publishes, searched with nothing sent) and **referenced** (only the
+manifest is kept, and each search fetches files, which can show what you search
+for). The Search menu's Library submenu has Library Contents, which lists them.
+
+- `F` fills the library from the site you are reading: one batch of 25 pages of
+  the table of contents that lists the page (a local site is filled whole). Press
+  `F` again for the next batch. Nothing is added unless you press `F`.
+- **Library > Download This Site's Index** asks first: `download about N files, at
+  least X, from HOST? (y/n)`. The count is exact; the size is a lower bound.
+- **Library > Add This Site's Index as Reference** keeps only the manifest, after
+  saying that each search will fetch files from the site.
+- **Library > Remove This Site's Index from Library** deletes it, after asking.
+  A set you filled is not removed.
+- **Refresh This Site's Index** and **Refresh All Library Indexes** check for a
+  newer generation. A current index is left alone, a newer one asks the download
+  question (once, for all of them), and an older one is refused. A failed download
+  or refresh leaves the library as it was.
 - `cmarkbrowser -find QUERY` prints the results page's Markdown on standard output,
   with no browser, for scripts. It exits 0 with matches, 1 with none, 66 when there
   is no corpus and 65 when the file is not a corpus or is newer than this program
   reads.
 
-The corpus file is named by `-corpus FILE`, else the `corpus` key of the
-configuration file, else `CMARKFIND_DB`, else cmarkfind's own default. `-no-corpus`
-turns `S` and `F` off. Fill a big site, or keep one up to date, with the
-`cmarkfind` program.
+These write the file you share with the `cmarkfind` program and `cmarkfind server`;
+if another program has it locked you are told to try again. The file is named by
+`-corpus FILE`, else the `corpus` key of the configuration file, else
+`CMARKFIND_DB`, else cmarkfind's own default. `-no-corpus` turns the library off.
+Fill a big site, or keep one up to date, with the `cmarkfind` program.
 
 ## History and bookmarks
 

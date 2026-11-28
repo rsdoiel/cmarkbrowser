@@ -114,10 +114,13 @@ func newPubSite(t *testing.T, files map[string]string, link bool) *pubSite {
 }
 
 // publish builds an index of docs and serves it under /cmarkfind/.
-func (s *pubSite) publish(t *testing.T, docs []index.Doc) *pubSite {
+func (s *pubSite) publish(t *testing.T, docs []index.Doc) *pubSite { return s.publishAt(t, docs, 1) }
+
+// publishAt is publish with a generation.
+func (s *pubSite) publishAt(t *testing.T, docs []index.Doc, gen uint64) *pubSite {
 	t.Helper()
 	dir := t.TempDir()
-	if err := index.Build(dir, docs, index.BuildOptions{Generation: 1, Built: pubBuilt}); err != nil {
+	if err := index.Build(dir, docs, index.BuildOptions{Generation: gen, Built: pubBuilt}); err != nil {
 		t.Fatal(err)
 	}
 	s.mu.Lock()
@@ -592,4 +595,9 @@ func TestSearchingAgainFromAResultsPageKeepsTheSitesTargets(t *testing.T) {
 	if s.hits("/search") != 1 {
 		t.Errorf("the service was asked %d times", s.hits("/search"))
 	}
+}
+
+// indexDoc is a page of a published index.
+func indexDoc(addr, title, body string) index.Doc {
+	return index.Doc{Address: addr, Title: title, Body: "# " + title + "\n\n" + body}
 }

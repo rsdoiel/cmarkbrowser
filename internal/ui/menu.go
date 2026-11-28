@@ -3,6 +3,7 @@ package ui
 import (
 	"fmt"
 	"os"
+	"sort"
 	"strings"
 	"unicode"
 
@@ -126,6 +127,25 @@ func defaultMenus() []menuDef {
 			{Label: "Find in This Page…", Mnemonic: 'f', Key: "/"},
 			{Label: "Next Match", Mnemonic: 'n', Key: "n", Enabled: noMatches},
 			{Label: "Previous Match", Mnemonic: 'p', Key: "N", Enabled: noMatches},
+			{Sep: true},
+			{Label: "Refresh This Site's Index", Mnemonic: 'r', Enabled: func(m Model) string { return m.refreshSiteReason() }, Run: func(m Model) (tea.Model, tea.Cmd) {
+				m.busy, m.status = true, "checking the site's index"
+				return m, m.checkRefresh([]string{siteSetName(m.pageOrigin())}, false)
+			}},
+			{Label: "Refresh All Library Indexes", Mnemonic: 'a', Enabled: func(m Model) string { return m.refreshAllReason() }, Run: func(m Model) (tea.Model, tea.Cmd) {
+				names := m.lib.refreshable()
+				sort.Strings(names)
+				m.busy, m.status = true, "checking the library's indexes"
+				return m, m.checkRefresh(names, true)
+			}},
+			{Sep: true},
+			{Label: "Library", Mnemonic: 'l', Enabled: func(m Model) string { return m.noCorpus() }, Sub: []menuItem{
+				{Label: "Download This Site's Index…", Mnemonic: 'd', Enabled: func(m Model) string { return m.siteIndexReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.askDownload() }},
+				{Label: "Add This Site's Index as Reference…", Mnemonic: 'r', Enabled: func(m Model) string { return m.siteIndexReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.askReference() }},
+				{Label: "Remove This Site's Index from Library…", Mnemonic: 'v', Enabled: func(m Model) string { return m.removeReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.askRemove() }},
+				{Sep: true},
+				{Label: "Library Contents", Mnemonic: 'c', Run: func(m Model) (tea.Model, tea.Cmd) { return m.openInfo(infoLibrary), nil }},
+			}},
 		}},
 		{Name: "Go", Mnemonic: 'g', Items: []menuItem{
 			{Label: "Back", Mnemonic: 'b', Key: "b", Enabled: func(m Model) string {
@@ -254,9 +274,19 @@ func (m Model) openMenu(i int) Model {
 		return m
 	}
 	m.menu = menuState{up: true, cur: i}
+	m.lib = m.snapLibrary()
 	m.menu.row = m.firstEnabled(ms[i].Items)
 	m.status = ""
 	return m
+}
+
+// menuName is the name of the open menu.
+func (m Model) menuName() string {
+	ms := m.menuList()
+	if !m.menu.up || m.menu.cur >= len(ms) {
+		return ""
+	}
+	return ms[m.menu.cur].Name
 }
 
 // moveRow moves the selection by dir (1 or -1), wrapping and skipping rows that
@@ -419,8 +449,13 @@ func (m Model) menuKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m.chooseRow(items[row])
 	case msg.Text != "" && len([]rune(msg.Text)) == 1:
 		want := unicode.ToLower([]rune(msg.Text)[0])
-		for _, it := range m.activeItems() {
+		for i, it := range m.activeItems() {
 			if !it.Sep && unicode.ToLower(it.Mnemonic) == want {
+				if m.menu.subUp { // the selection goes to the row the letter names, so a submenu opens from it
+					m.menu.subRow = i
+				} else {
+					m.menu.row = i
+				}
 				return m.chooseRow(it)
 			}
 		}
@@ -551,14 +586,30 @@ func (m Model) dropdown(width int) []string {
 		}
 	}
 	var out []string
+	sw := 0
+	for _, r := range sub {
+		if n := len([]rune(r.plain)); n > sw {
+			sw = n
+		}
+	}
+	// where the submenu starts: beside the parent when there is room, else over its right
+	// end, as graphical menus do, so the submenu's rows are never cut off
+	start := lw + 2
+	if start+sw > width {
+		start = max(width-sw, 12)
+	}
 	emit := func(l styledRow, r *styledRow) {
 		plain, styled := l.plain, l.styled
 		if r != nil {
-			gap := strings.Repeat(" ", lw-len([]rune(l.plain))+2)
-			plain, styled = l.plain+gap+r.plain, l.styled+gap+r.styled
+			if len([]rune(plain)) > start-1 {
+				plain = string([]rune(plain)[:start-1])
+				styled = plain // a cut row is shown plain, so no style is cut in half
+			}
+			gap := strings.Repeat(" ", start-len([]rune(plain)))
+			plain, styled = plain+gap+r.plain, styled+gap+r.styled
 		}
-		if len([]rune(plain)) > width {
-			out = append(out, clip(plain, width))
+		if r := []rune(plain); len(r) > width {
+			out = append(out, string(r[:width-1])+"…") // cut without trimming: the leading spaces place a submenu
 			return
 		}
 		out = append(out, styled)
@@ -572,7 +623,7 @@ func (m Model) dropdown(width int) []string {
 	}
 	for j := len(left) - m.menu.subOf; m.menu.subUp && j < len(sub); j++ {
 		if j >= 0 {
-			emit(styledRow{strings.Repeat(" ", lw), strings.Repeat(" ", lw)}, &sub[j])
+			emit(styledRow{"", ""}, &sub[j])
 		}
 	}
 	return out

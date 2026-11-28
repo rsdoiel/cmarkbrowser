@@ -98,6 +98,8 @@ type Model struct {
 	allowed    map[string]bool
 	descs      *descCache
 	ask        askState
+	conf       confState
+	lib        libSnap
 	filling    bool // a fill is running
 
 	// the search services the current page offers in its Link headers (DR-0005)
@@ -233,6 +235,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.log.Event("resize", "w", v.Width, "h", v.Height)
 	}
 	next, cmd := m.update(msg)
+	if nm, ok := next.(Model); ok && cmd == nil && nm.menu.up && nm.menuName() == "Search" {
+		cmd = nm.probeCmd() // the Library rows need to know what the site offers
+	}
 	if nm, ok := next.(Model); ok && nm.status != "" && nm.status != before {
 		m.log.Event("status", "text", nm.status)
 	}
@@ -267,6 +272,10 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.fillDone(msg), nil
 	case probeMsg:
 		return m.probed(msg), nil
+	case libMsg:
+		return m.libraryDone(msg), nil
+	case refreshCheckMsg:
+		return m.refreshChecked(msg)
 	case tea.KeyPressMsg:
 		return m.key(msg)
 	}
@@ -343,6 +352,9 @@ func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	}
 	if m.menu.up {
 		return m.menuKey(msg)
+	}
+	if m.conf.up {
+		return m.confKey(msg)
 	}
 	if m.ask.up {
 		return m.askKey(msg)
@@ -637,6 +649,8 @@ func (m Model) View() tea.View {
 		}
 	}
 	switch {
+	case m.conf.up:
+		foot = m.conf.text
 	case m.ask.up:
 		foot = "search is on " + m.ask.host + "; send queries there? (y/n)"
 	case m.findPrompt, m.prompt, m.svcPrompt, m.sitePrompt:
@@ -660,9 +674,42 @@ func (m Model) View() tea.View {
 		title = m.barLine()
 		body = overlay(body, m.dropdown(m.w), m.w)
 	}
-	v := tea.NewView(clip(title, m.w) + "\n" + body + "\n" + clip(foot, m.w))
+	footLines := []string{clip(foot, m.w)}
+	if (m.conf.up || m.ask.up) && len([]rune(foot)) > m.w {
+		// a question too long for one line takes the lines above the footer, so its (y/n) is seen
+		footLines = wrapWords(foot, m.w)
+		bl := strings.Split(body, "\n")
+		for k := 0; k < len(footLines)-1; k++ {
+			if at := len(bl) - (len(footLines) - 1) + k; at >= 0 {
+				bl[at] = footLines[k]
+			}
+		}
+		body = strings.Join(bl, "\n")
+	}
+	v := tea.NewView(clip(title, m.w) + "\n" + body + "\n" + footLines[len(footLines)-1])
 	v.AltScreen = true
 	return v
+}
+
+// wrapWords breaks s at spaces into lines of at most w runes.
+func wrapWords(s string, w int) []string {
+	if w <= 0 {
+		return []string{s}
+	}
+	var lines []string
+	cur := ""
+	for _, word := range strings.Fields(s) {
+		switch {
+		case cur == "":
+			cur = word
+		case len([]rune(cur))+1+len([]rune(word)) <= w:
+			cur += " " + word
+		default:
+			lines = append(lines, cur)
+			cur = word
+		}
+	}
+	return append(lines, clip(cur, w))
 }
 
 // clip cuts s to at most w runes, so a long address cannot wrap the status lines.

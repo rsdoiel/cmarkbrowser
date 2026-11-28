@@ -51,6 +51,7 @@ const (
 	infoKeys    = "keys"
 	infoAbout   = "about"
 	infoLicense = "license"
+	infoLibrary = "library"
 )
 
 // infoOpen reports whether the help, About or License is showing.
@@ -104,6 +105,8 @@ func keyOrNothing(k string) string {
 // infoText is the text of a view, ready to show at the current width.
 func (m Model) infoText(kind string) (title, text string) {
 	switch kind {
+	case infoLibrary:
+		return "Library contents", m.renderInfo("library:contents", m.libraryMarkdown())
 	case infoLicense:
 		return "License", cmarkbrowser.LicenseText
 	case infoAbout:

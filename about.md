@@ -10,7 +10,7 @@ authors:
 
 
 repository_code: https://github.com/rsdoiel/cmarkbrowser
-version: 0.0.4
+version: 0.0.5
 license_url: https://www.gnu.org/licenses/agpl-3.0.txt
 
 programming_language:
@@ -24,18 +24,20 @@ keywords:
   - BonBon
   - Textcasting
 
-date_released: 2026-11-26
+date_released: 2026-11-28
 ---
 
 About this software
 ===================
 
-## cmarkbrowser 0.0.4
+## cmarkbrowser 0.0.5
 
-- S searches a cmarkfind corpus (a SQLite3 FTS5 file) and shows the results as a page; F fills the corpus from the site being read, 25 pages a press; -corpus, -no-corpus, the corpus config key and CMARKFIND_DB name the file; -find QUERY prints the results for scripts (exit 0, 1 none, 66 no corpus, 65 not a corpus). Stored text is escaped so a result can make no link of its own (cmarkbrowser DR-0003)
-- ] and [ pass over a neighbour with nothing at its address, as BonBon does: each address asked once, at most 12 candidates a key press
-- Needs markdownweb v0.0.5 and cmarkfind v0.0.1 (a pure-Go SQLite driver comes with it; still no cgo)
-- -help index lists eleven help topics; -help TOPIC shows one, and each is a section 7 man page (cmarkbrowser-TOPIC.7)
+- Menus: : or Alt+letter opens a menu bar (File, Edit, Search, Go, Help); ? opens the keys, with License and About under Help. Rows have mnemonics, show their keys and are greyed with a reason when they do not apply
+- S searches one of four targets, chosen with Tab: Page, Site (the index the site publishes), Library (the indexes you keep) or Service (a search service the page offers). Only Service sends your words to another program; a service on another site is asked about first
+- The Library: filled, downloaded and referenced index sets. The Search menu downloads, adds as a reference, refreshes and removes a site's published index, each after a question that says what it costs; a failed download leaves the Library as it was; Library Contents lists the sets
+- A link to page#heading opens the page at that heading; the results of a set with facets list them as links
+- -help index lists twelve topics (menus is new); search and corpus are rewritten
+- Needs markdownweb v0.0.7 and cmarkfind v0.0.2 (corpus schema 7: an older program exits 65 on an upgraded file)
 
 ## Authors
 
@@ -63,8 +65,8 @@ A terminal browser for the Markdown Web inspired by Dave Winer's BonBon: it fetc
 
 - Go >= 1.27.4
 - github.com/rsdoiel/frontmatter >= 0.0.1
-- github.com/rsdoiel/markdownweb >= 0.0.5
-- github.com/rsdoiel/cmarkfind >= 0.0.1
+- github.com/rsdoiel/markdownweb >= 0.0.7
+- github.com/rsdoiel/cmarkfind >= 0.0.2
 
 
 ## Software Suggestions

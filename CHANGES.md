@@ -4,16 +4,17 @@ v0.0.0 is the prototype, a proof of concept: it shows that a terminal browser
 can read the Markdown web and preview a Markdown site. From v0.0.1, if the work
 continues, the development status becomes WIP.
 
-## Unreleased
+## v0.0.5, 2026-11-28
 
 - **Menus:** `:` or Alt+letter opens a menu bar (File, Edit, Search, Go, Help); `?` opens the help, Esc closes either. Rows have mnemonics, show the key that does the same thing, and are greyed with a reason when they do not apply. Help also has About (made from codemeta.json) and License. The footer reads `: menu  ? help  q quit`.
 - **`S` searches one of four targets:** Page, Site, Library or Service. `S` replaces the footer with a prompt, Tab cycles the targets, Enter runs and Esc abandons; `/` still opens it on Page. Only Service sends the query words to another program; Site and Library fetch index files at most. What a site offers is probed once per site per run, on the first `S` or when the Search menu opens, never when a page loads. A search service on another origin is asked about first.
 - **The Library** is the set of indexes held locally: filled, downloaded (a copy of a site's published index; nothing is sent when you search it) and referenced (only the manifest; each search fetches files). The Search menu downloads, adds as a reference, refreshes and removes a site's index, and Refresh All checks them all and asks once. Every download first asks `download about N files, at least X, from HOST? (y/n)`. A failed download or refresh leaves the Library as it was. Library Contents lists the sets.
-- Needs markdownweb with `opensearch` and response `Link` headers, and cmarkfind with `SearchIndex`, `OpenIndex` and the remote-set calls; both are pinned at development commits until their releases.
+- `-help index` lists twelve topics: `menus` is new, and `search` and `corpus` are rewritten for the search targets and the Library.
+- markdownweb is v0.0.7 and cmarkfind is v0.0.2. cmarkfind v0.0.2 moves the corpus to schema 7 and a partitioned index; an older cmarkfind or cmarkbrowser exits 65 on a file it has upgraded.
 - A link to `page#heading` opens the page with that heading at the top. The heading's fragment is its slug by markdownweb's `slug` package (GitHub's rule, repeats numbered `-1`, `-2`). Links to a heading that is not found open at the top, as before.
 - The heading a fragment names is found more reliably: a one-line heading must match the whole rendered line, so a body line that only starts with the same words no longer wins; Setext headings (an `===` or `---` underline) count as headings and take part in the `-1`, `-2` numbering of repeats; `_emphasis_` and `__strong__` in a heading are ignored when slugging, as GitHub does, while `snake_case` keeps its underscore. A Setext heading that spans several lines is still not recognised.
 - markdownweb is pinned at v0.0.6.
-- **Facets in search results:** when a set defines facets (`cmarkfind set fields`), the results page lists them under Facets before the Results list, each value a link such as `go (23)`. Following one runs the query narrowed to that value, with its own facets; `b` returns to the page it came from. Facet links take the first link numbers, so the first hit's number follows them. A set with no facets shows the page as before. `-find` prints the same page. cmarkfind is pinned at a development commit until its release.
+- **Facets in search results:** when a set defines facets (`cmarkfind set fields`), the results page lists them under Facets before the Results list, each value a link such as `go (23)`. Following one runs the query narrowed to that value, with its own facets; `b` returns to the page it came from. Facet links take the first link numbers, so the first hit's number follows them. A set with no facets shows the page as before. `-find` prints the same page. cmarkfind is v0.0.2.
 
 ## v0.0.4, 2026-11-26
 

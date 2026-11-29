@@ -39,18 +39,19 @@ URL|PATH</p>
 follows its links. It is modelled on Dave Winer’s BonBon: HTML in a page
 is stripped, a page cannot carry its own styling, and a site’s table of
 contents is read from /.well-known/toc.opml.</p>
-<p>In the browser, Tab and Shift-Tab move between links (the focused
-link’s address is shown at the bottom) and Enter follows it. Or type a
-link’s number and press Enter. b and f go back and forward; ] and [ open
-the next and previous page that the page names in its urlNext and
-urlPrev front matter, or, when it names none, that the site’s table of
-contents gives (the nearest .well-known/toc.opml above the page, with
-the outlines it includes; read the first time one of these keys needs
-it, and remembered). As in BonBon the outline is one list: ] is the line
-below the page, [ the line above, the ends wrap, and a site the outline
-includes is a list of its own; Esc clears a typed number, then the
-focus, then a search; arrows, PgUp, PgDn, space, g and G scroll; q
-quits.</p>
+<p>Press : (or Alt with F, E, S, G or H) for the menus and ? for the
+keys; see cmarkbrowser-menus(7). In the browser, Tab and Shift-Tab move
+between links (the focused link’s address is shown at the bottom) and
+Enter follows it. Or type a link’s number and press Enter. b and f go
+back and forward; ] and [ open the next and previous page that the page
+names in its urlNext and urlPrev front matter, or, when it names none,
+that the site’s table of contents gives (the nearest
+.well-known/toc.opml above the page, with the outlines it includes; read
+the first time one of these keys needs it, and remembered). As in BonBon
+the outline is one list: ] is the line below the page, [ the line above,
+the ends wrap, and a site the outline includes is a list of its own; Esc
+clears a typed number, then the focus, then a search; arrows, PgUp,
+PgDn, space, g and G scroll; q quits.</p>
 <p>/ searches the page. Type a Go regular expression (the RE2 syntax of
 the regexp package) and press Enter: the page scrolls to the first match
 at or below the top of the window, every match is marked and the current
@@ -69,18 +70,17 @@ page, created with a “# Bookmarks” heading when it is missing and never
 rewritten, only added to. A page already in it is not added twice. Open
 it with B, or give it as the argument, and follow its links like any
 page; b comes back to it. Edit it by hand if you like.</p>
-<p>S searches a corpus of pages that cmarkfind keeps in one SQLite file:
-type a query at the bottom of the screen and press Enter (Esc cancels).
-The results are a page like any other, with numbered links, the matching
-text and a count (including how many pages the sites list that are not
-fetched yet); b comes back to it and runs the query again. The query is
-words, “phrases”, AND, OR, NOT and word*; anything else is searched as
-plain words. F fills the corpus from the site being read: one batch of
-25 pages of the table of contents that lists the page (a local site is
-filled whole); press F again for the next batch. Nothing is added to the
-corpus unless F is pressed. -corpus FILE names the file (default: the
-corpus key of the configuration file, then CMARKFIND_DB, then
-cmarkfind’s own default) and -no-corpus turns S and F off.</p>
+<p>S replaces the footer with a search prompt; Tab cycles the targets
+Page, Site, Library and Service, Enter runs the query and Esc abandons
+it. Only Service sends the words you type to another program. The
+Library is the indexes cmarkfind keeps on your machine in one SQLite
+file (filled, downloaded or referenced); F fills it from the site being
+read, one batch of 25 pages per press (a local site whole), and nothing
+is added unless F is pressed. The Search menu (Alt+S) downloads, adds as
+a reference, refreshes and removes a site’s published index, each after
+a question that says what it costs. -corpus FILE names the file
+(default: the corpus key of the configuration file, then CMARKFIND_DB,
+then cmarkfind’s own default) and -no-corpus turns the Library off.</p>
 <p>o asks for an address to open, at the bottom of the screen: type it
 and press Enter (Esc cancels). An address starts with http:// or
 https://; a bare host name such as example.org/a.md gets https://. A
@@ -272,11 +272,12 @@ The configuration file is there and wrong.
 </dd>
 </dl>
 <h2 id="see-also">SEE ALSO</h2>
-<p>cmarkbrowser-reading(7), cmarkbrowser-neighbours(7),
-cmarkbrowser-search(7), cmarkbrowser-corpus(7),
-cmarkbrowser-bookmarks(7), cmarkbrowser-local(7),
-cmarkbrowser-editing(7), cmarkbrowser-files(7), cmarkbrowser-debug(7),
-cmarkbrowser-config(7), cmarkbrowser-exit-status(7)</p>
+<p>cmarkbrowser-reading(7), cmarkbrowser-menus(7),
+cmarkbrowser-neighbours(7), cmarkbrowser-search(7),
+cmarkbrowser-corpus(7), cmarkbrowser-bookmarks(7),
+cmarkbrowser-local(7), cmarkbrowser-editing(7), cmarkbrowser-files(7),
+cmarkbrowser-debug(7), cmarkbrowser-config(7),
+cmarkbrowser-exit-status(7)</p>
 <p>cmarkfind(1), BonBon (Dave Winer)</p>
 </section>
 <footer>

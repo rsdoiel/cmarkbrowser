@@ -56,6 +56,15 @@ its own, so its last page wraps to its first. A neighbour with nothing at its ad
 about once, the answer is remembered, and at most 12 candidates are tried per key
 press. A site with no table of contents says so in the status line.
 
+## Menus
+
+The footer reads `: menu  ? help  q quit`. `:` opens the menu bar (File, Edit,
+Search, Go, Help), and `Alt` with `F`, `E`, `S`, `G` or `H` opens one menu. Arrow
+keys or `Tab` move, `Enter` runs a row, a row's mnemonic letter runs it at once and
+`Esc` closes the menu. Every row shows the key that does the same thing, and a row
+that does not apply is greyed with the reason. `?` opens the keys; Help also has
+License and About.
+
 ## Searching
 
 Press `S`: the footer becomes a search prompt that names where your words will go.

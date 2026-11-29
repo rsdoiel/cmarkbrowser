@@ -32,7 +32,8 @@ its links. It is modelled on Dave Winer's BonBon: HTML in a page is stripped,
 a page cannot carry its own styling, and a site's table of contents is read
 from /.well-known/toc.opml.
 
-In the browser, Tab and Shift-Tab move between links (the focused link's
+Press : (or Alt with F, E, S, G or H) for the menus and ? for the keys; see
+{app_name}-menus(7). In the browser, Tab and Shift-Tab move between links (the focused link's
 address is shown at the bottom) and Enter follows it. Or type a link's number
 and press Enter. b and f go back and forward; ] and [ open the next and
 previous page that the page names in its urlNext and urlPrev front matter, or,
@@ -236,7 +237,7 @@ corpus
 
 # SEE ALSO
 
-{app_name}-reading(7), {app_name}-neighbours(7), {app_name}-search(7),
+{app_name}-reading(7), {app_name}-menus(7), {app_name}-neighbours(7), {app_name}-search(7),
 {app_name}-corpus(7), {app_name}-bookmarks(7), {app_name}-local(7),
 {app_name}-editing(7), {app_name}-files(7), {app_name}-debug(7),
 {app_name}-config(7), {app_name}-exit-status(7)

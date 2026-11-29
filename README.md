@@ -52,6 +52,8 @@ cmarkbrowser https://rsdoiel.github.io/cmarkbrowser/
 ## Related resources
 
 - [INSTALL](INSTALL.md)
+- [Change log](CHANGES.md)
+- [About](about.md)
 - [BonBon charter](https://github.com/scripting/bonBon/blob/main/docs/charter.md)
 - [Textcasting](https://textcasting.org/)
 - [Getting Help, Reporting bugs](https://github.com/rsdoiel/cmarkbrowser/issues)

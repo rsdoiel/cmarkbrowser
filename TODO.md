@@ -149,3 +149,25 @@ https://rsdoiel.github.io/blog/index.md and https://rsdoiel.github.io/antenna/in
 
 - [x] (2026-11-26, built, uncommitted; no `-user-agent` flag yet, the author has not asked for one) The User-Agent has a default and is configurable. markdownweb's `page` package now sends `markdownweb/VERSION` by default (it was Go's `Go-http-client/1.1`; markdownweb DR-0002, unreleased) and takes another through `page.SetFetcher(fetch.New(fetch.Options{UserAgent: ...}))`. cmarkbrowser should install its own fetcher at startup with a default naming itself, `cmarkbrowser/VERSION` (with a project URL if the author wants one), so a site owner can tell the browser from other markdownweb clients. A `user-agent` setting in the configuration file below overrides it; a `-user-agent` flag if the author wants one (flags win over the file). Needs markdownweb with `page.SetFetcher` (a tag after v0.0.2). Test: a request carries the default, and the configured value when set.
 - [ ] (started 2026-11-26: `internal/config` reads `user-agent` only, exit 78 on a wrong file; the other settings, history's move and the per-platform paths are still to do) Configuration is YAML and lives in `~/.config/cmarkbrowser` on Linux, the way BonBon's lives in `~/.config/BonBon` (author, 2026-11-26: YAML is preferred for his projects, and on Linux the location is `~/.config/...`). The file is `~/.config/cmarkbrowser/cmarkbrowser.yaml` as the Someday item "A YAML configuration file and per-platform locations for state" has it (`gopkg.in/yaml.v3`); `$XDG_CONFIG_HOME` is honoured if set, since it defaults to `~/.config`. macOS and Windows keep their per-platform equivalents from that item. Decided 2026-11-26 (author): history moves to `~/.config/cmarkbrowser/history.md`; `bookmarks.md` stays in the directory cmarkbrowser is launched from for now, and this supersedes the Someday item's state-directory location for both files. A `history.md` in the launch directory keeps precedence over the config one while it exists (as decided 2026-11-20), so today's setups keep working; a flag still beats both. Where bookmarks go long term is left for later. Same rules as before: flags win over the file, a missing file is fine, a present but wrong one exits 78.
+
+## GitHub
+
+- [ ] issue #1 Fuller integration with CMarkFind
+      Sort of running or launching a local CMarkFind as a service it would be nice to be able to add indexing for remote site so it becomes searchable from CMarkBrowser
+- [ ] issue #2 Book marking should fold a bookmark's page into a searchable index
+      When you accumulate allot of bookmarks the title, url and note are not sufficient to make the bookmark useful. I think you also want to capture the page being bookmarked and index it. It could be put in a collection of individual pages called "bookmarks".
+- [ ] issue #3 When in a nested menu structure "q" should not exit the program but just the menu you're in
+- [ ] issue #4 Need and improved default start up page
+      When the browser is started for the first time History is empty. It's not clear what to do next.
+- [ ] issue #5 Library menu behavior is confusing
+      The sub-menu, Library, is confusing. There is no single letter option to select things in the menu. It also doesn't appear I can remove a index set that is local from the CMarkBrowser's search collections.
+- [ ] issue #6 The key to get to the top level menu is confusing
+      The status bar at the bottom looks like "menu" doesn't have an assigned key.  Either the hint needs to be something like `menu: ":" help: "?" quit: "q"` or more obvious. The colon to make the top menu visible is predictable if you are vi user but not if you don't use vi. I think making the top level menu appear may make sense to use the space bar and maintain ":" as an alias. If so the hint line would be something like
+
+      `menu: spacebar, help: "?", quit: "q", next link: tab`
+- [ ] issue #7 Import and sync bookmarks from BonBon
+      There should be way to import my bookmarks from BonBon and sync with them.
+- [ ] issue #8 Integrate reading RSS 2.0 feeds into a view in cmarkbrowser
+      Dave Winer's feedread.bonbonweb.org is very cool, RSS 2.0 to Markdown, cmarkbrowser should be able to integrate this.
+- [ ] issue #9 integrate Gopher support
+      The Markdown Web has a close cousin, Gopher. It'd be cool to support gopher in cmarkbrowser.

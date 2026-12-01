@@ -50,6 +50,7 @@ func TestTheSearchAndFileMenusUseTheIndexSetVocabulary(t *testing.T) {
 		"Search ▸ Indexer ▸ Reference Index Set…",
 		"Search ▸ Indexer ▸ Refresh Index Set",
 		"Search ▸ Indexer ▸ Refresh All Index Sets",
+		"Search ▸ Indexer ▸ Replace Index Set…",
 		"Search ▸ Indexer ▸ Delete Index Set…",
 		"Search ▸ Indexer ▸ Index Sets",
 	}
@@ -109,7 +110,7 @@ func TestSourceWordsAreBuiltDownloadedReferenced(t *testing.T) {
 // retired is T2: the words no label may use. Each is matched as a whole word,
 // any case; "set" and "sets" are matched only when not "index set(s)".
 var retired = regexp.MustCompile(`(?i)\b(library|libraries|fill|fills|filled|filling|corpus|sets?)\b`)
-var indexSet = regexp.MustCompile(`(?i)index sets?|cmarkfind (fill|forget)\b`)
+var indexSet = regexp.MustCompile(`(?i)index sets?`)
 
 // kept lists the string literals that must keep a retired word, each with its
 // reason. A literal matches when it contains the text.

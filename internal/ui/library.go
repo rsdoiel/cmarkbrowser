@@ -108,7 +108,7 @@ func (m Model) removeReason() string {
 	case o == "" || src == "":
 		return "this index set is not here"
 	case src == sourceLocal:
-		return "this index set was built here (use cmarkfind forget)"
+		return "this index set was built here (use cmarkfind indexer delete)"
 	}
 	return ""
 }
@@ -518,4 +518,36 @@ func publishedCount(db *corpus.DB, name string) int {
 		return 0
 	}
 	return ix.Count()
+}
+
+// askReplace is Replace Index Set: it asks, then deletes the index set of this
+// site and downloads or references it again from the manifest it recorded. The
+// site is asked for the manifest before anything is deleted, so one that no
+// longer publishes leaves the index set as it was.
+func (m Model) askReplace() (tea.Model, tea.Cmd) {
+	host, key := hostOf(m.pageOrigin()), siteSetName(m.pageOrigin())
+	source := m.lib.source(key)
+	m.conf = confState{up: true,
+		text: fmt.Sprintf("replace %s's index set with a fresh copy fetched from %s? (y/n)", host, host),
+		no:   "not replaced",
+		yes: func(m Model) (tea.Model, tea.Cmd) {
+			m.busy, m.status = true, "replacing "+host+"'s index set"
+			return m, m.libraryCmd(func(ctx context.Context, db *corpus.DB) (string, error) {
+				ri, err := db.RemoteInfoOf(ctx, key)
+				if err != nil || ri == nil {
+					return "", fmt.Errorf("%s has no recorded manifest to fetch again", host)
+				}
+				if _, err := remote.Discover(ctx, fetch.Options{UserAgent: "cmarkbrowser/" + cmarkbrowser.Version}, ri.Manifest); err != nil {
+					return "", fmt.Errorf("not replaced: %s no longer publishes its index (%v)", host, err)
+				}
+				if _, err := db.Forget(ctx, key); err != nil {
+					return "", err
+				}
+				if _, err := db.AddRemoteSet(ctx, key, source, ri.Manifest); err != nil {
+					return "", err
+				}
+				return "replaced " + host + "'s index set", nil
+			})
+		}}
+	return m, nil
 }

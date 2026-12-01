@@ -141,6 +141,7 @@ func defaultMenus() []menuDef {
 					m.busy, m.status = true, "checking the index sets"
 					return m, m.checkRefresh(names, true)
 				}},
+				{Label: "Replace Index Set…", Mnemonic: 'p', Enabled: func(m Model) string { return m.refreshSiteReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.askReplace() }},
 				{Label: "Delete Index Set…", Mnemonic: 'l', Enabled: func(m Model) string { return m.removeReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.askRemove() }},
 				{Sep: true},
 				{Label: "Index Sets", Mnemonic: 'i', Run: func(m Model) (tea.Model, tea.Cmd) { return m.openInfo(infoLibrary), nil }},

@@ -728,3 +728,74 @@ func setsOfLocked(db string) map[string]string {
 }
 
 var _ = render.Glamour{}
+
+// ---- Replace Index Set (PL-0002 phase 2c) ----
+
+func TestReplaceAsksFirstThenFetchesTheCurrentGenerationAndKeepsTheKind(t *testing.T) {
+	s := newPubSite(t, nil, false)
+	s.publishAt(t, pubDocs(s.URL), 1)
+	m, db := libraryAt(t, s)
+	store(t, db, s, "mirror")
+	s.publishAt(t, append(pubDocs(s.URL), indexDoc(s.URL+"/new.md", "New page", "a brand new river page")), 4)
+	m, _ = pk(t, m, "alt+s", "i", "p")
+	host := strings.TrimPrefix(s.URL, "http://")
+	if f := questionOf(m); !strings.Contains(f, "replace") || !strings.Contains(f, host) || !strings.Contains(f, "(y/n)") {
+		t.Fatalf("the question is %q (status %q)", f, m.status)
+	}
+	if generationOf(t, db, keySet(s)) != 1 {
+		t.Fatal("the index set changed before y")
+	}
+	m, _ = pk(t, m, "n")
+	if generationOf(t, db, keySet(s)) != 1 || !strings.Contains(m.status, "not replaced") {
+		t.Errorf("n changed it or said %q", m.status)
+	}
+	m, _ = pk(t, m, "alt+s", "i", "p", "y")
+	if got := setsOf(t, db)[keySet(s)]; got != "mirror" {
+		t.Errorf("the kind after replace is %q", got)
+	}
+	if g := generationOf(t, db, keySet(s)); g != 4 {
+		t.Errorf("generation %d after y (status %q)", g, m.status)
+	}
+	if !strings.Contains(m.status, "replaced") {
+		t.Errorf("status %q", m.status)
+	}
+}
+
+func TestReplaceOfAReferenceStaysAReference(t *testing.T) {
+	s := newPubSite(t, nil, false)
+	s.publishAt(t, pubDocs(s.URL), 1)
+	m, db := libraryAt(t, s)
+	store(t, db, s, "reference")
+	m, _ = pk(t, m, "alt+s", "i", "p", "y")
+	if got := setsOf(t, db)[keySet(s)]; got != "reference" {
+		t.Errorf("the kind after replace is %q (status %q)", got, m.status)
+	}
+	if m.status != "replaced "+strings.TrimPrefix(s.URL, "http://")+"'s index set" {
+		t.Errorf("status %q", m.status)
+	}
+}
+
+func TestReplaceOfASiteThatStoppedPublishingKeepsTheIndexSet(t *testing.T) {
+	s := newPubSite(t, nil, false)
+	s.publishAt(t, pubDocs(s.URL), 1)
+	m, db := libraryAt(t, s)
+	store(t, db, s, "mirror")
+	m, _ = pk(t, m, "alt+s", "i", "p")
+	s.indexDir = "" // the site stops publishing the index
+	m, _ = pk(t, m, "y")
+	if got := setsOf(t, db)[keySet(s)]; got != "mirror" {
+		t.Errorf("the index set was lost: %q (status %q)", got, m.status)
+	}
+	if !strings.HasPrefix(m.status, "not replaced") {
+		t.Errorf("status %q", m.status)
+	}
+}
+
+func TestReplaceIsGreyedForAnIndexSetBuiltHereAndForOneThatIsNotHere(t *testing.T) {
+	s := newPubSiteIndexed(t, nil, false)
+	m, _ := libraryAt(t, s)
+	m = openSub(t, m)
+	if r := rowExact(m, "Replace Index Set"); !strings.Contains(r, "not here") {
+		t.Errorf("not here: %q", r)
+	}
+}

@@ -72,7 +72,7 @@ func (m Model) snapLibrary() libSnap {
 
 func (m Model) noCorpus() string {
 	if m.corpusPath == "" {
-		return "no corpus"
+		return "no index sets"
 	}
 	return ""
 }
@@ -94,7 +94,7 @@ func (m Model) siteIndexReason() string {
 		return "this site publishes no index"
 	}
 	if src := m.lib.source(siteSetName(o)); src != "" {
-		return "this site is already in your library"
+		return "this index set is already here"
 	}
 	return ""
 }
@@ -106,9 +106,9 @@ func (m Model) removeReason() string {
 	o := m.pageOrigin()
 	switch src := m.lib.source(siteSetName(o)); {
 	case o == "" || src == "":
-		return "this site is not in your library"
+		return "this index set is not here"
 	case src == sourceLocal:
-		return "this site is filled here (use cmarkfind forget)"
+		return "this index set was built here (use cmarkfind forget)"
 	}
 	return ""
 }
@@ -120,9 +120,9 @@ func (m Model) refreshSiteReason() string {
 	o := m.pageOrigin()
 	switch src := m.lib.source(siteSetName(o)); {
 	case o == "" || src == "":
-		return "this site is not in your library"
+		return "this index set is not here"
 	case src == sourceLocal:
-		return "this site is filled here, not downloaded"
+		return "this index set was built here, not downloaded"
 	}
 	return ""
 }
@@ -132,7 +132,7 @@ func (m Model) refreshAllReason() string {
 		return r
 	}
 	if len(m.lib.refreshable()) == 0 {
-		return "your library has nothing to refresh"
+		return "there are no index sets to refresh"
 	}
 	return ""
 }
@@ -203,7 +203,7 @@ func (m Model) askDownload() (tea.Model, tea.Cmd) {
 				if err != nil {
 					return "", err
 				}
-				return fmt.Sprintf("downloaded %d files and the manifest from %s into your library (the corpus file was written)", max(rs.Files-1, 0), host), nil
+				return fmt.Sprintf("downloaded %d files and the manifest from %s as an index set", max(rs.Files-1, 0), host), nil
 			})
 		}}
 	return m, nil
@@ -224,7 +224,7 @@ func (m Model) askReference() (tea.Model, tea.Cmd) {
 				if _, err := db.AddRemoteSet(ctx, key, sourceReference, f.Manifest); err != nil {
 					return "", err
 				}
-				return "added " + host + " as a reference (the corpus file was written)", nil
+				return "added " + host + " as a referenced index set", nil
 			})
 		}}
 	return m, nil
@@ -233,15 +233,15 @@ func (m Model) askReference() (tea.Model, tea.Cmd) {
 func (m Model) askRemove() (tea.Model, tea.Cmd) {
 	host, key := hostOf(m.pageOrigin()), siteSetName(m.pageOrigin())
 	m.conf = confState{up: true,
-		text: fmt.Sprintf("remove %s's index from your library? Its downloaded files will be deleted. (y/n)", host),
-		no:   "not removed",
+		text: fmt.Sprintf("delete %s's index set? Its downloaded files will be deleted. (y/n)", host),
+		no:   "not deleted",
 		yes: func(m Model) (tea.Model, tea.Cmd) {
 			m.busy, m.status = true, "removing"
 			return m, m.libraryCmd(func(ctx context.Context, db *corpus.DB) (string, error) {
 				if _, err := db.Forget(ctx, key); err != nil {
 					return "", err
 				}
-				return "removed " + host + "'s index from your library (the corpus file was written)", nil
+				return "deleted " + host + "'s index set", nil
 			})
 		}}
 	return m, nil
@@ -279,9 +279,9 @@ func (m Model) libraryCmd(do func(context.Context, *corpus.DB) (string, error)) 
 func libraryError(err error) error {
 	switch {
 	case errors.Is(err, corpus.ErrLocked):
-		return errors.New("the corpus is busy; try again")
+		return errors.New("the index sets are busy; try again")
 	case errors.Is(err, remote.ErrRollback):
-		return errors.New("refused: that index is older than the one in your library")
+		return errors.New("refused: that index is older than the one already here")
 	}
 	return err
 }
@@ -403,7 +403,7 @@ func (m Model) refreshApply(c refreshCheck) tea.Cmd {
 			switch {
 			case errors.Is(err, remote.ErrRollback):
 				refused++
-				last = fmt.Sprintf("refused: %s's index (generation %d) is older than the one in your library (generation %d)", host, c.site[name], c.held[name])
+				last = fmt.Sprintf("refused: %s's index (generation %d) is older than the one already here (generation %d)", host, c.site[name], c.held[name])
 			case err != nil:
 				failed++
 				last = host + ": " + reason(err)
@@ -412,7 +412,7 @@ func (m Model) refreshApply(c refreshCheck) tea.Cmd {
 				}
 			case rs.Changed:
 				refreshed++
-				last = fmt.Sprintf("refreshed %s's index to generation %d (the corpus file was written)", host, rs.Generation)
+				last = fmt.Sprintf("refreshed %s's index set to generation %d", host, rs.Generation)
 			default:
 				current++
 				last = fmt.Sprintf("%s's index is already current (generation %d)", host, rs.Generation)
@@ -463,26 +463,26 @@ func mdText(s string) string {
 	return b.String()
 }
 
-var sourceWords = map[string]string{sourceLocal: "filled", sourceMirror: "downloaded", sourceReference: "referenced"}
+var sourceWords = map[string]string{sourceLocal: "built", sourceMirror: "downloaded", sourceReference: "referenced"}
 
 // libraryMarkdown lists every set: its name, how it got here, its generation
 // (for a downloaded or referenced one), its pages and when it was last checked.
 func (m Model) libraryMarkdown() string {
 	var b strings.Builder
-	b.WriteString("# Library contents\n\n")
+	b.WriteString("# Index sets\n\n")
 	if !m.libraryAvailable() {
-		b.WriteString("Your library is empty: there is no corpus yet.\n")
+		b.WriteString("There are no index sets yet.\n")
 		return b.String()
 	}
 	db, err := corpus.Open(m.corpusPath)
 	if err != nil {
-		return b.String() + "The corpus could not be read: " + mdText(libraryError(err).Error()) + "\n"
+		return b.String() + "The index sets could not be read: " + mdText(libraryError(err).Error()) + "\n"
 	}
 	defer db.Close()
 	ctx := context.Background()
 	sets, err := db.Sets(ctx)
 	if err != nil || len(sets) == 0 {
-		b.WriteString("Your library holds no sets.\n")
+		b.WriteString("There are no index sets yet.\n")
 		return b.String()
 	}
 	for _, s := range sets {

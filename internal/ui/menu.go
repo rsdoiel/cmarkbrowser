@@ -86,7 +86,7 @@ func defaultMenus() []menuDef {
 	}
 	noCorpus := func(m Model) string {
 		if m.corpusPath == "" {
-			return "no corpus"
+			return "no index sets"
 		}
 		return ""
 	}
@@ -108,7 +108,7 @@ func defaultMenus() []menuDef {
 				}
 				return ""
 			}},
-			{Label: "Fill Corpus from This Site", Mnemonic: 'f', Key: "F", Enabled: noCorpus},
+			{Label: "Build Index Set from This Site", Mnemonic: 'f', Key: "F", Enabled: noCorpus},
 			{Label: "Quit", Mnemonic: 'q', Key: "q"},
 		}},
 		{Name: "Edit", Mnemonic: 'e', Items: []menuItem{
@@ -128,23 +128,22 @@ func defaultMenus() []menuDef {
 			{Label: "Next Match", Mnemonic: 'n', Key: "n", Enabled: noMatches},
 			{Label: "Previous Match", Mnemonic: 'p', Key: "N", Enabled: noMatches},
 			{Sep: true},
-			{Label: "Refresh This Site's Index", Mnemonic: 'r', Enabled: func(m Model) string { return m.refreshSiteReason() }, Run: func(m Model) (tea.Model, tea.Cmd) {
-				m.busy, m.status = true, "checking the site's index"
-				return m, m.checkRefresh([]string{siteSetName(m.pageOrigin())}, false)
-			}},
-			{Label: "Refresh All Library Indexes", Mnemonic: 'a', Enabled: func(m Model) string { return m.refreshAllReason() }, Run: func(m Model) (tea.Model, tea.Cmd) {
-				names := m.lib.refreshable()
-				sort.Strings(names)
-				m.busy, m.status = true, "checking the library's indexes"
-				return m, m.checkRefresh(names, true)
-			}},
-			{Sep: true},
-			{Label: "Library", Mnemonic: 'l', Enabled: func(m Model) string { return m.noCorpus() }, Sub: []menuItem{
-				{Label: "Download This Site's Index…", Mnemonic: 'd', Enabled: func(m Model) string { return m.siteIndexReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.askDownload() }},
-				{Label: "Add This Site's Index as Reference…", Mnemonic: 'r', Enabled: func(m Model) string { return m.siteIndexReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.askReference() }},
-				{Label: "Remove This Site's Index from Library…", Mnemonic: 'v', Enabled: func(m Model) string { return m.removeReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.askRemove() }},
+			{Label: "Indexer", Mnemonic: 'i', Enabled: func(m Model) string { return m.noCorpus() }, Sub: []menuItem{
+				{Label: "Download Index Set…", Mnemonic: 'd', Enabled: func(m Model) string { return m.siteIndexReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.askDownload() }},
+				{Label: "Reference Index Set…", Mnemonic: 'r', Enabled: func(m Model) string { return m.siteIndexReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.askReference() }},
+				{Label: "Refresh Index Set", Mnemonic: 'e', Enabled: func(m Model) string { return m.refreshSiteReason() }, Run: func(m Model) (tea.Model, tea.Cmd) {
+					m.busy, m.status = true, "checking the site's index"
+					return m, m.checkRefresh([]string{siteSetName(m.pageOrigin())}, false)
+				}},
+				{Label: "Refresh All Index Sets", Mnemonic: 'a', Enabled: func(m Model) string { return m.refreshAllReason() }, Run: func(m Model) (tea.Model, tea.Cmd) {
+					names := m.lib.refreshable()
+					sort.Strings(names)
+					m.busy, m.status = true, "checking the index sets"
+					return m, m.checkRefresh(names, true)
+				}},
+				{Label: "Delete Index Set…", Mnemonic: 'l', Enabled: func(m Model) string { return m.removeReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.askRemove() }},
 				{Sep: true},
-				{Label: "Library Contents", Mnemonic: 'c', Run: func(m Model) (tea.Model, tea.Cmd) { return m.openInfo(infoLibrary), nil }},
+				{Label: "Index Sets", Mnemonic: 'i', Run: func(m Model) (tea.Model, tea.Cmd) { return m.openInfo(infoLibrary), nil }},
 			}},
 		}},
 		{Name: "Go", Mnemonic: 'g', Items: []menuItem{

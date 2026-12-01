@@ -4,6 +4,10 @@ v0.0.0 is the prototype, a proof of concept: it shows that a terminal browser
 can read the Markdown web and preview a Markdown site. From v0.0.1, if the work
 continues, the development status becomes WIP.
 
+## Unreleased
+
+- **One vocabulary with cmarkfind:** menus, prompts and messages say index set (a manifest and its partial indexes) and collection, not library or fill. The Search menu's Library submenu is now Indexer and also holds the two refresh rows; its rows are Download Index Set…, Reference Index Set…, Refresh Index Set, Refresh All Index Sets, Delete Index Set… and Index Sets (it was Library Contents). File > Fill Corpus from This Site is Build Index Set from This Site (key F unchanged). The search prompts are `search all index sets (N index sets)` and `search index set (HOST)`. Keys, options, the `corpus:` address and the in-app help are unchanged.
+
 ## v0.0.5, 2026-11-28
 
 - **Menus:** `:` or Alt+letter opens a menu bar (File, Edit, Search, Go, Help); `?` opens the help, Esc closes either. Rows have mnemonics, show the key that does the same thing, and are greyed with a reason when they do not apply. Help also has About (made from codemeta.json) and License. The footer reads `: menu  ? help  q quit`.

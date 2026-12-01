@@ -351,7 +351,7 @@ func (m Model) searchPage(addr string, idx int) tea.Cmd {
 			}
 			res, err = corpus.SearchIndex(ctx, sx, key, q, corpus.SearchOptions{Limit: maxHits})
 		default:
-			return fail(fmt.Errorf("no corpus at %s", path))
+			return fail(fmt.Errorf("no index sets at %s", path))
 		}
 		if err != nil {
 			return fail(err)

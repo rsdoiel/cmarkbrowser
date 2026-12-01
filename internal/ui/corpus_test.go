@@ -53,7 +53,7 @@ func TestFFillsOneBatchAndAgainGoesOn(t *testing.T) {
 	m := withCorpus(openTOC(t, srv, "/p/b.md"), db)
 	m.fillBatch = 3
 	m = press(t, m, "F")
-	if !strings.Contains(m.status, "filled 3") || !strings.Contains(m.status, "4 pages not fetched yet") || !strings.Contains(m.status, "F for more") {
+	if !strings.Contains(m.status, "read 3") || !strings.Contains(m.status, "4 pages not fetched yet") || !strings.Contains(m.status, "F for more") {
 		t.Fatalf("status %q", m.status)
 	}
 	if got := searchCorpus(t, db, "page"); got.Searched != 3 {
@@ -82,7 +82,7 @@ func TestFFillsALocalSiteFromItsRoot(t *testing.T) {
 	db := corpusFile(t)
 	m, _ := openSite(t, root, func(m Model) Model { return withCorpus(m, db) })
 	m = press(t, m, "F")
-	if !strings.Contains(m.status, "filled") {
+	if !strings.Contains(m.status, "read") {
 		t.Fatalf("status %q", m.status)
 	}
 	if got := searchCorpus(t, db, "post"); len(got.Hits) != 2 {

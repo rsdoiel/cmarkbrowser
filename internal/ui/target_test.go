@@ -255,7 +255,7 @@ func TestTheFirstTargetIsLibraryWhenThereIsACorpusNeverService(t *testing.T) {
 	if target(m) != "library" {
 		t.Errorf("with a corpus and a service the first target is %q", target(m))
 	}
-	if f := footerOf(m); !strings.HasPrefix(f, "search library") {
+	if f := footerOf(m); !strings.HasPrefix(f, "search all index sets") {
 		t.Errorf("footer %q", f)
 	}
 }

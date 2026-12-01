@@ -48,7 +48,7 @@ func (m Model) WithCorpus(path, userAgent string) Model {
 }
 
 // searchOff is what S and F say when no corpus is configured.
-const searchOff = "search is off (no corpus; -no-corpus was given)"
+const searchOff = "search is off (-no-corpus was given)"
 
 // openFindPrompt starts typing a query, when there is a corpus to search.
 func (m Model) openFindPrompt() Model {
@@ -57,7 +57,7 @@ func (m Model) openFindPrompt() Model {
 		return m
 	}
 	if _, err := os.Stat(m.corpusPath); err != nil {
-		m.status = "no corpus at " + m.corpusPath + "; F fills it from the site being read"
+		m.status = "no index sets at " + m.corpusPath + "; F builds one from the site being read"
 		return m
 	}
 	m.findPrompt, m.find, m.status = true, "", ""
@@ -129,19 +129,19 @@ func (m Model) startFill() (tea.Model, tea.Cmd) {
 		m.status = searchOff
 		return m, nil
 	case m.filling:
-		m.status = "a fill is already running"
+		m.status = "a build is already running"
 		return m, nil
 	case m.view == nil:
-		m.status = "no page to fill from"
+		m.status = "no page to build from"
 		return m, nil
 	}
 	path, ua, batch, pause, log := m.corpusPath, m.corpusUA, m.fillBatch, m.fillPause, m.log
 	addr, finder, site := m.view.Page.URL, m.toc, m.view.Site
 	if site == nil && (isFileAddr(addr) || isCorpusAddr(addr)) {
-		m.status = "nothing to fill from this page"
+		m.status = "nothing to build from this page"
 		return m, nil
 	}
-	m.filling, m.status = true, "filling the corpus…"
+	m.filling, m.status = true, "building the index set…"
 	return m, func() tea.Msg {
 		ctx, cancel := context.WithTimeout(debuglog.WithContext(context.Background(), log), fillTimeout)
 		defer cancel()
@@ -159,7 +159,7 @@ func (m Model) startFill() (tea.Model, tea.Cmd) {
 		}
 		res := finder.Lookup(ctx, addr)
 		if !res.Found || res.TOC == "" {
-			return fillMsg{err: fmt.Errorf("no table of contents lists this page, so there is no site to fill")}
+			return fillMsg{err: fmt.Errorf("no table of contents lists this page, so there is no site to build from")}
 		}
 		f := fetch.New(fetch.Options{UserAgent: ua, Pause: pause, Robots: true})
 		rep, err := db.FillRemoteWith(ctx, f, res.TOC, toc.Limits{}, corpus.FillOptions{Batch: batch})
@@ -171,7 +171,7 @@ func (m Model) startFill() (tea.Model, tea.Cmd) {
 func (m Model) fillDone(msg fillMsg) Model {
 	m.filling = false
 	if msg.rep == nil {
-		m.status = "fill: " + msg.err.Error()
+		m.status = "build: " + msg.err.Error()
 		return m
 	}
 	r := msg.rep
@@ -179,11 +179,11 @@ func (m Model) fillDone(msg fillMsg) Model {
 	var s string
 	switch {
 	case msg.local:
-		s = fmt.Sprintf("filled %d %s from %s", done, plural(done, "page", "pages"), msg.where)
+		s = fmt.Sprintf("read %d %s from %s", done, plural(done, "page", "pages"), msg.where)
 	case r.Remaining > 0:
-		s = fmt.Sprintf("filled %d; %d %s not fetched yet; F for more", done, r.Remaining, plural(r.Remaining, "page", "pages"))
+		s = fmt.Sprintf("read %d; %d %s not fetched yet; F for more", done, r.Remaining, plural(r.Remaining, "page", "pages"))
 	default:
-		s = fmt.Sprintf("filled %d; all %d pages fetched", done, r.Listed)
+		s = fmt.Sprintf("read %d; all %d pages fetched", done, r.Listed)
 	}
 	if r.Failed > 0 {
 		s += fmt.Sprintf("; %d failed", r.Failed)

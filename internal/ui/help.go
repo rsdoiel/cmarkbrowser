@@ -106,7 +106,7 @@ func keyOrNothing(k string) string {
 func (m Model) infoText(kind string) (title, text string) {
 	switch kind {
 	case infoLibrary:
-		return "Library contents", m.renderInfo("library:contents", m.libraryMarkdown())
+		return "Index sets", m.renderInfo("library:contents", m.libraryMarkdown())
 	case infoLicense:
 		return "License", cmarkbrowser.LicenseText
 	case infoAbout:

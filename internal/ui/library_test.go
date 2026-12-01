@@ -109,7 +109,7 @@ func libraryAt(t *testing.T, s *pubSite) (Model, string) {
 	return m, db
 }
 
-// openSub opens the Library submenu: Alt+S, then L.
+// openSub opens the Indexer submenu: Alt+S, then I.
 // questionOf is the whole question on the bottom lines, joined: one that is too
 // long for the footer takes the lines above it.
 func questionOf(m Model) string {
@@ -138,7 +138,7 @@ func rowExact(m Model, label string) string {
 
 func openSub(t *testing.T, m Model) Model {
 	t.Helper()
-	m, _ = pk(t, m, "alt+s", "l")
+	m, _ = pk(t, m, "alt+s", "i")
 	return m
 }
 
@@ -148,18 +148,18 @@ func TestTheSearchMenuHoldsTheRefreshRowsAndALibrarySubmenuWithItsFourRows(t *te
 	s := newPubSiteIndexed(t, nil, false)
 	m, _ := libraryAt(t, s)
 	m, _ = pk(t, m, "alt+s")
-	for _, want := range []string{"Search…", "Find in This Page…", "Next Match", "Previous Match", "Refresh This Site's Index", "Refresh All Library Indexes", "Library"} {
+	for _, want := range []string{"Search…", "Find in This Page…", "Next Match", "Previous Match", "Indexer"} {
 		if rowOf(m, want) == "" {
 			t.Errorf("the Search menu lacks %q", want)
 		}
 	}
-	if !strings.Contains(rowExact(m, "Library"), "▸") {
-		t.Errorf("Library is not a submenu: %q", rowExact(m, "Library"))
+	if !strings.Contains(rowExact(m, "Indexer"), "▸") {
+		t.Errorf("Indexer is not a submenu: %q", rowExact(m, "Indexer"))
 	}
-	m, _ = pk(t, m, "l")
-	for _, want := range []string{"Download This Site's Index…", "Add This Site's Index as Reference…", "Remove This Site's Index from Library…", "Library Contents"} {
+	m, _ = pk(t, m, "i")
+	for _, want := range []string{"Download Index Set…", "Reference Index Set…", "Refresh Index Set", "Refresh All Index Sets", "Delete Index Set…", "Index Sets"} {
 		if rowOf(m, want) == "" {
-			t.Errorf("the Library submenu lacks %q", want)
+			t.Errorf("the Indexer submenu lacks %q", want)
 		}
 	}
 	if !m.menu.subUp {
@@ -174,8 +174,8 @@ func TestOpeningTheSearchMenuStartsTheProbeSoTheRowsKnowWhatTheSiteOffers(t *tes
 		t.Fatal("the page load probed")
 	}
 	m, finish := step(t, m, "alt+s")
-	m, _ = pk(t, m, "l") // the submenu, before the probe has answered
-	if r := rowExact(m, "Download This Site's Index"); !strings.Contains(r, "checking") {
+	m, _ = pk(t, m, "i") // the submenu, before the probe has answered
+	if r := rowExact(m, "Download Index Set"); !strings.Contains(r, "checking") {
 		t.Errorf("before the probe has answered: %q", r)
 	}
 	finish()
@@ -194,14 +194,16 @@ func TestGreyedLibraryRowsSayWhy(t *testing.T) {
 		row   string
 		why   string
 	}{
-		{"no corpus: the submenu", func() Model { return atPub(t, pub()) }, "Library", "no corpus"},
-		{"no corpus: refresh", func() Model { return atPub(t, pub()) }, "Refresh This Site's Index", "no corpus"},
-		{"nothing to refresh", func() Model { m, _ := libraryAt(t, none()); return m }, "Refresh All Library Indexes", "nothing to refresh"},
-		{"not in the library", func() Model { m, _ := libraryAt(t, pub()); return m }, "Refresh This Site's Index", "not in your library"},
+		{"no corpus: the submenu", func() Model { return atPub(t, pub()) }, "Indexer", "no index sets"},
+		{"no index sets to refresh", func() Model { m, _ := libraryAt(t, none()); return m }, "Refresh All Index Sets", "no index sets to refresh"},
+		{"not in the library", func() Model { m, _ := libraryAt(t, pub()); return m }, "Refresh Index Set", "not here"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			m, _ := pk(t, c.model(), "alt+s")
+			if c.row != "Indexer" {
+				m = openSub(t, m)
+			}
 			if r := rowExact(m, c.row); !strings.Contains(r, c.why) {
 				t.Errorf("%q should say %q: %q", c.row, c.why, r)
 			}
@@ -210,16 +212,16 @@ func TestGreyedLibraryRowsSayWhy(t *testing.T) {
 	t.Run("the submenu rows", func(t *testing.T) {
 		m, _ := libraryAt(t, none())
 		m = openSub(t, m)
-		if r := rowExact(m, "Download This Site's Index"); !strings.Contains(r, "publishes no index") {
+		if r := rowExact(m, "Download Index Set"); !strings.Contains(r, "publishes no index") {
 			t.Errorf("Download: %q", r)
 		}
-		if r := rowExact(m, "Add This Site's Index as Reference"); !strings.Contains(r, "publishes no index") {
+		if r := rowExact(m, "Reference Index Set"); !strings.Contains(r, "publishes no index") {
 			t.Errorf("Reference: %q", r)
 		}
-		if r := rowExact(m, "Remove This Site's Index"); !strings.Contains(r, "not in your library") {
+		if r := rowExact(m, "Delete Index Set"); !strings.Contains(r, "not here") {
 			t.Errorf("Remove: %q", r)
 		}
-		if r := rowExact(m, "Library Contents"); strings.Contains(r, "no corpus") || strings.Contains(r, "not") {
+		if r := rowExact(m, "Index Sets"); strings.Contains(r, "no corpus") || strings.Contains(r, "not") {
 			t.Errorf("Contents should be available: %q", r)
 		}
 	})
@@ -228,10 +230,10 @@ func TestGreyedLibraryRowsSayWhy(t *testing.T) {
 		m, db := libraryAt(t, s)
 		store(t, db, s, "mirror")
 		m = openSub(t, m)
-		if r := rowExact(m, "Download This Site's Index"); !strings.Contains(r, "already in your library") {
+		if r := rowExact(m, "Download Index Set"); !strings.Contains(r, "already here") {
 			t.Errorf("Download: %q", r)
 		}
-		if r := rowExact(m, "Remove This Site's Index"); strings.Contains(r, "not in your library") {
+		if r := rowExact(m, "Delete Index Set"); strings.Contains(r, "not here") {
 			t.Errorf("Remove should be available for a downloaded set: %q", r)
 		}
 	})
@@ -241,7 +243,7 @@ func TestGreyedLibraryRowsSayWhy(t *testing.T) {
 		m := withCorpus(openTOC(t, srv, "/p/b.md"), db)
 		m = press(t, m, "F")
 		m = openSub(t, m)
-		if r := rowExact(m, "Remove This Site's Index"); !strings.Contains(r, "filled here") {
+		if r := rowExact(m, "Delete Index Set"); !strings.Contains(r, "built here") {
 			t.Errorf("Remove of a filled set: %q", r)
 		}
 	})
@@ -283,7 +285,7 @@ func TestDownloadAsksWithTheFileCountAndSizeAndFetchesNothingBeforeY(t *testing.
 	if got := setsOf(t, db)[keySet(s)]; got != "mirror" {
 		t.Fatalf("the set is %q after y: %v (status %q)", got, setsOf(t, db), m.status)
 	}
-	if !strings.Contains(m.status, "downloaded") || !strings.Contains(m.status, "corpus") {
+	if !strings.Contains(m.status, "downloaded") || !strings.Contains(m.status, "index set") {
 		t.Errorf("status %q", m.status)
 	}
 	if s.under("/cmarkfind/") <= before {
@@ -291,8 +293,8 @@ func TestDownloadAsksWithTheFileCountAndSizeAndFetchesNothingBeforeY(t *testing.
 	}
 	// it is in the Library now: Download is greyed, Refresh and Remove are available, Site is offline
 	m = openSub(t, m)
-	if !strings.Contains(rowExact(m, "Download This Site's Index"), "already in your library") {
-		t.Errorf("Download after download: %q", rowExact(m, "Download This Site's Index"))
+	if !strings.Contains(rowExact(m, "Download Index Set"), "already here") {
+		t.Errorf("Download after download: %q", rowExact(m, "Download Index Set"))
 	}
 }
 
@@ -385,12 +387,12 @@ func TestRefreshOfAnEqualGenerationSaysCurrentAndFetchesNothing(t *testing.T) {
 	s := newPubSiteIndexed(t, nil, false)
 	m, db := libraryAt(t, s)
 	store(t, db, s, "mirror")
-	m, _ = pk(t, m, "alt+s", "r")
+	m, _ = pk(t, m, "alt+s", "i", "e")
 	if !strings.Contains(m.status, "current") {
 		t.Errorf("status %q", m.status)
 	}
 	before := s.under("/cmarkfind/")
-	m, _ = pk(t, m, "alt+s", "r")
+	m, _ = pk(t, m, "alt+s", "i", "e")
 	if after := s.under("/cmarkfind/"); after-before > 2 { // the manifest is read to compare and again to refresh, no shard
 		t.Errorf("an equal generation fetched %d files", after-before)
 	}
@@ -408,7 +410,7 @@ func TestRefreshOfAHigherGenerationAsksWithTheSizeThenReplaces(t *testing.T) {
 	store(t, db, s, "mirror")
 	extra := append(pubDocs(s.URL), indexDoc(s.URL+"/new.md", "New page", "a brand new river page"))
 	s.publishAt(t, extra, 2)
-	m, _ = pk(t, m, "alt+s", "r")
+	m, _ = pk(t, m, "alt+s", "i", "e")
 	f := questionOf(m)
 	if !strings.Contains(f, "download about") || !strings.Contains(f, "at least") || !strings.Contains(f, "(y/n)") {
 		t.Fatalf("the question is %q (status %q)", f, m.status)
@@ -420,7 +422,7 @@ func TestRefreshOfAHigherGenerationAsksWithTheSizeThenReplaces(t *testing.T) {
 	if generationOf(t, db, keySet(s)) != 1 {
 		t.Error("n changed the library")
 	}
-	m, _ = pk(t, m, "alt+s", "r", "y")
+	m, _ = pk(t, m, "alt+s", "i", "e", "y")
 	if g := generationOf(t, db, keySet(s)); g != 2 {
 		t.Errorf("generation %d after y (status %q)", g, m.status)
 	}
@@ -435,7 +437,7 @@ func TestRefreshOfALowerGenerationIsRefusedAsARollback(t *testing.T) {
 	m, db := libraryAt(t, s)
 	store(t, db, s, "mirror")
 	s.publishAt(t, pubDocs(s.URL), 3)
-	m, _ = pk(t, m, "alt+s", "r")
+	m, _ = pk(t, m, "alt+s", "i", "e")
 	if !strings.Contains(m.status, "older") {
 		t.Errorf("status %q", m.status)
 	}
@@ -450,7 +452,7 @@ func TestRefreshOfAReferenceReplacesTheManifestWithNoDownloadQuestion(t *testing
 	m, db := libraryAt(t, s)
 	store(t, db, s, "reference")
 	s.publishAt(t, pubDocs(s.URL), 2)
-	m, _ = pk(t, m, "alt+s", "r")
+	m, _ = pk(t, m, "alt+s", "i", "e")
 	if strings.Contains(footerOf(m), "(y/n)") {
 		t.Errorf("a reference refresh asked: %q", footerOf(m))
 	}
@@ -473,7 +475,7 @@ func TestRefreshAllAsksOnceForTheNewerOnesRefreshesEveryKindAndLeavesFilledSetsA
 	before := setsOf(t, db)
 	a.publishAt(t, append(pubDocs(a.URL), indexDoc(a.URL+"/n.md", "N", "river")), 2)
 	c.publishAt(t, pubDocs(c.URL), 2)
-	m, _ = pk(t, m, "alt+s", "a")
+	m, _ = pk(t, m, "alt+s", "i", "a")
 	f := questionOf(m)
 	if !strings.Contains(f, "1 index is newer") || !strings.Contains(f, "download") || !strings.Contains(f, "(y/n)") {
 		t.Fatalf("the question is %q (status %q)", f, m.status)
@@ -506,7 +508,7 @@ func TestRefreshAllWithOneFailingSiteRefreshesTheRestAndSaysTheFirstFailure(t *t
 	store(t, db, b, "mirror")
 	b.Close() // b is gone
 	a.publishAt(t, append(pubDocs(a.URL), indexDoc(a.URL+"/n.md", "N", "river")), 2)
-	m, _ = pk(t, m, "alt+s", "a")
+	m, _ = pk(t, m, "alt+s", "i", "a")
 	m, _ = pk(t, m, "y")
 	if generationOf(t, db, keySet(a)) != 2 {
 		t.Errorf("the good site was not refreshed: %q", m.status)
@@ -530,8 +532,8 @@ func TestRemoveAsksFirstThenDeletesTheDownloadedFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	m = openSub(t, m)
-	m, _ = pk(t, m, "v")
-	if f := questionOf(m); !strings.Contains(f, "remove") || !strings.Contains(f, "(y/n)") {
+	m, _ = pk(t, m, "l")
+	if f := questionOf(m); !strings.Contains(f, "delete") || !strings.Contains(f, "(y/n)") {
 		t.Fatalf("the question is %q", f)
 	}
 	m, _ = pk(t, m, "n")
@@ -539,7 +541,7 @@ func TestRemoveAsksFirstThenDeletesTheDownloadedFiles(t *testing.T) {
 		t.Fatal("n removed it")
 	}
 	m = openSub(t, m)
-	m, _ = pk(t, m, "v", "y")
+	m, _ = pk(t, m, "l", "y")
 	if _, ok := setsOf(t, db)[keySet(s)]; ok {
 		t.Errorf("still a set: %v", setsOf(t, db))
 	}
@@ -552,7 +554,7 @@ func TestRemoveAsksFirstThenDeletesTheDownloadedFiles(t *testing.T) {
 	}
 }
 
-// ---- Library Contents ----
+// ---- Index Sets ----
 
 func TestLibraryContentsListsEachSetWithItsKindGenerationAndPages(t *testing.T) {
 	a := newPubSite(t, nil, false)
@@ -565,14 +567,14 @@ func TestLibraryContentsListsEachSetWithItsKindGenerationAndPages(t *testing.T) 
 	store(t, db, b, "reference")
 	hist := len(m.hist)
 	m = openSub(t, m)
-	m, _ = pk(t, m, "c")
+	m, _ = pk(t, m, "i")
 	if !m.infoOpen() {
-		t.Fatal("Library Contents did not open")
+		t.Fatal("Index Sets did not open")
 	}
 	out := plain(m.View().Content)
-	for _, want := range []string{keySet(a), keySet(b), "downloaded", "referenced", "filled", "generation 4", "generation 2", "3 pages"} {
+	for _, want := range []string{keySet(a), keySet(b), "downloaded", "referenced", "built", "generation 4", "generation 2", "3 pages"} {
 		if !strings.Contains(out, want) {
-			t.Errorf("Library Contents lacks %q:\n%s", want, out)
+			t.Errorf("Index Sets lacks %q:\n%s", want, out)
 		}
 	}
 	m, _ = pk(t, m, "esc")
@@ -597,7 +599,7 @@ func TestLibraryContentsShowsStoredNamesAsTextOnly(t *testing.T) {
 	}
 	d.Close()
 	m = openSub(t, m)
-	m, _ = pk(t, m, "c")
+	m, _ = pk(t, m, "i")
 	out := plain(m.View().Content)
 	if strings.Contains(out, "\x1b") {
 		t.Errorf("a control character from stored text reached the screen:\n%q", out)
@@ -671,8 +673,8 @@ func TestADownloadWhileCmarkfindServerRunsOnTheSameCorpusDoesNotFailItAndItAnswe
 func TestACorpusFilledByTheCommandShowsInLibraryContentsAndSearches(t *testing.T) {
 	m, db := fillAll(t) // the command's fill (F) is the same call
 	m = narrow(m, 100, 60)
-	m, _ = pk(t, m, "alt+s", "l", "c")
-	if out := plain(m.View().Content); !strings.Contains(out, "filled") {
+	m, _ = pk(t, m, "alt+s", "i", "i")
+	if out := plain(m.View().Content); !strings.Contains(out, "built") {
 		t.Errorf("a filled set is not listed:\n%s", out)
 	}
 	if got := setsOf(t, db); len(got) == 0 {

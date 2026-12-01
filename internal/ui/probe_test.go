@@ -223,7 +223,7 @@ func TestAfterTheProbeASitesIndexIsASiteTargetAndTheNextSOpensOnIt(t *testing.T)
 		t.Fatalf("the prompt is on %q: the site's index should be a target, and the first", target(m))
 	}
 	host := strings.TrimPrefix(s.URL, "http://")
-	if f := footerOf(m); !strings.HasPrefix(f, "search site (index of "+host) {
+	if f := footerOf(m); !strings.HasPrefix(f, "search index set ("+host) {
 		t.Errorf("footer %q", f)
 	}
 	m, _ = pk(t, m, "esc", "S")
@@ -375,7 +375,7 @@ func TestSitePrefersTheLibrarysCopyOfTheSitesIndexAndAsksTheSiteForNoFile(t *tes
 	if target(m) != "site" {
 		t.Fatalf("Site is not a target: %q", target(m))
 	}
-	if f := footerOf(m); !strings.Contains(f, "in your library") {
+	if f := footerOf(m); !strings.Contains(f, "search index set (") {
 		t.Errorf("the prompt does not say the library has it: %q", f)
 	}
 	m = typeText(t, m, "river")
@@ -407,7 +407,7 @@ func TestACorpusThatHoldsTheSitesSetMakesSiteATargetEvenWhenTheSitePublishesNoth
 	if target(m) != "site" {
 		t.Fatalf("target %q: the Library's set of this site should make Site a target", target(m))
 	}
-	if f := footerOf(m); !strings.Contains(f, "in your library") {
+	if f := footerOf(m); !strings.Contains(f, "search index set (") {
 		t.Errorf("footer %q", f)
 	}
 }

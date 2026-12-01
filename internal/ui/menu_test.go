@@ -401,7 +401,7 @@ func TestGreyedRowsShowTheirReasonAndDoNothing(t *testing.T) {
 		{"previous in a local file", func() Model { return localPage(t) }, "alt+g", "Previous Page", "no previous page", "p"},
 		{"next in a local file", func() Model { return localPage(t) }, "alt+g", "Next Page", "no next page", "n"},
 		{"next match before a search", func() Model { return midHistory(t) }, "alt+s", "Next Match", "no search yet", "n"},
-		{"fill with no corpus", func() Model { return midHistory(t) }, "alt+f", "Fill Corpus", "no corpus", "f"},
+		{"fill with no corpus", func() Model { return midHistory(t) }, "alt+f", "Build Index Set", "no index sets", "f"},
 		{"history with no history file", func() Model { return midHistory(t) }, "alt+g", "History", "no history yet", "h"},
 		{"bookmark a local file", func() Model { return localPage(t) }, "alt+f", "Bookmark This Page", "a local file is not bookmarked", "b"},
 	}
@@ -442,7 +442,7 @@ func TestRowsBecomeAvailableWhenTheirReasonGoes(t *testing.T) {
 	m, _ = pk(t, m, "esc")
 	m = m.WithCorpus(filepath.Join(t.TempDir(), "c.db"), "t")
 	m, _ = pk(t, m, "alt+f")
-	if r := rowOf(m, "Fill Corpus"); strings.Contains(r, "no corpus") {
+	if r := rowOf(m, "Build Index Set"); strings.Contains(r, "no corpus") {
 		t.Errorf("Fill is greyed with a corpus: %q", r)
 	}
 }
@@ -705,7 +705,7 @@ func TestGreyedRowsAreDimmedTheActiveRowReversedAndMnemonicsUnderlined(t *testin
 	var fill, openAddr, quit string
 	for _, l := range raw {
 		switch {
-		case strings.Contains(plain(l), "Fill Corpus"):
+		case strings.Contains(plain(l), "Build Index Set"):
 			fill = l
 		case strings.Contains(plain(l), "Open Address"):
 			openAddr = l

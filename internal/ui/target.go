@@ -89,12 +89,12 @@ func (m Model) libraryAvailable() bool {
 }
 
 // targetAvailable reports whether a target can be searched now. Page always
-// can (when there is a page); Service when the page offers one; Library when a
+// can when a page is loaded; Service when the page offers one; Library when a
 // corpus exists; Site waits for the probe.
 func (m Model) targetAvailable(t string) bool {
 	switch t {
 	case targetPage:
-		return true
+		return m.view != nil
 	case targetSite:
 		return m.siteSearchable()
 	case targetLibrary:
@@ -233,14 +233,14 @@ func (m Model) searchFooter() string {
 	case m.prompt:
 		return "search page: " + m.query + "▏" + m.checkingNote()
 	case m.findPrompt:
-		return fmt.Sprintf("search library (%d %s): %s▏", m.libSets, plural(m.libSets, "set", "sets"), m.find) + m.checkingNote()
+		return fmt.Sprintf("search all index sets (%d %s): %s▏", m.libSets, plural(m.libSets, "index set", "index sets"), m.find) + m.checkingNote()
 	case m.svcPrompt:
 		return "search service (" + m.serviceLabel() + "): " + m.svc + "▏" + m.checkingNote()
 	case m.sitePrompt:
 		if m.siteHeld {
-			return "search site (" + hostOf(m.pageOrigin()) + ", in your library): " + m.siteText + "▏"
+			return "search index set (" + hostOf(m.pageOrigin()) + "): " + m.siteText + "▏"
 		}
-		return "search site (index of " + hostOf(m.pageOrigin()) + ", fetched as needed): " + m.siteText + "▏"
+		return "search index set (" + hostOf(m.pageOrigin()) + ", fetched as needed): " + m.siteText + "▏"
 	}
 	return ""
 }

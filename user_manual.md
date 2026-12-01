@@ -88,7 +88,7 @@ A target the page cannot use is skipped. What a site offers is looked up once pe
 site and run, when you first press `S` or open the Search menu, never when a page
 loads. The query for Site and Library is words, "phrases", `AND`, `OR`, `NOT` and
 `word*`. Their results are a page like any other (numbered links, the matching
-text, a count of pages listed but not fetched yet); `b` comes back to it and runs
+text, a count of the pages searched); `b` comes back to it and runs
 the query again.
 
 ## Your library
@@ -99,9 +99,10 @@ an index a site publishes, searched with nothing sent) and **referenced** (only 
 manifest is kept, and each search fetches files, which can show what you search
 for). The Search menu's Library submenu has Library Contents, which lists them.
 
-- `F` fills the library from the site you are reading: one batch of 25 pages of
-  the table of contents that lists the page (a local site is filled whole). Press
-  `F` again for the next batch. Nothing is added unless you press `F`.
+- `F` builds the index set of the site you are reading from every page of the
+  table of contents that lists the page (a local site is built whole). It reads
+  the whole site each time, so a big site takes a while. Nothing is added unless
+  you press `F`.
 - **Library > Download This Site's Index** asks first: `download about N files, at
   least X, from HOST? (y/n)`. The count is exact; the size is a lower bound.
 - **Library > Add This Site's Index as Reference** keeps only the manifest, after

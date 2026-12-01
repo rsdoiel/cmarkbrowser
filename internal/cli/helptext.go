@@ -68,8 +68,8 @@ S replaces the footer with a search prompt; Tab cycles the targets Page, Site,
 Library and Service, Enter runs the query and Esc abandons it. Only Service sends
 the words you type to another program. The Library is the indexes cmarkfind keeps
 on your machine in one SQLite file (filled, downloaded or referenced); F fills it
-from the site being read, one batch of 25 pages per press (a local site whole),
-and nothing is added unless F is pressed. The Search menu (Alt+S) downloads, adds
+from the site being read, every page of its table of contents per press (a local
+site whole), and nothing is added unless F is pressed. The Search menu (Alt+S) downloads, adds
 as a reference, refreshes and removes a site's published index, each after a
 question that says what it costs. -corpus FILE names the file (default: the
 corpus key of the configuration file, then CMARKFIND_DB, then cmarkfind's own

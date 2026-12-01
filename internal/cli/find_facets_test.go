@@ -40,7 +40,7 @@ func facetedCorpusFile(t *testing.T) string {
 	if err := db.AssignFields(ctx, root, []string{"keywords=facet,fielded,Topics"}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := db.BuildSets(ctx, "", 0); err != nil {
+	if _, err := db.FillLocal(ctx, root, toc.Limits{}); err != nil { // the mapping is used by the next build
 		t.Fatal(err)
 	}
 	return path

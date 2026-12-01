@@ -57,9 +57,6 @@ func realService(t *testing.T) string {
 	if _, err := db.FillLocal(ctx, root, toc.Limits{}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := db.BuildSets(ctx, "", 0); err != nil {
-		t.Fatal(err)
-	}
 	srv := server.New(db, server.Settings{Concurrency: 4, Results: 50, Info: true, Title: "Tomatoes"}, server.Version{Name: "cmarkfind", Version: "0.0.0"})
 	ln, err := server.Listen(0)
 	if err != nil {

@@ -34,9 +34,6 @@ func Page(q string, res *corpus.Results) string {
 	if len(res.Hits) == 0 {
 		counts = fmt.Sprintf("no matches; searched %d %s", res.Searched, plural(res.Searched, "page", "pages"))
 	}
-	if res.Pending > 0 {
-		counts += fmt.Sprintf("; %d listed %s not fetched yet", res.Pending, plural(res.Pending, "page", "pages"))
-	}
 	fmt.Fprintf(&b, "%s.\n\n", counts)
 	facets := usableFacets(res.Facets)
 	hitIndent := ""

@@ -23,7 +23,7 @@ with its kind, generation, pages and when it was last checked.
 
 S then Tab to Library searches every set together (see cmarkbrowser-search(7)).
 Results are a page like any other, with numbered links, the matching text and a
-count (including how many pages the sites list that are not fetched yet); b comes
+count of the pages searched; b comes
 back to it and runs the query again. The query is words, "phrases", AND, OR, NOT
 and word*; anything else is searched as plain words.
 
@@ -36,10 +36,11 @@ same query narrowed to that value, a results page with facets of its own, so
 you can narrow again; b comes back to the page you left and runs its query
 again. A set with no facets shows only the hits. -find prints the same page.
 
-F fills the library from the site being read: one batch of 25 pages of the table
-of contents that lists the page (a local site is filled whole). Press F again
-for the next batch. Nothing is added unless F is pressed. To keep a big site up
-to date, use the cmarkfind program.
+F builds the index set of the site being read from every page of the table of
+contents that lists the page (a local site is built whole). It reads the whole
+site each time, so a big site takes a while; the index set already there is kept
+if the build fails. Nothing is added unless F is pressed. To keep a site up to
+date from the command line, use the cmarkfind program.
 
 The Search menu keeps the library up to date. Library > Download This Site's
 Index asks first, with the size: download about N files, at least X, from HOST?

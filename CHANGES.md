@@ -6,6 +6,8 @@ continues, the development status becomes WIP.
 
 ## Unreleased
 
+- **cmarkfind is pinned at its schema 9** (no stored pages). `F` builds the index set of the site being read from every page of its table of contents each time (a local site whole); there is no batch, no "F for more" and no count of pages not fetched yet in a status line or a results page. The corpus file must be read and written by a cmarkfind of the same schema: install the two together.
+
 - **One vocabulary with cmarkfind:** menus, prompts and messages say index set (a manifest and its partial indexes) and collection, not library or fill. The Search menu's Library submenu is now Indexer and also holds the two refresh rows; its rows are Download Index Set…, Reference Index Set…, Refresh Index Set, Refresh All Index Sets, Delete Index Set… and Index Sets (it was Library Contents). File > Fill Corpus from This Site is Build Index Set from This Site (key F unchanged). The search prompts are `search all index sets (N index sets)` and `search index set (HOST)`. Keys, options, the `corpus:` address and the in-app help are unchanged.
 - **Replace Index Set…** is new in the Indexer submenu: it asks, asks the site for the manifest the index set recorded (so a site that stopped publishing leaves it as it was), then deletes the index set and downloads or references it again; a downloaded one stays downloaded and a referenced one stays referenced. A built one is greyed, as for Refresh. The message for an index set built here names `cmarkfind indexer delete`. cmarkfind is pinned at the commit that has schema 8 (pins and tags tables dropped), so a database file opened by this version cannot be opened by an older cmarkbrowser or cmarkfind.
 

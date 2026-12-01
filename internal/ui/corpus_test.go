@@ -45,22 +45,21 @@ func searchCorpus(t *testing.T, path, q string) *corpus.Results {
 	return r
 }
 
-// cmarkbrowser DR-0003 5: F fills one batch of the site that lists the page,
-// and F again goes on.
-func TestFFillsOneBatchAndAgainGoesOn(t *testing.T) {
+// cmarkfind DR-0022: F builds the index set of the whole site that lists the
+// page, every time; there is no batch to go on with.
+func TestFBuildsTheWholeSiteAndAgainBuildsItAgain(t *testing.T) {
 	srv, _ := tocUISite(t)
 	db := corpusFile(t)
 	m := withCorpus(openTOC(t, srv, "/p/b.md"), db)
-	m.fillBatch = 3
 	m = press(t, m, "F")
-	if !strings.Contains(m.status, "read 3") || !strings.Contains(m.status, "4 pages not fetched yet") || !strings.Contains(m.status, "F for more") {
+	if !strings.Contains(m.status, "built 7 pages") || strings.Contains(m.status, "not fetched") || strings.Contains(m.status, "F for more") {
 		t.Fatalf("status %q", m.status)
 	}
-	if got := searchCorpus(t, db, "page"); got.Searched != 3 {
+	if got := searchCorpus(t, db, "page"); got.Searched != 7 {
 		t.Errorf("searched %d", got.Searched)
 	}
-	m = press(t, m, "F", "F")
-	if !strings.Contains(m.status, "all 7 pages") {
+	m = press(t, m, "F")
+	if !strings.Contains(m.status, "built 7 pages") {
 		t.Errorf("status %q", m.status)
 	}
 	if got := searchCorpus(t, db, "post"); len(got.Hits) != 3 {
@@ -82,7 +81,7 @@ func TestFFillsALocalSiteFromItsRoot(t *testing.T) {
 	db := corpusFile(t)
 	m, _ := openSite(t, root, func(m Model) Model { return withCorpus(m, db) })
 	m = press(t, m, "F")
-	if !strings.Contains(m.status, "read") {
+	if !strings.Contains(m.status, "built") {
 		t.Fatalf("status %q", m.status)
 	}
 	if got := searchCorpus(t, db, "post"); len(got.Hits) != 2 {
@@ -121,19 +120,6 @@ func TestSAsksAQueryAndShowsTheResultsAsAPage(t *testing.T) {
 	m = press(t, m, "b")
 	if !strings.Contains(m.View().Content, "3 hits") {
 		t.Errorf("back:\n%s", m.View().Content)
-	}
-}
-
-func TestResultsSayWhatIsNotFetchedYet(t *testing.T) {
-	srv, _ := tocUISite(t)
-	db := corpusFile(t)
-	m := withCorpus(openTOC(t, srv, "/p/b.md"), db)
-	m.fillBatch = 3
-	m = press(t, m, "F", "S")
-	m = typeText(t, m, "page")
-	m = press(t, m, "enter")
-	if out := m.View().Content; !strings.Contains(out, "4 listed pages not fetched yet") {
-		t.Errorf("results:\n%s", out)
 	}
 }
 

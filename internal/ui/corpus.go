@@ -23,8 +23,8 @@ const corpusScheme = "corpus:search?q="
 // maxHits is the most hits a results page shows.
 const maxHits = 50
 
-// fillTimeout bounds one F: a batch of pages at the fill's pause.
-const fillTimeout = 10 * time.Minute
+// fillTimeout bounds one F: a whole site at the fill's pause.
+const fillTimeout = 3 * time.Hour
 
 func isCorpusAddr(addr string) bool { return strings.HasPrefix(addr, "corpus:") }
 
@@ -43,7 +43,7 @@ func isCorpusAddr(addr string) bool { return strings.HasPrefix(addr, "corpus:") 
  */
 func (m Model) WithCorpus(path, userAgent string) Model {
 	m.corpusPath, m.corpusUA = path, userAgent
-	m.fillBatch, m.fillPause = 25, time.Second
+	m.fillPause = time.Second
 	return m
 }
 
@@ -121,8 +121,8 @@ type fillMsg struct {
 	local bool
 }
 
-// startFill fills the corpus from the site being read: one batch of pages of
-// the table of contents that lists the page, or the whole local site.
+// startFill builds the index set of the site being read: every page the table
+// of contents that lists the page names, or the whole local site.
 func (m Model) startFill() (tea.Model, tea.Cmd) {
 	switch {
 	case m.corpusPath == "":
@@ -135,7 +135,7 @@ func (m Model) startFill() (tea.Model, tea.Cmd) {
 		m.status = "no page to build from"
 		return m, nil
 	}
-	path, ua, batch, pause, log := m.corpusPath, m.corpusUA, m.fillBatch, m.fillPause, m.log
+	path, ua, pause, log := m.corpusPath, m.corpusUA, m.fillPause, m.log
 	addr, finder, site := m.view.Page.URL, m.toc, m.view.Site
 	if site == nil && (isFileAddr(addr) || isCorpusAddr(addr)) {
 		m.status = "nothing to build from this page"
@@ -162,12 +162,12 @@ func (m Model) startFill() (tea.Model, tea.Cmd) {
 			return fillMsg{err: fmt.Errorf("no table of contents lists this page, so there is no site to build from")}
 		}
 		f := fetch.New(fetch.Options{UserAgent: ua, Pause: pause, Robots: true})
-		rep, err := db.FillRemoteWith(ctx, f, res.TOC, toc.Limits{}, corpus.FillOptions{Batch: batch})
+		rep, err := db.FillRemote(ctx, f, res.TOC, toc.Limits{})
 		return fillMsg{rep: rep, err: err, where: res.TOC}
 	}
 }
 
-// fillDone says what a fill did and what is left.
+// fillDone says what a build did.
 func (m Model) fillDone(msg fillMsg) Model {
 	m.filling = false
 	if msg.rep == nil {
@@ -176,15 +176,7 @@ func (m Model) fillDone(msg fillMsg) Model {
 	}
 	r := msg.rep
 	done := r.Added + r.Updated + r.Unchanged
-	var s string
-	switch {
-	case msg.local:
-		s = fmt.Sprintf("read %d %s from %s", done, plural(done, "page", "pages"), msg.where)
-	case r.Remaining > 0:
-		s = fmt.Sprintf("read %d; %d %s not fetched yet; F for more", done, r.Remaining, plural(r.Remaining, "page", "pages"))
-	default:
-		s = fmt.Sprintf("read %d; all %d pages fetched", done, r.Listed)
-	}
+	s := fmt.Sprintf("built %d %s from %s", done, plural(done, "page", "pages"), msg.where)
 	if r.Failed > 0 {
 		s += fmt.Sprintf("; %d failed", r.Failed)
 	}

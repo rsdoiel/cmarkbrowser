@@ -44,4 +44,4 @@ The old corpus key is now db; a file that still has corpus is an error.
 
 # SEE ALSO
 
-cmarkbrowser(1), cmarkbrowser-corpus(7), cmarkbrowser-exit-status(7)
+cmarkbrowser(1), cmarkbrowser-db(7), cmarkbrowser-exit-status(7)

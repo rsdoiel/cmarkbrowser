@@ -70,20 +70,19 @@ opens a submenu and Left closes it. A row runs the key it shows, so a menu is
 only another way to press it.
 
 A row that does not apply is greyed, with the reason beside it: no previous
-page, no search yet, no corpus, this site publishes no index, and so on.
+page, no search yet, the index file is off, this site publishes no index, and so on.
 
 File
-: Open Address (o), Bookmark This Page (m), Fill Corpus from This Site (F), Quit (q).
+: Open Address (o), Bookmark This Page (m), Build Index Set from This Site (F), Quit (q).
 
 Edit
 : Edit This Page (e). Select, Copy and Copy as Link are planned.
 
 Search
-: Search (S), Find in This Page (/), Next Match (n), Previous Match (N), Refresh
-  This Site's Index, Refresh All Library Indexes, and the Library submenu:
-  Download This Site's Index, Add This Site's Index as Reference, Remove This
-  Site's Index from Library and Library Contents. See cmarkbrowser-search(7)
-  and cmarkbrowser-corpus(7).
+: Search (S), Find in This Page (/), Next Match (n), Previous Match (N), and
+  the Indexer submenu: Download Index Set, Reference Index Set, Refresh Index Set,
+  Refresh All Index Sets, Replace Index Set, Delete Index Set and Index Sets. See
+  cmarkbrowser-search(7) and cmarkbrowser-db(7).
 
 Go
 : Back (b), Forward (f), Previous Page ([), Next Page (]), Bookmarks (B) and
@@ -121,7 +120,7 @@ A site with no table of contents says so in the status line.
 
 cmarkbrowser(1), cmarkbrowser-local(7), cmarkbrowser-reading(7)
 `},
-	{"search", "search the page, the site, your library or a service", `# DESCRIPTION
+	{"search", "search the page, an index set, all your index sets or a service", `# DESCRIPTION
 
 S replaces the footer with a search prompt that names where the query will go.
 Tab moves to the next target and Shift+Tab to the previous one, Enter runs the
@@ -139,19 +138,19 @@ Page
   so a phrase is found even where the screen wrapped it. / then Enter on an empty
   prompt repeats the last search.
 
-Site
-: Searches the index the site publishes for cmarkfind, here on your machine. The
-  query words are not sent. If your library holds a copy of that index (see
-  cmarkbrowser-corpus(7)) nothing is sent to the site at all. Otherwise the index
-  files the search needs are fetched, and which files are fetched depends on the
-  words, so the site can infer something about them. Downloading the index keeps
-  it off the wire.
+Search Index Set
+: Searches the index the site you are reading publishes for cmarkfind, here on
+  your machine. The query words are not sent. If you hold a copy of that index (a
+  downloaded index set, see cmarkbrowser-db(7)) nothing is sent to the site at
+  all. Otherwise the index files the search needs are fetched, and which files
+  are fetched depends on the words, so the site can infer something about them.
+  Downloading the index set keeps it off the wire.
 
-Library
-: Searches every index set in your library together, filled, downloaded and
-  referenced, and the index the site publishes if it has one and the library does
-  not already hold it. A referenced set is fetched as Site does. A search service
-  is never part of it.
+Search All Index Sets
+: Searches every index set you hold together, built, downloaded and referenced,
+  and the index the site publishes if it has one and you do not already hold it.
+  A referenced index set is fetched as Search Index Set does. A search service is
+  never part of it.
 
 Service
 : Searches the service the page offers (a Link header with rel="search", the
@@ -161,52 +160,54 @@ Service
   about first, with a y/n question, and nothing is sent before y; a yes holds for
   that origin until you quit.
 
-The prompt opens on the target you used last. The first time it opens on Site if
-the site publishes an index, else Library, else Page, and never on Service. Page
-results are marks in the page. Site and Library results are a page made here, like
-a corpus search (b runs the query again; it is not kept in the history). Service
+The prompt opens on the target you used last. The first time it opens on Search
+Index Set if the site publishes an index, else Search All Index Sets, else Page,
+and never on Service. Page results are marks in the page. Search Index Set and
+Search All Index Sets results are a page made here, like find's (b runs the
+query again; it is not kept in the history). Service
 results are the service's own page and are in the history.
 
 What a site offers is learned once per site and run, when you first press S or
 open the Search menu, and never when a page loads; the prompt says (checking...)
 until it knows.
 
-The Search menu (Alt+S, or : then S) holds these searches, the refreshes and the
-Library submenu. Rows that do not apply are greyed, with the reason beside them.
+The Search menu (Alt+S, or : then S) holds these searches and the Indexer
+submenu. Rows that do not apply are greyed, with the reason beside them.
 
 # SEE ALSO
 
-cmarkbrowser(1), cmarkbrowser-corpus(7), cmarkbrowser-reading(7)
+cmarkbrowser(1), cmarkbrowser-db(7), cmarkbrowser-reading(7)
 `},
-	{"corpus", "your library of index sets: fill, download, refresh", `# SYNOPSIS
+	{"db", "your index sets and the index file: build, download, refresh", `# SYNOPSIS
 
 cmarkbrowser find QUERY
 
 # DESCRIPTION
 
-The library is the set of indexes cmarkfind keeps on your machine in one SQLite
-file, the corpus, searched offline. It holds three kinds of set. A filled set is
-made by fetching a site's pages and indexing them here (F). A downloaded set is
-a copy of an index a site publishes, kept whole; searching it sends the site
-nothing. A referenced set keeps only the manifest of a published index, and each
-search fetches index files from the site, which can show what you search for. The
-Search menu's Library submenu shows the page Library Contents, one row per set
-with its kind, generation, pages and when it was last checked.
+Your index sets are the indexes cmarkfind keeps on your machine, recorded in one
+SQLite file, the index file, and searched offline. There are three kinds. A built
+index set is made by fetching a site's pages and indexing them here (F). A
+downloaded one is a copy of an index a site publishes, kept whole; searching it
+sends the site nothing. A referenced one keeps only the manifest of a published
+index, and each search fetches index files from the site, which can show what you
+search for. The Search menu's Indexer submenu shows the Index Sets page, one row
+per index set with its kind, generation, pages and when it was last checked.
 
-S then Tab to Library searches every set together (see cmarkbrowser-search(7)).
-Results are a page like any other, with numbered links, the matching text and a
-count of the pages searched; b comes
-back to it and runs the query again. The query is words, "phrases", AND, OR, NOT
-and word*; anything else is searched as plain words.
+S then Tab to Search All Index Sets searches them together (see
+cmarkbrowser-search(7)). Results are a page like any other, with numbered links,
+the matching text and a count of the pages searched; b comes back to it and runs
+the query again. The query is words, "phrases", AND, OR, NOT and word*; anything
+else is searched as plain words.
 
-When the set a result comes from has facets (the cmarkfind program defines them
-with set fields), the results page lists them first, under Facets: each facet's
-label, and under it its values with how many of the result's pages have each,
-such as go (23). The hits follow under Results, numbered as before. A facet's
-value is a link, and the links take the first numbers. Following one runs the
-same query narrowed to that value, a results page with facets of its own, so
+When the index set a result comes from has facets (the cmarkfind program defines
+them with indexer fields), the results page lists them first, under Facets: each
+facet's label, and under it its values with how many of the result's pages have
+each, such as go (23). The hits follow under Results, numbered as before. A
+facet's value is a link, and the links take the first numbers. Following one runs
+the same query narrowed to that value, a results page with facets of its own, so
 you can narrow again; b comes back to the page you left and runs its query
-again. A set with no facets shows only the hits. find prints the same page.
+again. An index set with no facets shows only the hits. find prints the same
+page.
 
 F builds the index set of the site being read from every page of the table of
 contents that lists the page (a local site is built whole). It reads the whole
@@ -214,26 +215,28 @@ site each time, so a big site takes a while; the index set already there is kept
 if the build fails. Nothing is added unless F is pressed. To keep a site up to
 date from the command line, use the cmarkfind program.
 
-The Search menu keeps the library up to date. Library > Download This Site's
-Index asks first, with the size: download about N files, at least X, from HOST?
-(the count is exact and the size a lower bound, since the page text files' sizes
-are not listed). y downloads it; n or Esc fetches nothing. Library > Add This
-Site's Index as Reference asks too, and says that each search will fetch files.
-Library > Remove This Site's Index from Library deletes a downloaded or
-referenced set after asking; it will not remove a set you filled.
+The Indexer submenu keeps your index sets up to date. Download Index Set… asks
+first, with the size: download about N files, at least X, from HOST? (the count is
+exact and the size a lower bound, since the page text files' sizes are not
+listed). y downloads it; n or Esc fetches nothing. Reference Index Set… asks too,
+and says that each search will fetch files. Delete Index Set… deletes a
+downloaded or referenced index set after asking; it will not delete one you
+built. Replace Index Set… deletes the site's downloaded or referenced index set
+and fetches it again from the manifest it recorded, after checking that the site
+still publishes one.
 
-Refresh This Site's Index checks the manifest first. An equal generation says it
-is current and fetches no file; a newer one asks the download question; an older
-one is refused as a rollback. A referenced set only has its manifest replaced.
-Refresh All Library Indexes checks every downloaded and referenced set, asks once
-for all the newer ones, refreshes each, and ends with counts (refreshed 2,
-current 1, failed 1) and the first failure's reason. Filled sets are left alone;
-the cmarkfind program refreshes those. A failed download or refresh leaves the
-library as it was.
+Refresh Index Set checks the manifest first. An equal generation says it is
+current and fetches no file; a newer one asks the download question; an older
+one is refused as a rollback. A referenced index set only has its manifest
+replaced. Refresh All Index Sets checks every downloaded and referenced index
+set, asks once for all the newer ones, refreshes each, and ends with counts
+(refreshed 2, current 1, failed 1) and the first failure's reason. Built index
+sets are left alone; the cmarkfind program refreshes those. A failed download or
+refresh leaves your index sets as they were.
 
-These write to the corpus file you share with the cmarkfind program and with
-cmarkfind server. If another program has it locked the status line says the
-corpus is busy; try again, and nothing is half done.
+These write to the index file you share with the cmarkfind program and with
+cmarkfind server. If another program has it locked the status line says the index
+sets are busy; try again, and nothing is half done.
 
 find QUERY does the search with no browser: it prints the results page's
 Markdown on standard output. Exit 0 with matches, 1 with none, 66 when there is
@@ -241,11 +244,11 @@ no index, 65 when the file is not an index or has a newer schema.
 
 The file is named by -db FILE, else the db key of the configuration file, else
 the CMARKFIND_DB variable, else cmarkfind's own default. -db off, or db: off in
-the configuration file, turns S's Library target, F and the library menu rows
-off.
+the configuration file, turns the index off: S's two index set targets, F and the
+Indexer submenu are greyed.
 
-Text stored in the corpus comes from sites you do not control. A result shows it
-as text only: it can make no link, image or terminal hyperlink of its own.
+Text in an index comes from sites you do not control. A result shows it as text
+only: it can make no link, image or terminal hyperlink of its own.
 
 # SEE ALSO
 
@@ -403,7 +406,7 @@ The old corpus key is now db; a file that still has corpus is an error.
 
 # SEE ALSO
 
-cmarkbrowser(1), cmarkbrowser-corpus(7), cmarkbrowser-exit-status(7)
+cmarkbrowser(1), cmarkbrowser-db(7), cmarkbrowser-exit-status(7)
 `},
 	{"exit-status", "what the exit codes mean", `# DESCRIPTION
 
@@ -422,7 +425,7 @@ cmarkbrowser uses the exit codes of the workspace convention.
 
 65
 : The page is not Markdown (and not HTML), its front matter is not valid, or the
-  file named is not text; or the corpus is not a corpus or is newer than this
+  file named is not text; or the index file is not an index file or is newer than this
   program reads.
 
 66
@@ -439,7 +442,7 @@ cmarkbrowser uses the exit codes of the workspace convention.
 : The -debug file cannot be created.
 
 75
-: The corpus is locked by another program; try again.
+: The index file is locked by another program; try again.
 
 77
 : The operating system refused access to the path named.

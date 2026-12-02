@@ -101,12 +101,13 @@ the prompt on it. Type a regular expression; every match is marked and
 the page scrolls to the first one. <code>n</code> and <code>N</code> go
 to the next and previous match. A pattern with no capital letters
 ignores case. <code>/</code> then Enter repeats the last search.</li>
-<li><strong>Site</strong> searches the index the site publishes for
-cmarkfind. Your words are not sent: the search runs here. With a
-downloaded copy (below) nothing at all is sent to the site; otherwise
-index files are fetched, and which ones depends on your words.</li>
-<li><strong>Library</strong> searches every index you keep, together,
-offline.</li>
+<li><strong>Search Index Set</strong> searches the index the site
+publishes for cmarkfind. Your words are not sent: the search runs here.
+With a downloaded copy (below) nothing at all is sent to the site;
+otherwise index files are fetched, and which ones depends on your
+words.</li>
+<li><strong>Search All Index Sets</strong> searches every index set you
+hold, together, offline.</li>
 <li><strong>Service</strong> searches the search service the page
 offers. This is the one target that sends what you typed to another
 program. A service on another site is asked about first, and nothing is
@@ -114,56 +115,62 @@ sent until you answer <code>y</code>.</li>
 </ul>
 <p>A target the page cannot use is skipped. What a site offers is looked
 up once per site and run, when you first press <code>S</code> or open
-the Search menu, never when a page loads. The query for Site and Library
-is words, “phrases”, <code>AND</code>, <code>OR</code>, <code>NOT</code>
-and <code>word*</code>. Their results are a page like any other
-(numbered links, the matching text, a count of pages listed but not
-fetched yet); <code>b</code> comes back to it and runs the query
-again.</p>
-<h2 id="your-library">Your library</h2>
-<p>The library is the set of indexes cmarkfind keeps on your machine in
-one SQLite file. It holds three kinds: <strong>filled</strong> (made
-here by <code>F</code>), <strong>downloaded</strong> (a copy of an index
-a site publishes, searched with nothing sent) and
-<strong>referenced</strong> (only the manifest is kept, and each search
-fetches files, which can show what you search for). The Search menu’s
-Library submenu has Library Contents, which lists them.</p>
+the Search menu, never when a page loads. The query for the two index
+set targets is words, “phrases”, <code>AND</code>, <code>OR</code>,
+<code>NOT</code> and <code>word*</code>. Their results are a page like
+any other (numbered links, the matching text, a count of the pages
+searched); <code>b</code> comes back to it and runs the query again.</p>
+<h2 id="your-index-sets">Your index sets</h2>
+<p>Your index sets are the indexes cmarkfind keeps on your machine,
+recorded in one SQLite file, the index file. There are three kinds:
+<strong>built</strong> (made here by <code>F</code>),
+<strong>downloaded</strong> (a copy of an index a site publishes,
+searched with nothing sent) and <strong>referenced</strong> (only the
+manifest is kept, and each search fetches files, which can show what you
+search for). The Search menu’s Indexer submenu has Index Sets, which
+lists them.</p>
 <ul>
-<li><code>F</code> fills the library from the site you are reading: one
-batch of 25 pages of the table of contents that lists the page (a local
-site is filled whole). Press <code>F</code> again for the next batch.
-Nothing is added unless you press <code>F</code>.</li>
-<li><strong>Library &gt; Download This Site’s Index</strong> asks first:
+<li><code>F</code> builds the index set of the site you are reading from
+every page of the table of contents that lists the page (a local site is
+built whole). It reads the whole site each time, so a big site takes a
+while. Nothing is added unless you press <code>F</code>.</li>
+<li><strong>Indexer &gt; Download Index Set</strong> asks first:
 <code>download about N files, at least X, from HOST? (y/n)</code>. The
 count is exact; the size is a lower bound.</li>
-<li><strong>Library &gt; Add This Site’s Index as Reference</strong>
-keeps only the manifest, after saying that each search will fetch files
-from the site.</li>
-<li><strong>Library &gt; Remove This Site’s Index from Library</strong>
-deletes it, after asking. A set you filled is not removed.</li>
-<li><strong>Refresh This Site’s Index</strong> and <strong>Refresh All
-Library Indexes</strong> check for a newer generation. A current index
-is left alone, a newer one asks the download question (once, for all of
-them), and an older one is refused. A failed download or refresh leaves
-the library as it was.</li>
-<li><code>cmarkbrowser -find QUERY</code> prints the results page’s
+<li><strong>Indexer &gt; Reference Index Set</strong> keeps only the
+manifest, after saying that each search will fetch files from the
+site.</li>
+<li><strong>Indexer &gt; Delete Index Set</strong> deletes it, after
+asking. An index set you built is not deleted here; use
+<code>cmarkfind indexer delete</code>.</li>
+<li><strong>Indexer &gt; Replace Index Set</strong> deletes the site’s
+downloaded or referenced index set and fetches it again from the
+manifest it recorded.</li>
+<li><strong>Refresh Index Set</strong> and <strong>Refresh All Index
+Sets</strong> check for a newer generation. A current index is left
+alone, a newer one asks the download question (once, for all of them),
+and an older one is refused. A failed download or refresh leaves your
+index sets as they were.</li>
+<li><code>cmarkbrowser find QUERY</code> prints the results page’s
 Markdown on standard output, with no browser, for scripts. It exits 0
-with matches, 1 with none, 66 when there is no corpus and 65 when the
-file is not a corpus or is newer than this program reads.</li>
+with matches, 1 with none, 66 when there is no index and 65 when the
+file is not an index file or is newer than this program reads.</li>
 </ul>
-<p>These write the file you share with the <code>cmarkfind</code>
+<p>These write the index file you share with the <code>cmarkfind</code>
 program and <code>cmarkfind server</code>; if another program has it
 locked you are told to try again. The file is named by
-<code>-corpus FILE</code>, else the <code>corpus</code> key of the
-configuration file, else <code>CMARKFIND_DB</code>, else cmarkfind’s own
-default. <code>-no-corpus</code> turns the library off. Fill a big site,
-or keep one up to date, with the <code>cmarkfind</code> program.</p>
+<code>-db FILE</code>, else the <code>db</code> key of the configuration
+file, else <code>CMARKFIND_DB</code>, else cmarkfind’s own default.
+<code>-db off</code>, or <code>db: off</code> in the configuration file,
+turns the index off. Build a big site, or keep one up to date, with the
+<code>cmarkfind</code> program.</p>
 <h2 id="history-and-bookmarks">History and bookmarks</h2>
 <p>Every web page you visit is added to <code>history.md</code> in the
 folder you started in, newest first, and <code>H</code> opens it as a
 page: click back to where you left off. Start cmarkbrowser with no
-address and it opens the history. <code>-no-history</code> records
-nothing and <code>-history FILE</code> uses another file.</p>
+address and it opens the history. <code>history: off</code> in the
+configuration file records nothing, and <code>history: FILE</code> uses
+another file.</p>
 <p>Press <code>m</code> to add the page you are reading to
 <code>bookmarks.md</code>, and <code>B</code> to open it. Both files are
 plain Markdown that you can read, edit and keep under version
@@ -210,21 +217,25 @@ be saved back, so its source is saved as a new file in your
 local sites this makes a preview loop: edit, quit the editor, read the
 result.</p>
 <h2 id="printing-a-page">Printing a page</h2>
-<p><code>cmarkbrowser -dump ADDRESS</code> writes the rendered page and
-a numbered list of its links to standard output, and
-<code>-style notty</code> leaves out the colors:</p>
-<pre class="shell"><code>cmarkbrowser -dump -style notty https://rsdoiel.github.io/blog/index.md | less</code></pre>
+<p><code>cmarkbrowser dump ADDRESS</code> writes the rendered page and a
+numbered list of its links to standard output, and
+<code>dump -style notty</code> leaves out the colors:</p>
+<pre class="shell"><code>cmarkbrowser dump -style notty https://rsdoiel.github.io/blog/index.md | less</code></pre>
 <h2 id="configuration">Configuration</h2>
 <p>If <code>~/.config/cmarkbrowser/cmarkbrowser.yaml</code> exists
 (<code>$XDG_CONFIG_HOME</code> is used when set) cmarkbrowser reads it
-before it fetches anything. It holds two settings.
+before it fetches anything. It holds these settings, all optional:
 <code>user-agent</code> is the User-Agent sent with every request,
-<code>cmarkbrowser/VERSION</code> unless you name another, and
-<code>corpus</code> is the cmarkfind corpus that <code>S</code> and
-<code>F</code> use:</p>
+<code>cmarkbrowser/VERSION</code> unless you name another;
+<code>db</code> is the cmarkfind index file that <code>S</code> and
+<code>F</code> use, or <code>off</code>; <code>bookmarks</code> and
+<code>history</code> name the Markdown files for <code>m</code> and
+<code>B</code> and for the history, and <code>history: off</code>
+records nothing; <code>style</code> (dark, light, notty or ascii) and
+<code>width</code> are the defaults of <code>dump</code>:</p>
 <div class="sourceCode" id="cb4"><pre
 class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">user-agent</span><span class="kw">:</span><span class="at"> cmarkbrowser/0.0.4 (+https://example.org/about)</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">corpus</span><span class="kw">:</span><span class="at"> ~/.local/share/cmarkfind/corpus.db</span></span></code></pre></div>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">db</span><span class="kw">:</span><span class="at"> ~/.local/share/cmarkfind/corpus.db</span></span></code></pre></div>
 <h2 id="exit-codes">Exit codes</h2>
 <table>
 <colgroup>
@@ -248,17 +259,17 @@ class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="
 </tr>
 <tr>
 <td>1</td>
-<td><code>-find</code> found nothing.</td>
+<td><code>find</code> found nothing.</td>
 </tr>
 <tr>
 <td>65</td>
-<td>The page is not text, or its front matter is not valid; or the
-corpus is not a corpus or is newer than this program reads.</td>
+<td>The page is not text, or its front matter is not valid; or the index
+file is not an index file or is newer than this program reads.</td>
 </tr>
 <tr>
 <td>66</td>
-<td>The page, path or index.md is not there, or <code>-find</code> has
-no corpus to read.</td>
+<td>The page, path or index.md is not there, or <code>find</code> has no
+index to read.</td>
 </tr>
 <tr>
 <td>69</td>

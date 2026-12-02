@@ -17,20 +17,19 @@ opens a submenu and Left closes it. A row runs the key it shows, so a menu is
 only another way to press it.
 
 A row that does not apply is greyed, with the reason beside it: no previous
-page, no search yet, no corpus, this site publishes no index, and so on.
+page, no search yet, the index file is off, this site publishes no index, and so on.
 
 File
-: Open Address (o), Bookmark This Page (m), Fill Corpus from This Site (F), Quit (q).
+: Open Address (o), Bookmark This Page (m), Build Index Set from This Site (F), Quit (q).
 
 Edit
 : Edit This Page (e). Select, Copy and Copy as Link are planned.
 
 Search
-: Search (S), Find in This Page (/), Next Match (n), Previous Match (N), Refresh
-  This Site's Index, Refresh All Library Indexes, and the Library submenu:
-  Download This Site's Index, Add This Site's Index as Reference, Remove This
-  Site's Index from Library and Library Contents. See cmarkbrowser-search(7)
-  and cmarkbrowser-corpus(7).
+: Search (S), Find in This Page (/), Next Match (n), Previous Match (N), and
+  the Indexer submenu: Download Index Set, Reference Index Set, Refresh Index Set,
+  Refresh All Index Sets, Replace Index Set, Delete Index Set and Index Sets. See
+  cmarkbrowser-search(7) and cmarkbrowser-db(7).
 
 Go
 : Back (b), Forward (f), Previous Page ([), Next Page (]), Bookmarks (B) and

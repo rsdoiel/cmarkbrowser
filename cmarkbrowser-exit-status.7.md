@@ -23,7 +23,7 @@ cmarkbrowser uses the exit codes of the workspace convention.
 
 65
 : The page is not Markdown (and not HTML), its front matter is not valid, or the
-  file named is not text; or the corpus is not a corpus or is newer than this
+  file named is not text; or the index file is not an index file or is newer than this
   program reads.
 
 66
@@ -40,7 +40,7 @@ cmarkbrowser uses the exit codes of the workspace convention.
 : The -debug file cannot be created.
 
 75
-: The corpus is locked by another program; try again.
+: The index file is locked by another program; try again.
 
 77
 : The operating system refused access to the path named.

@@ -75,61 +75,65 @@ query and `Esc` abandons it. The same choices are in the Search menu (`Alt+S`).
   expression; every match is marked and the page scrolls to the first one. `n` and
   `N` go to the next and previous match. A pattern with no capital letters ignores
   case. `/` then Enter repeats the last search.
-- **Site** searches the index the site publishes for cmarkfind. Your words are not
-  sent: the search runs here. With a downloaded copy (below) nothing at all is sent
-  to the site; otherwise index files are fetched, and which ones depends on your
-  words.
-- **Library** searches every index you keep, together, offline.
+- **Search Index Set** searches the index the site publishes for cmarkfind. Your
+  words are not sent: the search runs here. With a downloaded copy (below) nothing
+  at all is sent to the site; otherwise index files are fetched, and which ones
+  depends on your words.
+- **Search All Index Sets** searches every index set you hold, together, offline.
 - **Service** searches the search service the page offers. This is the one target
   that sends what you typed to another program. A service on another site is asked
   about first, and nothing is sent until you answer `y`.
 
 A target the page cannot use is skipped. What a site offers is looked up once per
 site and run, when you first press `S` or open the Search menu, never when a page
-loads. The query for Site and Library is words, "phrases", `AND`, `OR`, `NOT` and
+loads. The query for the two index set targets is words, "phrases", `AND`, `OR`, `NOT` and
 `word*`. Their results are a page like any other (numbered links, the matching
 text, a count of the pages searched); `b` comes back to it and runs
 the query again.
 
-## Your library
+## Your index sets
 
-The library is the set of indexes cmarkfind keeps on your machine in one SQLite
-file. It holds three kinds: **filled** (made here by `F`), **downloaded** (a copy of
-an index a site publishes, searched with nothing sent) and **referenced** (only the
-manifest is kept, and each search fetches files, which can show what you search
-for). The Search menu's Library submenu has Library Contents, which lists them.
+Your index sets are the indexes cmarkfind keeps on your machine, recorded in one
+SQLite file, the index file. There are three kinds: **built** (made here by `F`),
+**downloaded** (a copy of an index a site publishes, searched with nothing sent)
+and **referenced** (only the manifest is kept, and each search fetches files, which
+can show what you search for). The Search menu's Indexer submenu has Index Sets,
+which lists them.
 
 - `F` builds the index set of the site you are reading from every page of the
   table of contents that lists the page (a local site is built whole). It reads
   the whole site each time, so a big site takes a while. Nothing is added unless
   you press `F`.
-- **Library > Download This Site's Index** asks first: `download about N files, at
+- **Indexer > Download Index Set** asks first: `download about N files, at
   least X, from HOST? (y/n)`. The count is exact; the size is a lower bound.
-- **Library > Add This Site's Index as Reference** keeps only the manifest, after
-  saying that each search will fetch files from the site.
-- **Library > Remove This Site's Index from Library** deletes it, after asking.
-  A set you filled is not removed.
-- **Refresh This Site's Index** and **Refresh All Library Indexes** check for a
-  newer generation. A current index is left alone, a newer one asks the download
+- **Indexer > Reference Index Set** keeps only the manifest, after saying that
+  each search will fetch files from the site.
+- **Indexer > Delete Index Set** deletes it, after asking. An index set you built
+  is not deleted here; use `cmarkfind indexer delete`.
+- **Indexer > Replace Index Set** deletes the site's downloaded or referenced
+  index set and fetches it again from the manifest it recorded.
+- **Refresh Index Set** and **Refresh All Index Sets** check for a newer
+  generation. A current index is left alone, a newer one asks the download
   question (once, for all of them), and an older one is refused. A failed download
-  or refresh leaves the library as it was.
-- `cmarkbrowser -find QUERY` prints the results page's Markdown on standard output,
-  with no browser, for scripts. It exits 0 with matches, 1 with none, 66 when there
-  is no corpus and 65 when the file is not a corpus or is newer than this program
-  reads.
+  or refresh leaves your index sets as they were.
+- `cmarkbrowser find QUERY` prints the results page's Markdown on standard output,
+  with no browser, for scripts. It exits 0 with matches, 1 with none, 66 when
+  there is no index and 65 when the file is not an index file or is newer than
+  this program reads.
 
-These write the file you share with the `cmarkfind` program and `cmarkfind server`;
-if another program has it locked you are told to try again. The file is named by
-`-corpus FILE`, else the `corpus` key of the configuration file, else
-`CMARKFIND_DB`, else cmarkfind's own default. `-no-corpus` turns the library off.
-Fill a big site, or keep one up to date, with the `cmarkfind` program.
+These write the index file you share with the `cmarkfind` program and `cmarkfind
+server`; if another program has it locked you are told to try again. The file is
+named by `-db FILE`, else the `db` key of the configuration file, else
+`CMARKFIND_DB`, else cmarkfind's own default. `-db off`, or `db: off` in the
+configuration file, turns the index off. Build a big site, or keep one up to date,
+with the `cmarkfind` program.
 
 ## History and bookmarks
 
 Every web page you visit is added to `history.md` in the folder you started in,
 newest first, and `H` opens it as a page: click back to where you left off. Start
-cmarkbrowser with no address and it opens the history. `-no-history` records
-nothing and `-history FILE` uses another file.
+cmarkbrowser with no address and it opens the history. `history: off` in the
+configuration file records nothing, and `history: FILE` uses another file.
 
 Press `m` to add the page you are reading to `bookmarks.md`, and `B` to open it.
 Both files are plain Markdown that you can read, edit and keep under version
@@ -177,24 +181,26 @@ loop: edit, quit the editor, read the result.
 
 ## Printing a page
 
-`cmarkbrowser -dump ADDRESS` writes the rendered page and a numbered list of its
-links to standard output, and `-style notty` leaves out the colors:
+`cmarkbrowser dump ADDRESS` writes the rendered page and a numbered list of its
+links to standard output, and `dump -style notty` leaves out the colors:
 
 ~~~shell
-cmarkbrowser -dump -style notty https://rsdoiel.github.io/blog/index.md | less
+cmarkbrowser dump -style notty https://rsdoiel.github.io/blog/index.md | less
 ~~~
 
 ## Configuration
 
 If `~/.config/cmarkbrowser/cmarkbrowser.yaml` exists (`$XDG_CONFIG_HOME` is used
-when set) cmarkbrowser reads it before it fetches anything. It holds two
-settings. `user-agent` is the User-Agent sent with every request,
-`cmarkbrowser/VERSION` unless you name another, and `corpus` is the cmarkfind
-corpus that `S` and `F` use:
+when set) cmarkbrowser reads it before it fetches anything. It holds these
+settings, all optional: `user-agent` is the User-Agent sent with every request,
+`cmarkbrowser/VERSION` unless you name another; `db` is the cmarkfind index file
+that `S` and `F` use, or `off`; `bookmarks` and `history` name the Markdown files
+for `m` and `B` and for the history, and `history: off` records nothing; `style`
+(dark, light, notty or ascii) and `width` are the defaults of `dump`:
 
 ~~~yaml
 user-agent: cmarkbrowser/0.0.4 (+https://example.org/about)
-corpus: ~/.local/share/cmarkfind/corpus.db
+db: ~/.local/share/cmarkfind/corpus.db
 ~~~
 
 ## Exit codes
@@ -203,9 +209,9 @@ corpus: ~/.local/share/cmarkfind/corpus.db
 |------|---------|
 | 0 | Success. |
 | 2 | Bad command line. |
-| 1 | `-find` found nothing. |
-| 65 | The page is not text, or its front matter is not valid; or the corpus is not a corpus or is newer than this program reads. |
-| 66 | The page, path or index.md is not there, or `-find` has no corpus to read. |
+| 1 | `find` found nothing. |
+| 65 | The page is not text, or its front matter is not valid; or the index file is not an index file or is newer than this program reads. |
+| 66 | The page, path or index.md is not there, or `find` has no index to read. |
 | 69 | The server cannot be reached. |
 | 77 | The operating system refused access to the path. |
 | 78 | The configuration file is there and wrong. |

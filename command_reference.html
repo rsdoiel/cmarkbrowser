@@ -29,11 +29,14 @@ reference</h1>
 <h2 id="name">NAME</h2>
 <p>cmarkbrowser — a terminal browser for the Markdown web</p>
 <h2 id="synopsis">SYNOPSIS</h2>
-<p>cmarkbrowser <a href="#options">OPTIONS</a> [URL|PATH]</p>
-<p>cmarkbrowser [-history FILE | -no-history]</p>
-<p>cmarkbrowser -dump [-style NAME] [-width N] [-debug FILE]
-URL|PATH</p>
-<p>cmarkbrowser -find QUERY [-corpus FILE]</p>
+<p>cmarkbrowser [open] [URL|PATH]</p>
+<p>cmarkbrowser dump [-style NAME] [-width N] URL|PATH</p>
+<p>cmarkbrowser find QUERY</p>
+<p>cmarkbrowser help [TOPIC]</p>
+<p>cmarkbrowser version</p>
+<p>cmarkbrowser license</p>
+<p>The options -db FILE and -debug FILE go before the verb or after
+it.</p>
 <h2 id="description">DESCRIPTION</h2>
 <p>cmarkbrowser fetches a page as Markdown, shows it in the terminal and
 follows its links. It is modelled on Dave Winer’s BonBon: HTML in a page
@@ -65,22 +68,25 @@ next. / then Enter on an empty prompt repeats the last search. A search
 belongs to the page it was run on.</p>
 <p>m adds the page being shown to a bookmarks file and B opens it. The
 file is ordinary Markdown (bookmarks.md in the working directory, or the
-file named by -bookmarks FILE): a list with a link and the date for each
-page, created with a “# Bookmarks” heading when it is missing and never
-rewritten, only added to. A page already in it is not added twice. Open
-it with B, or give it as the argument, and follow its links like any
-page; b comes back to it. Edit it by hand if you like.</p>
+file named by the bookmarks key of the configuration file): a list with
+a link and the date for each page, created with a “# Bookmarks” heading
+when it is missing and never rewritten, only added to. A page already in
+it is not added twice. Open it with B, or give it as the argument, and
+follow its links like any page; b comes back to it. Edit it by hand if
+you like.</p>
 <p>S replaces the footer with a search prompt; Tab cycles the targets
-Page, Site, Library and Service, Enter runs the query and Esc abandons
-it. Only Service sends the words you type to another program. The
-Library is the indexes cmarkfind keeps on your machine in one SQLite
-file (filled, downloaded or referenced); F fills it from the site being
-read, one batch of 25 pages per press (a local site whole), and nothing
-is added unless F is pressed. The Search menu (Alt+S) downloads, adds as
-a reference, refreshes and removes a site’s published index, each after
-a question that says what it costs. -corpus FILE names the file
-(default: the corpus key of the configuration file, then CMARKFIND_DB,
-then cmarkfind’s own default) and -no-corpus turns the Library off.</p>
+Page, Search Index Set, Search All Index Sets and Service, Enter runs
+the query and Esc abandons it. Only Service sends the words you type to
+another program. Your index sets are the indexes cmarkfind keeps on your
+machine, recorded in one SQLite file, the index file (built, downloaded
+or referenced); F builds the index set of the site being read, every
+page of its table of contents per press (a local site whole), and
+nothing is added unless F is pressed. The Search menu’s Indexer submenu
+(Alt+S) downloads, references, refreshes, replaces and deletes a site’s
+published index set, each after a question that says what it costs. -db
+FILE names the index file (default: the db key of the configuration
+file, then CMARKFIND_DB, then cmarkfind’s own default) and -db off, or
+db: off in the configuration file, turns the index off.</p>
 <p>o asks for an address to open, at the bottom of the screen: type it
 and press Enter (Esc cancels). An address starts with http:// or
 https://; a bare host name such as example.org/a.md gets https://. A
@@ -88,13 +94,14 @@ file name is refused: typed addresses are for the web, and local files
 are opened only from the command line and through B and H. The page
 joins the session history, so b comes back.</p>
 <p>Every page shown is recorded in a history file, history.md in the
-working directory (or the file named by -history FILE), newest first: a
-list with a link and the date and time, and an address visited again
-moves to the top. The list keeps the 500 latest. H opens it as a page,
-and with no URL on the command line cmarkbrowser starts from it, so you
-can click to where you left off. The file is rewritten by cmarkbrowser;
-keep notes elsewhere. -no-history records nothing; -dump never records.
-The session history (b and f) is kept in memory either way.</p>
+working directory (or the file named by the history key of the
+configuration file), newest first: a list with a link and the date and
+time, and an address visited again moves to the top. The list keeps the
+500 latest. H opens it as a page, and with no URL on the command line
+cmarkbrowser starts from it, so you can click to where you left off. The
+file is rewritten by cmarkbrowser; keep notes elsewhere. history: off
+records nothing; dump never records. The session history (b and f) is
+kept in memory either way.</p>
 <p>Given a path instead of an address, cmarkbrowser browses a site on
 your own file system, with no web server and no protocol: cmarkbrowser
 ./ browses the current folder, starting at its index.md; a Markdown file
@@ -137,56 +144,42 @@ view: its text, links and pictures that have alt text, without scripts,
 styles or menus.</p>
 <h2 id="options">OPTIONS</h2>
 <dl>
-<dt>-h, -help [TOPIC]</dt>
+<dt>-h, -help, help [TOPIC]</dt>
 <dd>
-Show this help, or one topic’s page. -help index lists the topics. Each
-is also a manual page of section 7, cmarkbrowser-TOPIC(7).
+Show this help, or one topic’s page. -help index (or help index) lists
+the topics. Each is also a manual page of section 7,
+cmarkbrowser-TOPIC(7).
 </dd>
-<dt>-l, -license</dt>
+<dt>-l, -license, license</dt>
 <dd>
 Show the license.
 </dd>
-<dt>-dump</dt>
+<dt>-v, -version, version</dt>
+<dd>
+Show the version.
+</dd>
+<dt>open [URL|PATH]</dt>
+<dd>
+Browse. The default when no verb is given. With no URL the browser
+starts from the history file.
+</dd>
+<dt>dump [-style NAME] [-width N] URL|PATH</dt>
 <dd>
 Fetch the URL, print the rendered page and its numbered links, and exit.
+-style is a glamour style: dark (default), light, notty, ascii. -width
+is the columns to wrap to (default 80). Both default to the style and
+width keys of the configuration file.
 </dd>
-<dt>-style NAME</dt>
+<dt>find QUERY</dt>
 <dd>
-glamour style for -dump: dark (default), light, notty, ascii.
+Search the index and print the results page’s Markdown on standard
+output, with no browser. Exit 0 with matches, 1 with none, 66 when there
+is no index, 65 when the file is not an index or has a newer schema.
 </dd>
-<dt>-width N</dt>
+<dt>-db FILE</dt>
 <dd>
-Columns to wrap to (default 80).
-</dd>
-<dt>-bookmarks FILE</dt>
-<dd>
-The Markdown file that m adds to and B opens (default bookmarks.md).
-</dd>
-<dt>-history FILE</dt>
-<dd>
-Record every page shown in this Markdown file, newest first, and start
-from it when no URL is given. H opens it. The default is history.md in
-the working directory.
-</dd>
-<dt>-no-history</dt>
-<dd>
-Record no history. Cannot be combined with -history.
-</dd>
-<dt>-corpus FILE</dt>
-<dd>
-The cmarkfind corpus S searches and F fills. Cannot be combined with
--no-corpus.
-</dd>
-<dt>-no-corpus</dt>
-<dd>
-Turn corpus search and fill off.
-</dd>
-<dt>-find QUERY</dt>
-<dd>
-Search the corpus and print the results page’s Markdown on standard
-output, with no URL and no browser. Exit 0 with matches, 1 with none, 66
-when there is no corpus, 65 when the file is not a corpus or has a newer
-schema.
+The cmarkfind index file S and F use, and find searches. -db off turns
+the index off. The default is the db key of the configuration file.
 </dd>
 <dt>-debug FILE</dt>
 <dd>
@@ -197,10 +190,6 @@ outcome, which of them produced the page, the time each step took, and
 the exit code. It holds addresses, key names, counts and times, never
 page content. The file is created with mode 0600. Use it to see why a
 page opened as it did, and to send a session to someone who can read it.
-</dd>
-<dt>-v, -version</dt>
-<dd>
-Show the version.
 </dd>
 </dl>
 <h2 id="configuration">CONFIGURATION</h2>
@@ -215,12 +204,32 @@ The User-Agent sent with every request, so a site can tell who is
 asking. The default is cmarkbrowser/VERSION. Example:
 <pre><code>user-agent: cmarkbrowser/0.0.2 (+https://example.org/about)</code></pre>
 </dd>
-<dt>corpus</dt>
+<dt>db</dt>
 <dd>
-The cmarkfind corpus file for S, F and -find. Example:
-<pre><code>corpus: ~/.local/share/cmarkfind/corpus.db</code></pre>
+The cmarkfind index file for S, F and find, or off for none. Example:
+<pre><code>db: ~/.local/share/cmarkfind/corpus.db</code></pre>
+</dd>
+<dt>bookmarks</dt>
+<dd>
+The Markdown file m adds to and B opens (default bookmarks.md).
+</dd>
+<dt>history</dt>
+<dd>
+The Markdown file visited pages are recorded in, newest first, and the
+start page when no URL is given; H opens it. off records nothing. The
+default is history.md in the working directory.
+</dd>
+<dt>style</dt>
+<dd>
+The glamour style: dark (default), light, notty or ascii.
+</dd>
+<dt>width</dt>
+<dd>
+The columns dump wraps to (default 80).
 </dd>
 </dl>
+<p>The old corpus key is now db; a file that still has corpus is an
+error.</p>
 <h2 id="exit-status">EXIT STATUS</h2>
 <dl>
 <dt>0</dt>
@@ -229,7 +238,7 @@ Success.
 </dd>
 <dt>1</dt>
 <dd>
--find matched nothing.
+find matched nothing.
 </dd>
 <dt>2</dt>
 <dd>
@@ -238,13 +247,13 @@ Bad command line.
 <dt>65</dt>
 <dd>
 The page is not Markdown (and not HTML), its front matter is not valid,
-or the file named is not text; or the corpus is not a corpus or is newer
-than this program reads.
+or the file named is not text; or the index file is not an index file or
+is newer than this program reads.
 </dd>
 <dt>66</dt>
 <dd>
 The page is not there (404 or 410), the path named does not exist, the
-directory named has no index.md, or -find has no corpus to read.
+directory named has no index.md, or find has no index to read.
 </dd>
 <dt>69</dt>
 <dd>
@@ -260,7 +269,7 @@ The -debug file cannot be created.
 </dd>
 <dt>75</dt>
 <dd>
-The corpus is locked by another program; try again.
+The index file is locked by another program; try again.
 </dd>
 <dt>77</dt>
 <dd>
@@ -273,11 +282,10 @@ The configuration file is there and wrong.
 </dl>
 <h2 id="see-also">SEE ALSO</h2>
 <p>cmarkbrowser-reading(7), cmarkbrowser-menus(7),
-cmarkbrowser-neighbours(7), cmarkbrowser-search(7),
-cmarkbrowser-corpus(7), cmarkbrowser-bookmarks(7),
-cmarkbrowser-local(7), cmarkbrowser-editing(7), cmarkbrowser-files(7),
-cmarkbrowser-debug(7), cmarkbrowser-config(7),
-cmarkbrowser-exit-status(7)</p>
+cmarkbrowser-neighbours(7), cmarkbrowser-search(7), cmarkbrowser-db(7),
+cmarkbrowser-bookmarks(7), cmarkbrowser-local(7),
+cmarkbrowser-editing(7), cmarkbrowser-files(7), cmarkbrowser-debug(7),
+cmarkbrowser-config(7), cmarkbrowser-exit-status(7)</p>
 <p>cmarkfind(1), BonBon (Dave Winer)</p>
 </section>
 <footer>

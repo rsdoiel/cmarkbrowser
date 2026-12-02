@@ -25,7 +25,7 @@ MAN_PAGES_1 = $(patsubst %.1.md,%.1,$(wildcard *.1.md))
 
 # TOPICS names the help topics, as `cmarkbrowser -help index` lists them (a test checks
 # this). Each is written to cmarkbrowser-TOPIC.7.md by `make build`.
-TOPICS = reading menus neighbours search corpus bookmarks local editing files debug config exit-status
+TOPICS = reading menus neighbours search db bookmarks local editing files debug config exit-status
 
 MAN_PAGES_7 = $(foreach p,$(PROGRAMS),$(addprefix $(p)-,$(addsuffix .7,$(TOPICS))))
 

@@ -4,7 +4,7 @@
 
 # NAME
 
-cmarkbrowser-search — search the page, the site, your library or a service
+cmarkbrowser-search — search the page, an index set, all your index sets or a service
 
 # DESCRIPTION
 
@@ -24,19 +24,19 @@ Page
   so a phrase is found even where the screen wrapped it. / then Enter on an empty
   prompt repeats the last search.
 
-Site
-: Searches the index the site publishes for cmarkfind, here on your machine. The
-  query words are not sent. If your library holds a copy of that index (see
-  cmarkbrowser-corpus(7)) nothing is sent to the site at all. Otherwise the index
-  files the search needs are fetched, and which files are fetched depends on the
-  words, so the site can infer something about them. Downloading the index keeps
-  it off the wire.
+Search Index Set
+: Searches the index the site you are reading publishes for cmarkfind, here on
+  your machine. The query words are not sent. If you hold a copy of that index (a
+  downloaded index set, see cmarkbrowser-db(7)) nothing is sent to the site at
+  all. Otherwise the index files the search needs are fetched, and which files
+  are fetched depends on the words, so the site can infer something about them.
+  Downloading the index set keeps it off the wire.
 
-Library
-: Searches every index set in your library together, filled, downloaded and
-  referenced, and the index the site publishes if it has one and the library does
-  not already hold it. A referenced set is fetched as Site does. A search service
-  is never part of it.
+Search All Index Sets
+: Searches every index set you hold together, built, downloaded and referenced,
+  and the index the site publishes if it has one and you do not already hold it.
+  A referenced index set is fetched as Search Index Set does. A search service is
+  never part of it.
 
 Service
 : Searches the service the page offers (a Link header with rel="search", the
@@ -46,19 +46,20 @@ Service
   about first, with a y/n question, and nothing is sent before y; a yes holds for
   that origin until you quit.
 
-The prompt opens on the target you used last. The first time it opens on Site if
-the site publishes an index, else Library, else Page, and never on Service. Page
-results are marks in the page. Site and Library results are a page made here, like
-a corpus search (b runs the query again; it is not kept in the history). Service
+The prompt opens on the target you used last. The first time it opens on Search
+Index Set if the site publishes an index, else Search All Index Sets, else Page,
+and never on Service. Page results are marks in the page. Search Index Set and
+Search All Index Sets results are a page made here, like find's (b runs the
+query again; it is not kept in the history). Service
 results are the service's own page and are in the history.
 
 What a site offers is learned once per site and run, when you first press S or
 open the Search menu, and never when a page loads; the prompt says (checking...)
 until it knows.
 
-The Search menu (Alt+S, or : then S) holds these searches, the refreshes and the
-Library submenu. Rows that do not apply are greyed, with the reason beside them.
+The Search menu (Alt+S, or : then S) holds these searches and the Indexer
+submenu. Rows that do not apply are greyed, with the reason beside them.
 
 # SEE ALSO
 
-cmarkbrowser(1), cmarkbrowser-corpus(7), cmarkbrowser-reading(7)
+cmarkbrowser(1), cmarkbrowser-db(7), cmarkbrowser-reading(7)

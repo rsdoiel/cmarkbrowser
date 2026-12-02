@@ -61,16 +61,18 @@ page already in it is not added twice. Open it with B, or give it as the
 argument, and follow its links like any page; b comes back to it. Edit it by
 hand if you like.
 
-S replaces the footer with a search prompt; Tab cycles the targets Page, Site,
-Library and Service, Enter runs the query and Esc abandons it. Only Service sends
-the words you type to another program. The Library is the indexes cmarkfind keeps
-on your machine in one SQLite file (filled, downloaded or referenced); F fills it
-from the site being read, every page of its table of contents per press (a local
-site whole), and nothing is added unless F is pressed. The Search menu (Alt+S) downloads, adds
-as a reference, refreshes and removes a site's published index, each after a
-question that says what it costs. -db FILE names the file (default: the db key
-of the configuration file, then CMARKFIND_DB, then cmarkfind's own default) and
--db off, or db: off in the configuration file, turns the Library off.
+S replaces the footer with a search prompt; Tab cycles the targets Page, Search
+Index Set, Search All Index Sets and Service, Enter runs the query and Esc
+abandons it. Only Service sends the words you type to another program. Your
+index sets are the indexes cmarkfind keeps on your machine, recorded in one
+SQLite file, the index file (built, downloaded or referenced); F builds the index
+set of the site being read, every page of its table of contents per press (a
+local site whole), and nothing is added unless F is pressed. The Search menu's
+Indexer submenu (Alt+S) downloads, references, refreshes, replaces and deletes a
+site's published index set, each after a question that says what it costs. -db
+FILE names the index file (default: the db key of the configuration file, then
+CMARKFIND_DB, then cmarkfind's own default) and -db off, or db: off in the
+configuration file, turns the index off.
 
 o asks for an address to open, at the bottom of the screen: type it and press
 Enter (Esc cancels). An address starts with http:// or https://; a bare host
@@ -211,7 +213,7 @@ The old corpus key is now db; a file that still has corpus is an error.
 
 65
 : The page is not Markdown (and not HTML), its front matter is not valid, or
-  the file named is not text; or the corpus is not a corpus or is newer than
+  the file named is not text; or the index file is not an index file or is newer than
   this program reads.
 
 66
@@ -228,7 +230,7 @@ The old corpus key is now db; a file that still has corpus is an error.
 : The -debug file cannot be created.
 
 75
-: The corpus is locked by another program; try again.
+: The index file is locked by another program; try again.
 
 77
 : The operating system refused access to the path named.
@@ -239,7 +241,7 @@ The old corpus key is now db; a file that still has corpus is an error.
 # SEE ALSO
 
 cmarkbrowser-reading(7), cmarkbrowser-menus(7), cmarkbrowser-neighbours(7), cmarkbrowser-search(7),
-cmarkbrowser-corpus(7), cmarkbrowser-bookmarks(7), cmarkbrowser-local(7),
+cmarkbrowser-db(7), cmarkbrowser-bookmarks(7), cmarkbrowser-local(7),
 cmarkbrowser-editing(7), cmarkbrowser-files(7), cmarkbrowser-debug(7),
 cmarkbrowser-config(7), cmarkbrowser-exit-status(7)
 

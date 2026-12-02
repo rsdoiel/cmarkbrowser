@@ -27,7 +27,7 @@ func indexNames(t *testing.T) []string {
 
 func TestHelpIndexListsTheTopics(t *testing.T) {
 	got := " " + strings.Join(indexNames(t), " ") + " "
-	for _, want := range []string{"reading", "neighbours", "search", "corpus", "bookmarks", "local", "editing", "files", "debug", "config", "exit-status"} {
+	for _, want := range []string{"reading", "neighbours", "search", "db", "bookmarks", "local", "editing", "files", "debug", "config", "exit-status"} {
 		if !strings.Contains(got, " "+want+" ") {
 			t.Errorf("-help index lacks %q:%s", want, got)
 		}

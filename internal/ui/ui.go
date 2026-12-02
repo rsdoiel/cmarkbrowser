@@ -77,7 +77,7 @@ type Model struct {
 	probe *prober     // which neighbours answer, so ] and [ pass over dead ones
 
 	// the corpus (cmarkbrowser DR-0003): search with S, fill with F
-	corpusPath string        // "" when search is off (-no-corpus)
+	corpusPath string        // "" when search is off (db: off)
 	corpusUA   string        // the User-Agent a fill sends
 	fillPause  time.Duration // between requests of a fill
 	findPrompt bool          // a query for the library is being typed

@@ -18,7 +18,7 @@ import (
 
 // corpusScheme starts the address of a search results page (cmarkbrowser
 // DR-0003 4); nothing fetches it, the page is made from the corpus.
-const corpusScheme = "corpus:search?q="
+const corpusScheme = "index:search?q="
 
 // maxHits is the most hits a results page shows.
 const maxHits = 50
@@ -26,7 +26,7 @@ const maxHits = 50
 // fillTimeout bounds one F: a whole site at the fill's pause.
 const fillTimeout = 3 * time.Hour
 
-func isCorpusAddr(addr string) bool { return strings.HasPrefix(addr, "corpus:") }
+func isCorpusAddr(addr string) bool { return strings.HasPrefix(addr, "index:") }
 
 /** WithCorpus returns the browser with a corpus to search (S) and fill (F).
  * Without it both keys say search is off.
@@ -48,7 +48,7 @@ func (m Model) WithCorpus(path, userAgent string) Model {
 }
 
 // searchOff is what S and F say when no corpus is configured.
-const searchOff = "search is off (-no-corpus was given)"
+const searchOff = "search is off (db is off)"
 
 // openFindPrompt starts typing a query, when there is a corpus to search.
 func (m Model) openFindPrompt() Model {

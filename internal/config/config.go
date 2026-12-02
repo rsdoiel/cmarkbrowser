@@ -10,6 +10,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 	"unicode"
 
 	"gopkg.in/yaml.v3"
@@ -22,14 +24,28 @@ var ErrConfig = errors.New("configuration")
 // FileName is the configuration file's name inside the configuration directory.
 const FileName = "cmarkbrowser.yaml"
 
+// Off is the value history and db take to turn the feature off.
+const Off = "off"
+
+// Styles are the glamour styles style may name.
+var Styles = []string{"dark", "light", "notty", "ascii"}
+
 /** Config is what the configuration file holds. Keys the program does not know
- * yet are ignored, so a file written for a later version still loads.
+ * yet are ignored, so a file written for a later version still loads. The one
+ * exception is corpus, which became db: a file that still has it is wrong.
  *
  * Fields:
  *   UserAgent (string) — the User-Agent sent with every request (key user-agent);
  *     empty means cmarkbrowser/VERSION
- *   Corpus (string) — the cmarkfind corpus file S, F and -find use (key corpus);
- *     empty means CMARKFIND_DB, else cmarkfind's default
+ *   Bookmarks (string) — the Markdown file m adds to and B opens (key bookmarks);
+ *     empty means bookmarks.md in the working directory
+ *   History (string) — the file visited pages are recorded in (key history), or
+ *     "off" for none; empty means history.md in the working directory
+ *   DB (string) — the cmarkfind index file S, F and find use (key db), or "off"
+ *     for none; empty means CMARKFIND_DB, else cmarkfind's default
+ *   Style (string) — the glamour style (key style): dark, light, notty or ascii;
+ *     empty means dark
+ *   Width (int) — the columns dump wraps to (key width); 0 means 80
  *
  * Example:
  *   c, err := config.Load()
@@ -37,7 +53,13 @@ const FileName = "cmarkbrowser.yaml"
  */
 type Config struct {
 	UserAgent string `yaml:"user-agent"`
-	Corpus    string `yaml:"corpus"`
+	Bookmarks string `yaml:"bookmarks"`
+	History   string `yaml:"history"`
+	DB        string `yaml:"db"`
+	Style     string `yaml:"style"`
+	Width     int    `yaml:"width"`
+	// Corpus is read only to refuse it: the key is now db.
+	Corpus string `yaml:"corpus"`
 }
 
 /** Path returns where the configuration file is, whether or not it exists.
@@ -87,6 +109,15 @@ func Load() (Config, error) {
 		if unicode.IsControl(r) {
 			return Config{}, fmt.Errorf("%w: %s: user-agent has a control character", ErrConfig, p)
 		}
+	}
+	if c.Corpus != "" {
+		return Config{}, fmt.Errorf("%w: %s: the corpus key is now db", ErrConfig, p)
+	}
+	if c.Style != "" && !slices.Contains(Styles, c.Style) {
+		return Config{}, fmt.Errorf("%w: %s: style %q is not one of %s", ErrConfig, p, c.Style, strings.Join(Styles, ", "))
+	}
+	if c.Width < 0 {
+		return Config{}, fmt.Errorf("%w: %s: width %d is negative", ErrConfig, p, c.Width)
 	}
 	return c, nil
 }

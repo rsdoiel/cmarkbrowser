@@ -27,8 +27,8 @@ and through B and H. The page joins the session history, so b comes back.
 A link to an HTML page that has no Markdown copy is shown in reader view: its
 text, links and pictures that have alt text, without scripts, styles or menus.
 
--dump prints the rendered page and its numbered links and exits, for a script;
--style NAME (dark, light, notty, ascii) and -width N shape it. See
+The dump verb prints the rendered page and its numbered links and exits, for a
+script; -style NAME (dark, light, notty, ascii) and -width N shape it. See
 cmarkbrowser-debug(7).
 
 # SEE ALSO

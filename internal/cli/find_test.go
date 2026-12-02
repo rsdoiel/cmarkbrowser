@@ -43,7 +43,7 @@ func noConfig(t *testing.T) {
 func TestFindPrintsTheResultsPageAndExitsZero(t *testing.T) {
 	noConfig(t)
 	db := makeCorpus(t, "badgers")
-	code, out, errs := run("-corpus", db, "-find", "badgers")
+	code, out, errs := run("-db", db, "find", "badgers")
 	if code != 0 || errs != "" {
 		t.Fatalf("code %d err %q", code, errs)
 	}
@@ -56,7 +56,7 @@ func TestFindPrintsTheResultsPageAndExitsZero(t *testing.T) {
 
 func TestFindWithNoMatchExitsOneAndStillPrintsThePage(t *testing.T) {
 	noConfig(t)
-	code, out, _ := run("-corpus", makeCorpus(t, "badgers"), "-find", "zebra")
+	code, out, _ := run("-db", makeCorpus(t, "badgers"), "find", "zebra")
 	if code != 1 || !strings.Contains(out, "no matches") {
 		t.Errorf("code %d out %q", code, out)
 	}
@@ -76,14 +76,11 @@ func TestFindExitCodes(t *testing.T) {
 		args []string
 		want int
 	}{
-		{"missing corpus", []string{"-corpus", filepath.Join(t.TempDir(), "none.db"), "-find", "x"}, 66},
-		{"not a corpus", []string{"-corpus", notDB, "-find", "x"}, 65},
-		{"newer schema", []string{"-corpus", newer, "-find", "x"}, 65},
-		{"with a URL", []string{"-corpus", good, "-find", "x", "https://example.org/"}, 2},
-		{"with -no-corpus", []string{"-no-corpus", "-find", "x"}, 2},
-		{"with -dump", []string{"-corpus", good, "-dump", "-find", "x"}, 2},
-		{"corpus and no-corpus", []string{"-corpus", good, "-no-corpus", "-find", "x"}, 2},
-		{"empty query", []string{"-corpus", good, "-find", " "}, 2},
+		{"missing corpus", []string{"-db", filepath.Join(t.TempDir(), "none.db"), "find", "x"}, 66},
+		{"not a corpus", []string{"-db", notDB, "find", "x"}, 65},
+		{"newer schema", []string{"-db", newer, "find", "x"}, 65},
+		{"with -db off", []string{"-db", "off", "find", "x"}, 2},
+		{"empty query", []string{"-db", good, "find", " "}, 2},
 	}
 	for _, c := range cases {
 		if code, out, errs := run(c.args...); code != c.want {
@@ -92,36 +89,9 @@ func TestFindExitCodes(t *testing.T) {
 	}
 }
 
-// The corpus is named by -corpus, else the configuration file, else
-// CMARKFIND_DB, else cmarkfind's default (cmarkbrowser DR-0003 2).
-func TestWhichCorpusFileIsUsed(t *testing.T) {
-	cfgDir := t.TempDir()
-	t.Setenv("XDG_CONFIG_HOME", cfgDir)
-	env, yamlDB, flagDB := makeCorpus(t, "fromenv"), makeCorpus(t, "fromyaml"), makeCorpus(t, "fromflag")
-	t.Setenv("CMARKFIND_DB", env)
-	has := func(args []string, word string) bool {
-		code, _, _ := run(append(args, "-find", word)...)
-		return code == 0
-	}
-	if !has(nil, "fromenv") {
-		t.Error("CMARKFIND_DB should be used when nothing else names a file")
-	}
-	os.MkdirAll(filepath.Join(cfgDir, "cmarkbrowser"), 0o755)
-	os.WriteFile(filepath.Join(cfgDir, "cmarkbrowser", config.FileName), []byte("corpus: "+yamlDB+"\n"), 0o644)
-	if !has(nil, "fromyaml") || has(nil, "fromenv") {
-		t.Error("the configuration file beats CMARKFIND_DB")
-	}
-	if !has([]string{"-corpus", flagDB}, "fromflag") || has([]string{"-corpus", flagDB}, "fromyaml") {
-		t.Error("-corpus beats the configuration file")
-	}
-}
-
-func TestCorpusPathFallsBackToCmarkfindsDefault(t *testing.T) {
+func TestDBPathFallsBackToCmarkfindsDefault(t *testing.T) {
 	t.Setenv("CMARKFIND_DB", "")
-	if got := corpusPath("", false, config.Config{}); got != corpus.DefaultPath() {
+	if got := dbPath("", config.Config{}); got != corpus.DefaultPath() {
 		t.Errorf("got %q", got)
-	}
-	if got := corpusPath("x.db", true, config.Config{}); got != "" {
-		t.Errorf("-no-corpus gave %q", got)
 	}
 }

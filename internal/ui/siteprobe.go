@@ -283,8 +283,8 @@ func (m Model) siteIndexKnown() bool {
 // addresses of the results pages made here. They have no entry in history and
 // are made again when the reader returns to them.
 const (
-	siteScheme = "corpus:site?"
-	libScheme  = "corpus:search?"
+	siteScheme = "index:site?"
+	libScheme  = "index:search?"
 )
 
 func searchAddr(scheme, q, origin string) string {
@@ -311,7 +311,7 @@ func (m Model) searchPage(addr string, idx int) tea.Cmd {
 			return fail(fmt.Errorf("not a search address: %s", addr))
 		}
 		if strings.HasPrefix(addr, corpusScheme) && !strings.HasPrefix(addr, libScheme) {
-			vals, err = url.ParseQuery(strings.TrimPrefix(addr, corpusScheme[:len("corpus:search?")]))
+			vals, err = url.ParseQuery(strings.TrimPrefix(addr, corpusScheme[:len("index:search?")]))
 		}
 		q, origin := vals.Get("q"), vals.Get("o")
 		ctx, cancel := context.WithTimeout(debuglog.WithContext(context.Background(), log), 2*fetchTimeout)

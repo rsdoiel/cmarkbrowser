@@ -139,7 +139,7 @@ func Open(ctx context.Context, addr string, r render.Renderer, width int) (*View
  *   error — from the front matter, or the renderer
  *
  * Example:
- *   v, err := browse.OpenMarkdown(ctx, "corpus:search?q=x", "# Results\n", render.Glamour{}, 80)
+ *   v, err := browse.OpenMarkdown(ctx, "index:search?q=x", "# Results\n", render.Glamour{}, 80)
  */
 func OpenMarkdown(ctx context.Context, addr, src string, r render.Renderer, width int) (*View, error) {
 	t0 := time.Now()

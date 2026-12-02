@@ -20,11 +20,27 @@ user-agent
 
       user-agent: cmarkbrowser/0.0.4 (+https://example.org/about)
 
-corpus
-: The cmarkfind corpus file for S, F and -find. -corpus FILE overrides it, and
-  CMARKFIND_DB is used when it is not set. Example:
+db
+: The cmarkfind index file for S, F and find, or off for none. -db FILE
+  overrides it, and CMARKFIND_DB is used when it is not set. Example:
 
-      corpus: ~/.local/share/cmarkfind/corpus.db
+      db: ~/.local/share/cmarkfind/corpus.db
+
+bookmarks
+: The Markdown file m adds to and B opens (default bookmarks.md).
+
+history
+: The Markdown file visited pages are recorded in, and the start page when no
+  URL is given, or off for none (default history.md).
+
+style
+: The glamour style: dark (default), light, notty or ascii. dump -style
+  overrides it.
+
+width
+: The columns dump wraps to (default 80). dump -width overrides it.
+
+The old corpus key is now db; a file that still has corpus is an error.
 
 # SEE ALSO
 

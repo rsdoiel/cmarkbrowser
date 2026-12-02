@@ -9,13 +9,19 @@ cmarkbrowser — a terminal browser for the Markdown web
 
 ## SYNOPSIS
 
-cmarkbrowser [OPTIONS] [URL|PATH]
+cmarkbrowser [open] [URL|PATH]
 
-cmarkbrowser [-history FILE | -no-history]
+cmarkbrowser dump [-style NAME] [-width N] URL|PATH
 
-cmarkbrowser -dump [-style NAME] [-width N] [-debug FILE] URL|PATH
+cmarkbrowser find QUERY
 
-cmarkbrowser -find QUERY [-corpus FILE]
+cmarkbrowser help [TOPIC]
+
+cmarkbrowser version
+
+cmarkbrowser license
+
+The options -db FILE and -debug FILE go before the verb or after it.
 
 ## DESCRIPTION
 
@@ -50,7 +56,7 @@ the last search. A search belongs to the page it was run on.
 
 m adds the page being shown to a bookmarks file and B opens it. The file is
 ordinary Markdown (bookmarks.md in the working directory, or the file named by
--bookmarks FILE): a list with a link and the date for each page, created with a
+the bookmarks key of the configuration file): a list with a link and the date for each page, created with a
 "# Bookmarks" heading when it is missing and never rewritten, only added to. A
 page already in it is not added twice. Open it with B, or give it as the
 argument, and follow its links like any page; b comes back to it. Edit it by
@@ -63,9 +69,9 @@ on your machine in one SQLite file (filled, downloaded or referenced); F fills i
 from the site being read, every page of its table of contents per press (a local
 site whole), and nothing is added unless F is pressed. The Search menu (Alt+S) downloads, adds
 as a reference, refreshes and removes a site's published index, each after a
-question that says what it costs. -corpus FILE names the file (default: the
-corpus key of the configuration file, then CMARKFIND_DB, then cmarkfind's own
-default) and -no-corpus turns the Library off.
+question that says what it costs. -db FILE names the file (default: the db key
+of the configuration file, then CMARKFIND_DB, then cmarkfind's own default) and
+-db off, or db: off in the configuration file, turns the Library off.
 
 o asks for an address to open, at the bottom of the screen: type it and press
 Enter (Esc cancels). An address starts with http:// or https://; a bare host
@@ -74,12 +80,12 @@ addresses are for the web, and local files are opened only from the command
 line and through B and H. The page joins the session history, so b comes back.
 
 Every page shown is recorded in a history file, history.md in the working
-directory (or the file named by -history FILE), newest first: a list with a
+directory (or the file named by the history key of the configuration file), newest first: a list with a
 link and the date and time, and an address visited again moves to the top. The
 list keeps the 500 latest. H opens it as a page, and with no URL on the command
 line cmarkbrowser starts from it, so you can click to where you left off. The file
-is rewritten by cmarkbrowser; keep notes elsewhere. -no-history records nothing;
--dump never records. The session history (b and f) is kept in memory either way.
+is rewritten by cmarkbrowser; keep notes elsewhere. history: off records nothing;
+dump never records. The session history (b and f) is kept in memory either way.
 
 Given a path instead of an address, cmarkbrowser browses a site on your own file
 system, with no web server and no protocol: cmarkbrowser ./ browses the current
@@ -122,43 +128,34 @@ text, links and pictures that have alt text, without scripts, styles or menus.
 
 ## OPTIONS
 
--h, -help [TOPIC]
-: Show this help, or one topic's page. -help index lists the topics. Each is
+-h, -help, help [TOPIC]
+: Show this help, or one topic's page. -help index (or help index) lists the topics. Each is
   also a manual page of section 7, cmarkbrowser-TOPIC(7).
 
--l, -license
+-l, -license, license
 : Show the license.
 
--dump
+-v, -version, version
+: Show the version.
+
+open [URL|PATH]
+: Browse. The default when no verb is given. With no URL the browser starts
+  from the history file.
+
+dump [-style NAME] [-width N] URL|PATH
 : Fetch the URL, print the rendered page and its numbered links, and exit.
+  -style is a glamour style: dark (default), light, notty, ascii. -width is
+  the columns to wrap to (default 80). Both default to the style and width
+  keys of the configuration file.
 
--style NAME
-: glamour style for -dump: dark (default), light, notty, ascii.
+find QUERY
+: Search the index and print the results page's Markdown on standard output,
+  with no browser. Exit 0 with matches, 1 with none, 66 when there is no
+  index, 65 when the file is not an index or has a newer schema.
 
--width N
-: Columns to wrap to (default 80).
-
--bookmarks FILE
-: The Markdown file that m adds to and B opens (default bookmarks.md).
-
--history FILE
-: Record every page shown in this Markdown file, newest first, and start from
-  it when no URL is given. H opens it. The default is history.md in the working
-  directory.
-
--no-history
-: Record no history. Cannot be combined with -history.
-
--corpus FILE
-: The cmarkfind corpus S searches and F fills. Cannot be combined with -no-corpus.
-
--no-corpus
-: Turn corpus search and fill off.
-
--find QUERY
-: Search the corpus and print the results page's Markdown on standard output,
-  with no URL and no browser. Exit 0 with matches, 1 with none, 66 when there is
-  no corpus, 65 when the file is not a corpus or has a newer schema.
+-db FILE
+: The cmarkfind index file S and F use, and find searches. -db off turns the
+  index off. The default is the db key of the configuration file.
 
 -debug FILE
 : Append a log of the session to FILE, one JSON object per line: every key
@@ -168,9 +165,6 @@ text, links and pictures that have alt text, without scripts, styles or menus.
   addresses, key names, counts and times, never page content. The file is
   created with mode 0600. Use it to see why a page opened as it did, and to
   send a session to someone who can read it.
-
--v, -version
-: Show the version.
 
 ## CONFIGURATION
 
@@ -184,10 +178,26 @@ user-agent
 
       user-agent: cmarkbrowser/0.0.2 (+https://example.org/about)
 
-corpus
-: The cmarkfind corpus file for S, F and -find. Example:
+db
+: The cmarkfind index file for S, F and find, or off for none. Example:
 
-      corpus: ~/.local/share/cmarkfind/corpus.db
+      db: ~/.local/share/cmarkfind/corpus.db
+
+bookmarks
+: The Markdown file m adds to and B opens (default bookmarks.md).
+
+history
+: The Markdown file visited pages are recorded in, newest first, and the
+  start page when no URL is given; H opens it. off records nothing. The
+  default is history.md in the working directory.
+
+style
+: The glamour style: dark (default), light, notty or ascii.
+
+width
+: The columns dump wraps to (default 80).
+
+The old corpus key is now db; a file that still has corpus is an error.
 
 ## EXIT STATUS
 
@@ -195,7 +205,7 @@ corpus
 : Success.
 
 1
-: -find matched nothing.
+: find matched nothing.
 
 2
 : Bad command line.
@@ -207,7 +217,7 @@ corpus
 
 66
 : The page is not there (404 or 410), the path named does not exist, the
-  directory named has no index.md, or -find has no corpus to read.
+  directory named has no index.md, or find has no index to read.
 
 69
 : The server cannot be reached.

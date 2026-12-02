@@ -296,7 +296,7 @@ func TestSearchingTheSiteShowsItsIndexAsAResultsPageThatIsNotInHistory(t *testin
 	if len(m.view.Links) != 2 {
 		t.Errorf("%d links for two hits", len(m.view.Links))
 	}
-	if b, _ := os.ReadFile(histFile); strings.Contains(string(b), "corpus:") {
+	if b, _ := os.ReadFile(histFile); strings.Contains(string(b), "index:") {
 		t.Errorf("the history file has the results page:\n%s", b)
 	}
 }
@@ -568,7 +568,7 @@ func TestSearchingAgainFromAResultsPageKeepsTheSitesTargets(t *testing.T) {
 	}
 	m = typeText(t, m, "river")
 	m, _ = pk(t, m, "enter")
-	if !strings.HasPrefix(m.view.Page.URL, "corpus:") {
+	if !strings.HasPrefix(m.view.Page.URL, "index:") {
 		t.Fatalf("not on a results page: %q", m.view.Page.URL)
 	}
 	m, _ = pk(t, m, "S")

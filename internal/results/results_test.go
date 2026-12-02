@@ -46,10 +46,10 @@ func TestAFacetedResultHasFacetsThenResultsAsTwoOuterLists(t *testing.T) {
 	want := []string{
 		"- Facets",
 		"  - Topics",
-		"    - [go (3)](corpus:search?q=" + url.QueryEscape(`(compilers) AND keywords:"go"`) + ")",
-		"    - [oberon (1)](corpus:search?q=" + url.QueryEscape(`(compilers) AND keywords:"oberon"`) + ")",
+		"    - [go (3)](index:search?q=" + url.QueryEscape(`(compilers) AND keywords:"go"`) + ")",
+		"    - [oberon (1)](index:search?q=" + url.QueryEscape(`(compilers) AND keywords:"oberon"`) + ")",
 		"  - Pub Date",
-		"    - [2026 (2)](corpus:search?q=" + url.QueryEscape(`(compilers) AND datepublished:[2026 TO 2026]`) + ")",
+		"    - [2026 (2)](index:search?q=" + url.QueryEscape(`(compilers) AND datepublished:[2026 TO 2026]`) + ")",
 		"- Results",
 	}
 	for k, w := range want {
@@ -140,17 +140,17 @@ func TestAHostileFacetLabelOrValueMakesNoLinkImageHeadingOrHTML(t *testing.T) {
 // The destination is a search address and cannot end early or hold a second one.
 func TestAFacetLinkDestinationIsOneSearchAddress(t *testing.T) {
 	res := facetedResults()
-	res.Facets[0].Values[0].Query = `(a b) AND keywords:"x) (y"` + "\n" + `corpus:search?q=evil`
+	res.Facets[0].Values[0].Query = `(a b) AND keywords:"x) (y"` + "\n" + `index:search?q=evil`
 	md := Page("compilers", res)
 	for _, l := range lines(md) {
 		if !strings.HasPrefix(l, "    - [go (3)](") {
 			continue
 		}
 		dest := strings.TrimSuffix(strings.TrimPrefix(l[strings.Index(l, "]("):], "]("), ")")
-		if !strings.HasPrefix(dest, "corpus:search?q=") || strings.ContainsAny(dest, " ()\n<>") || strings.Count(dest, "corpus:") != 1 {
+		if !strings.HasPrefix(dest, "index:search?q=") || strings.ContainsAny(dest, " ()\n<>") || strings.Count(dest, "index:") != 1 {
 			t.Errorf("destination %q is not one search address", dest)
 		}
-		if _, err := url.QueryUnescape(strings.TrimPrefix(dest, "corpus:search?q=")); err != nil {
+		if _, err := url.QueryUnescape(strings.TrimPrefix(dest, "index:search?q=")); err != nil {
 			t.Errorf("destination does not decode: %v", err)
 		}
 		return

@@ -50,8 +50,8 @@ and through B and H. The page joins the session history, so b comes back.
 A link to an HTML page that has no Markdown copy is shown in reader view: its
 text, links and pictures that have alt text, without scripts, styles or menus.
 
--dump prints the rendered page and its numbered links and exits, for a script;
--style NAME (dark, light, notty, ascii) and -width N shape it. See
+The dump verb prints the rendered page and its numbered links and exits, for a
+script; -style NAME (dark, light, notty, ascii) and -width N shape it. See
 cmarkbrowser-debug(7).
 
 # SEE ALSO
@@ -180,7 +180,7 @@ cmarkbrowser(1), cmarkbrowser-corpus(7), cmarkbrowser-reading(7)
 `},
 	{"corpus", "your library of index sets: fill, download, refresh", `# SYNOPSIS
 
-cmarkbrowser -find QUERY [-corpus FILE]
+cmarkbrowser find QUERY
 
 # DESCRIPTION
 
@@ -206,7 +206,7 @@ such as go (23). The hits follow under Results, numbered as before. A facet's
 value is a link, and the links take the first numbers. Following one runs the
 same query narrowed to that value, a results page with facets of its own, so
 you can narrow again; b comes back to the page you left and runs its query
-again. A set with no facets shows only the hits. -find prints the same page.
+again. A set with no facets shows only the hits. find prints the same page.
 
 F builds the index set of the site being read from every page of the table of
 contents that lists the page (a local site is built whole). It reads the whole
@@ -235,14 +235,14 @@ These write to the corpus file you share with the cmarkfind program and with
 cmarkfind server. If another program has it locked the status line says the
 corpus is busy; try again, and nothing is half done.
 
--find QUERY does the search with no browser: it prints the results page's
+find QUERY does the search with no browser: it prints the results page's
 Markdown on standard output. Exit 0 with matches, 1 with none, 66 when there is
-no corpus, 65 when the file is not a corpus or has a newer schema.
+no index, 65 when the file is not an index or has a newer schema.
 
-The file is named by -corpus FILE, else the corpus key of the configuration
-file, else the CMARKFIND_DB variable, else cmarkfind's own default. -no-corpus
-turns S's Library target, F and the library menu rows off. -corpus and
--no-corpus cannot be combined.
+The file is named by -db FILE, else the db key of the configuration file, else
+the CMARKFIND_DB variable, else cmarkfind's own default. -db off, or db: off in
+the configuration file, turns S's Library target, F and the library menu rows
+off.
 
 Text stored in the corpus comes from sites you do not control. A result shows it
 as text only: it can make no link, image or terminal hyperlink of its own.
@@ -255,21 +255,21 @@ cmarkbrowser(1), cmarkbrowser-search(7), cmarkbrowser-config(7), cmarkfind(1), c
 
 m adds the page being shown to a bookmarks file and B opens it. The file is
 ordinary Markdown (bookmarks.md in the working directory, or the file named by
--bookmarks FILE): a list with a link and the date for each page, created with a
+the bookmarks key of the configuration file): a list with a link and the date for each page, created with a
 "# Bookmarks" heading when it is missing and never rewritten, only added to. A
 page already in it is not added twice. Open it with B, or give it as the
 argument, and follow its links like any page; b comes back to it. Edit it by
 hand if you like.
 
 Every page shown is recorded in a history file, history.md in the working
-directory (or the file named by -history FILE), newest first: a list with a link
+directory (or the file named by the history key of the configuration file), newest first: a list with a link
 and the date and time, and an address visited again moves to the top. The list
 keeps the 500 latest. H opens it as a page, and with no URL on the command line
 cmarkbrowser starts from it, so you can click to where you left off. The file is
 rewritten by cmarkbrowser; keep notes elsewhere.
 
--no-history records nothing; -dump never records. -history and -no-history
-cannot be combined. The session history (b and f) is kept in memory either way.
+history: off in the configuration file records nothing; dump never records. The
+session history (b and f) is kept in memory either way.
 Local pages are never recorded and cannot be bookmarked.
 
 # SEE ALSO
@@ -341,7 +341,7 @@ text, links and pictures that have alt text, without scripts, styles or menus.
 
 cmarkbrowser(1), cmarkbrowser-reading(7), cmarkbrowser-editing(7)
 `},
-	{"debug", "-debug, -dump and what they show", `# DESCRIPTION
+	{"debug", "-debug, dump and what they show", `# DESCRIPTION
 
 -debug FILE appends a log of the session to FILE, one JSON object per line:
 every key pressed, every address tried (the same address, the page's declared
@@ -351,13 +351,14 @@ holds addresses, key names, counts and times, never page content. The file is
 created with mode 0600 (exit 73 when it cannot be created). Use it to see why a
 page opened as it did, and to send a session to someone who can read it.
 
--dump fetches the URL, prints the rendered page and its numbered links, and
+The dump verb fetches the URL, prints the rendered page and its numbered links, and
 exits. -style NAME picks the glamour style (dark, the default, light, notty or
-ascii) and -width N the columns (default 80). -dump never records history.
+ascii) and -width N the columns (default 80); the style and width keys of the
+configuration file set the defaults. dump never records history.
 
 # EXAMPLES
 
-    cmarkbrowser -dump -style notty https://rsdoiel.github.io/blog/index.md | less
+    cmarkbrowser dump -style notty https://rsdoiel.github.io/blog/index.md | less
     cmarkbrowser -debug session.jsonl https://example.org/
 
 # SEE ALSO
@@ -378,11 +379,27 @@ user-agent
 
       user-agent: cmarkbrowser/0.0.4 (+https://example.org/about)
 
-corpus
-: The cmarkfind corpus file for S, F and -find. -corpus FILE overrides it, and
-  CMARKFIND_DB is used when it is not set. Example:
+db
+: The cmarkfind index file for S, F and find, or off for none. -db FILE
+  overrides it, and CMARKFIND_DB is used when it is not set. Example:
 
-      corpus: ~/.local/share/cmarkfind/corpus.db
+      db: ~/.local/share/cmarkfind/corpus.db
+
+bookmarks
+: The Markdown file m adds to and B opens (default bookmarks.md).
+
+history
+: The Markdown file visited pages are recorded in, and the start page when no
+  URL is given, or off for none (default history.md).
+
+style
+: The glamour style: dark (default), light, notty or ascii. dump -style
+  overrides it.
+
+width
+: The columns dump wraps to (default 80). dump -width overrides it.
+
+The old corpus key is now db; a file that still has corpus is an error.
 
 # SEE ALSO
 
@@ -398,7 +415,7 @@ cmarkbrowser uses the exit codes of the workspace convention.
 : Success.
 
 1
-: -find matched nothing.
+: find matched nothing.
 
 2
 : Bad command line.
@@ -410,7 +427,7 @@ cmarkbrowser uses the exit codes of the workspace convention.
 
 66
 : The page is not there (404 or 410), the path named does not exist, the
-  directory named has no index.md, or -find has no corpus to read.
+  directory named has no index.md, or find has no index to read.
 
 69
 : The server cannot be reached.

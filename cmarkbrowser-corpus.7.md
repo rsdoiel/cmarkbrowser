@@ -8,7 +8,7 @@ cmarkbrowser-corpus — your library of index sets: fill, download, refresh
 
 # SYNOPSIS
 
-cmarkbrowser -find QUERY [-corpus FILE]
+cmarkbrowser find QUERY
 
 # DESCRIPTION
 
@@ -34,7 +34,7 @@ such as go (23). The hits follow under Results, numbered as before. A facet's
 value is a link, and the links take the first numbers. Following one runs the
 same query narrowed to that value, a results page with facets of its own, so
 you can narrow again; b comes back to the page you left and runs its query
-again. A set with no facets shows only the hits. -find prints the same page.
+again. A set with no facets shows only the hits. find prints the same page.
 
 F builds the index set of the site being read from every page of the table of
 contents that lists the page (a local site is built whole). It reads the whole
@@ -63,14 +63,14 @@ These write to the corpus file you share with the cmarkfind program and with
 cmarkfind server. If another program has it locked the status line says the
 corpus is busy; try again, and nothing is half done.
 
--find QUERY does the search with no browser: it prints the results page's
+find QUERY does the search with no browser: it prints the results page's
 Markdown on standard output. Exit 0 with matches, 1 with none, 66 when there is
-no corpus, 65 when the file is not a corpus or has a newer schema.
+no index, 65 when the file is not an index or has a newer schema.
 
-The file is named by -corpus FILE, else the corpus key of the configuration
-file, else the CMARKFIND_DB variable, else cmarkfind's own default. -no-corpus
-turns S's Library target, F and the library menu rows off. -corpus and
--no-corpus cannot be combined.
+The file is named by -db FILE, else the db key of the configuration file, else
+the CMARKFIND_DB variable, else cmarkfind's own default. -db off, or db: off in
+the configuration file, turns S's Library target, F and the library menu rows
+off.
 
 Text stored in the corpus comes from sites you do not control. A result shows it
 as text only: it can make no link, image or terminal hyperlink of its own.

@@ -4,7 +4,7 @@
 
 # NAME
 
-cmarkbrowser-debug — -debug, -dump and what they show
+cmarkbrowser-debug — -debug, dump and what they show
 
 # DESCRIPTION
 
@@ -16,13 +16,14 @@ holds addresses, key names, counts and times, never page content. The file is
 created with mode 0600 (exit 73 when it cannot be created). Use it to see why a
 page opened as it did, and to send a session to someone who can read it.
 
--dump fetches the URL, prints the rendered page and its numbered links, and
+The dump verb fetches the URL, prints the rendered page and its numbered links, and
 exits. -style NAME picks the glamour style (dark, the default, light, notty or
-ascii) and -width N the columns (default 80). -dump never records history.
+ascii) and -width N the columns (default 80); the style and width keys of the
+configuration file set the defaults. dump never records history.
 
 # EXAMPLES
 
-    cmarkbrowser -dump -style notty https://rsdoiel.github.io/blog/index.md | less
+    cmarkbrowser dump -style notty https://rsdoiel.github.io/blog/index.md | less
     cmarkbrowser -debug session.jsonl https://example.org/
 
 # SEE ALSO

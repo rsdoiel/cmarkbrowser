@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"runtime"
+	"slices"
 	"strings"
 	"time"
 
@@ -32,7 +33,41 @@ const appName = "cmarkbrowser"
 // directory, like bookmarks.md, so there is no settings file anywhere else.
 const defaultHistory = "history.md"
 
+// verbs are the words that start a command; no verb means open.
+var verbs = []string{"open", "dump", "find", "help", "version", "license"}
+
+// removedOptions name what replaced each option the verbs and the
+// configuration file took over.
+var removedOptions = map[string]string{
+	"dump":       "-dump is now the dump verb (cmarkbrowser dump URL|PATH)",
+	"find":       "-find is now the find verb (cmarkbrowser find QUERY)",
+	"corpus":     "-corpus is now -db FILE, or the db key of the configuration file",
+	"no-corpus":  "-no-corpus is now -db off, or db: off in the configuration file",
+	"history":    "-history is now the history key of the configuration file",
+	"no-history": "-no-history is now history: off in the configuration file",
+	"bookmarks":  "-bookmarks is now the bookmarks key of the configuration file",
+	"style":      "-style is now the style key of the configuration file, or an option of dump",
+	"width":      "-width is now the width key of the configuration file, or an option of dump",
+}
+
+// usageError turns a flag package error into a usage error, naming what
+// replaced an option that no longer exists.
+func usageError(err error) error {
+	const marker = "flag provided but not defined: -"
+	if msg := err.Error(); strings.HasPrefix(msg, marker) {
+		if use, ok := removedOptions[strings.TrimPrefix(msg, marker)]; ok {
+			return fmt.Errorf("%w: %s", ErrUsage, use)
+		}
+	}
+	return fmt.Errorf("%w: %s", ErrUsage, err)
+}
+
 /** Run parses the command line and runs the program. It never calls os.Exit.
+ *
+ * The command line is [-db FILE|off] [-debug FILE] [VERB] [OPTIONS] [ARGUMENT],
+ * where VERB is open (the default), dump, find, help, version or license. The
+ * per-user choices (bookmarks, history, db, style, width) are keys of the
+ * configuration file.
  *
  * Parameters:
  *   args ([]string) — the command line without the program name
@@ -44,90 +79,87 @@ const defaultHistory = "history.md"
  *   int — the exit code (0, 2 or 70 so far)
  *
  * Example:
- *   code := cli.Run([]string{"-version"}, os.Stdout, os.Stderr) // 0
+ *   code := cli.Run([]string{"version"}, os.Stdout, os.Stderr) // 0
  */
 func Run(args []string, stdout, stderr io.Writer) int {
-	var showHelp, showLicense, showVersion, dump, noHistory, noCorpus bool
-	var style, debugPath, bookmarksPath, historyPath, corpusFlag, find string
-	var width int
-	fs := flag.NewFlagSet(appName, flag.ContinueOnError)
-	fs.SetOutput(io.Discard)
-	fs.BoolVar(&showHelp, "h", false, "show help")
-	fs.BoolVar(&showHelp, "help", false, "show help")
-	fs.BoolVar(&showLicense, "l", false, "show the license")
-	fs.BoolVar(&showLicense, "license", false, "show the license")
-	fs.BoolVar(&showVersion, "v", false, "show the version")
-	fs.BoolVar(&showVersion, "version", false, "show the version")
-	fs.BoolVar(&dump, "dump", false, "print the rendered page and its links")
-	fs.StringVar(&style, "style", "dark", "glamour style: dark, light, notty, ascii")
-	fs.IntVar(&width, "width", 80, "columns to wrap to")
-	fs.StringVar(&debugPath, "debug", "", "write a JSON-lines log of the session to this file")
-	fs.StringVar(&bookmarksPath, "bookmarks", "", "the Markdown file m adds to and B opens (default bookmarks.md)")
-	fs.StringVar(&historyPath, "history", "", "the Markdown file that visited pages are recorded in, newest first; H opens it (default history.md)")
-	fs.BoolVar(&noHistory, "no-history", false, "record no history")
-	fs.StringVar(&corpusFlag, "corpus", "", "the cmarkfind corpus file S, F and -find use")
-	fs.BoolVar(&noCorpus, "no-corpus", false, "turn corpus search and fill off")
-	fs.StringVar(&find, "find", "", "search the corpus for QUERY and print the results page")
-	if err := fs.Parse(args); err != nil {
-		return fail(stderr, fmt.Errorf("%w: %s", ErrUsage, err))
+	var showHelp, showLicense, showVersion bool
+	var debugPath, dbOpt, styleOpt string
+	var widthOpt int
+	global := flag.NewFlagSet(appName, flag.ContinueOnError)
+	global.SetOutput(io.Discard)
+	global.BoolVar(&showHelp, "h", false, "show help")
+	global.BoolVar(&showHelp, "help", false, "show help")
+	global.BoolVar(&showLicense, "l", false, "show the license")
+	global.BoolVar(&showLicense, "license", false, "show the license")
+	global.BoolVar(&showVersion, "v", false, "show the version")
+	global.BoolVar(&showVersion, "version", false, "show the version")
+	global.StringVar(&dbOpt, "db", "", "the cmarkfind index file S, F and find use, or off")
+	global.StringVar(&debugPath, "debug", "", "write a JSON-lines log of the session to this file")
+	if err := global.Parse(args); err != nil {
+		return fail(stderr, usageError(err))
 	}
+	verb, rest := "open", global.Args()
 	switch {
-	case showHelp && fs.NArg() > 1:
-		return fail(stderr, fmt.Errorf("%w: -help takes one topic (cmarkbrowser -help index lists them)", ErrUsage))
-	case showHelp && fs.NArg() == 1:
-		if err := helpTopic(stdout, fs.Arg(0)); err != nil {
-			return fail(stderr, err)
-		}
-		return ExitOK
 	case showHelp:
-		fmt.Fprint(stdout, cmarkbrowser.FmtHelp(HelpText, appName, cmarkbrowser.Version, cmarkbrowser.ReleaseDate, cmarkbrowser.ReleaseHash))
-		return ExitOK
+		verb = "help"
 	case showLicense:
-		fmt.Fprint(stdout, cmarkbrowser.LicenseText)
-		return ExitOK
+		verb = "license"
 	case showVersion:
-		fmt.Fprintf(stdout, "%s %s %s\n", appName, cmarkbrowser.Version, cmarkbrowser.ReleaseHash)
+		verb = "version"
+	case len(rest) > 0 && slices.Contains(verbs, rest[0]):
+		verb, rest = rest[0], rest[1:]
+	}
+	// The same two options are accepted after the verb; dump adds its own.
+	vfs := flag.NewFlagSet(appName+" "+verb, flag.ContinueOnError)
+	vfs.SetOutput(io.Discard)
+	vfs.StringVar(&dbOpt, "db", dbOpt, "the cmarkfind index file, or off")
+	vfs.StringVar(&debugPath, "debug", debugPath, "write a JSON-lines log of the session to this file")
+	if verb == "dump" {
+		vfs.StringVar(&styleOpt, "style", "", "glamour style: dark, light, notty, ascii")
+		vfs.IntVar(&widthOpt, "width", 0, "columns to wrap to")
+	}
+	if !showHelp && !showLicense && !showVersion {
+		if err := vfs.Parse(rest); err != nil {
+			return fail(stderr, usageError(err))
+		}
+		rest = vfs.Args()
+	}
+	if widthOpt < 0 {
+		return fail(stderr, fmt.Errorf("%w: -width %d is negative", ErrUsage, widthOpt))
+	}
+	switch verb {
+	case "help":
+		switch {
+		case len(rest) > 1:
+			return fail(stderr, fmt.Errorf("%w: help takes one topic (cmarkbrowser help index lists them)", ErrUsage))
+		case len(rest) == 1:
+			if err := helpTopic(stdout, rest[0]); err != nil {
+				return fail(stderr, err)
+			}
+		default:
+			fmt.Fprint(stdout, cmarkbrowser.FmtHelp(HelpText, appName, cmarkbrowser.Version, cmarkbrowser.ReleaseDate, cmarkbrowser.ReleaseHash))
+		}
+		return ExitOK
+	case "license", "version":
+		if len(rest) > 0 {
+			return fail(stderr, fmt.Errorf("%w: %s takes no arguments", ErrUsage, verb))
+		}
+		if verb == "license" {
+			fmt.Fprint(stdout, cmarkbrowser.LicenseText)
+		} else {
+			fmt.Fprintf(stdout, "%s %s %s\n", appName, cmarkbrowser.Version, cmarkbrowser.ReleaseHash)
+		}
 		return ExitOK
 	}
-	if fs.NArg() > 1 {
-		return fail(stderr, fmt.Errorf("%w: at most one URL, got %d arguments", ErrUsage, fs.NArg()))
-	}
-	findGiven := false
-	fs.Visit(func(f *flag.Flag) { findGiven = findGiven || f.Name == "find" })
+	dump, findGiven := verb == "dump", verb == "find"
+	find := strings.Join(rest, " ")
 	switch {
-	case noCorpus && corpusFlag != "":
-		return fail(stderr, fmt.Errorf("%w: -corpus and -no-corpus together", ErrUsage))
-	case findGiven && (fs.NArg() != 0 || dump || noCorpus || strings.TrimSpace(find) == ""):
-		return fail(stderr, fmt.Errorf("%w: -find takes a query and nothing else (no URL, -dump or -no-corpus)", ErrUsage))
-	}
-	if dump && fs.NArg() != 1 {
-		return fail(stderr, fmt.Errorf("%w: -dump needs one URL", ErrUsage))
-	}
-	if noHistory && historyPath != "" {
-		return fail(stderr, fmt.Errorf("%w: -history and -no-history together", ErrUsage))
-	}
-	// History is on by default, in history.md in the working directory like
-	// bookmarks.md; -no-history turns it off. -dump never records.
-	if historyPath == "" && !noHistory {
-		historyPath = defaultHistory
-	}
-	if noHistory || dump || findGiven {
-		historyPath = ""
-	}
-	// With no URL the browser starts from the history file, when there is one.
-	start := fs.Arg(0)
-	fromHistory := false
-	if !dump && !findGiven && fs.NArg() == 0 {
-		if historyPath == "" {
-			return fail(stderr, fmt.Errorf("%w: a URL is needed (try -help)", ErrUsage))
-		}
-		if _, err := os.Stat(historyPath); err != nil {
-			return fail(stderr, fmt.Errorf("%w: a URL is needed: there is no history yet in %s (try -help)", ErrUsage, historyPath))
-		}
-		start, fromHistory = historyPath, true
-	}
-	if !dump && !findGiven && !isTerminal(stdout) {
-		return fail(stderr, fmt.Errorf("%w: the browser needs a terminal; use -dump to print a page", ErrUsage))
+	case findGiven && strings.TrimSpace(find) == "":
+		return fail(stderr, fmt.Errorf("%w: find needs a query", ErrUsage))
+	case dump && len(rest) != 1:
+		return fail(stderr, fmt.Errorf("%w: dump needs one URL or PATH", ErrUsage))
+	case verb == "open" && len(rest) > 1:
+		return fail(stderr, fmt.Errorf("%w: at most one URL, got %d arguments", ErrUsage, len(rest)))
 	}
 	// The configuration is read before anything is fetched: a file that is
 	// present and wrong stops the run (exit 78).
@@ -136,8 +168,57 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return fail(stderr, err)
 	}
 	if findGiven {
-		return runFind(context.Background(), corpusPath(corpusFlag, false, cfg), find, stdout, stderr)
+		path := dbPath(dbOpt, cfg)
+		if path == "" {
+			return fail(stderr, fmt.Errorf("%w: find needs an index, and the index is off (-db off or db: off)", ErrUsage))
+		}
+		return runFind(context.Background(), path, find, stdout, stderr)
 	}
+	// History is on by default, in history.md in the working directory like
+	// bookmarks.md; the history key names another file or says off. dump never
+	// records.
+	historyPath := cfg.History
+	switch historyPath {
+	case "":
+		historyPath = defaultHistory
+	case config.Off:
+		historyPath = ""
+	}
+	if dump {
+		historyPath = ""
+	}
+	// With no URL the browser starts from the history file, when there is one.
+	start := ""
+	if len(rest) > 0 {
+		start = rest[0]
+	}
+	fromHistory := false
+	if !dump && len(rest) == 0 {
+		if historyPath == "" {
+			return fail(stderr, fmt.Errorf("%w: a URL is needed (try help)", ErrUsage))
+		}
+		if _, err := os.Stat(historyPath); err != nil {
+			return fail(stderr, fmt.Errorf("%w: a URL is needed: there is no history yet in %s (try help)", ErrUsage, historyPath))
+		}
+		start, fromHistory = historyPath, true
+	}
+	if !dump && !isTerminal(stdout) {
+		return fail(stderr, fmt.Errorf("%w: the browser needs a terminal; use the dump verb to print a page", ErrUsage))
+	}
+	style, width := cfg.Style, cfg.Width
+	if styleOpt != "" {
+		style = styleOpt
+	}
+	if widthOpt != 0 {
+		width = widthOpt
+	}
+	if style == "" {
+		style = "dark"
+	}
+	if width == 0 {
+		width = 80
+	}
+	bookmarksPath := cfg.Bookmarks
 	userAgent := cfg.UserAgent
 	if userAgent == "" {
 		userAgent = defaultUserAgent()
@@ -185,7 +266,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		code = runDump(ctx, start, site, render.Glamour{Style: style}, width, stdout, stderr)
 	} else {
 		model := ui.New(start, render.Glamour{Style: style}).WithDebug(log).WithBookmarks(bookmarksPath).WithHistory(historyPath)
-		if cp := corpusPath(corpusFlag, noCorpus, cfg); cp != "" {
+		if cp := dbPath(dbOpt, cfg); cp != "" {
 			model = model.WithCorpus(cp, userAgent)
 		}
 		if isPath {
@@ -255,29 +336,29 @@ func fail(stderr io.Writer, err error) int {
 	return ExitCode(err)
 }
 
-/** corpusPath says which corpus file the browser uses: -corpus, else the
- * configuration file's corpus, else CMARKFIND_DB, else cmarkfind's default;
- * "" when -no-corpus turns it off.
+/** dbPath says which index file the browser uses: the -db option, else the
+ * configuration file's db key, else CMARKFIND_DB, else cmarkfind's default;
+ * "" when -db off or db: off turns it off.
  *
  * Parameters:
- *   flagValue (string) — the -corpus option
- *   off (bool)         — -no-corpus
+ *   opt (string) — the -db option
  *   cfg (config.Config) — the configuration file
  *
  * Returns:
  *   string — the file, or "" for none
  *
  * Example:
- *   p := corpusPath("", false, config.Config{}) // cmarkfind's default
+ *   p := dbPath("", config.Config{}) // cmarkfind's default
  */
-func corpusPath(flagValue string, off bool, cfg config.Config) string {
-	switch {
-	case off:
-		return ""
-	case flagValue != "":
-		return flagValue
-	case cfg.Corpus != "":
-		return cfg.Corpus
+func dbPath(opt string, cfg config.Config) string {
+	for _, v := range []string{opt, cfg.DB} {
+		switch v {
+		case "":
+			continue
+		case config.Off:
+			return ""
+		}
+		return v
 	}
 	return corpus.PathFromEnv()
 }
@@ -286,7 +367,7 @@ func corpusPath(flagValue string, off bool, cfg config.Config) string {
 // exit 0 with hits, 1 with none.
 func runFind(ctx context.Context, path, query string, stdout, stderr io.Writer) int {
 	if _, err := os.Stat(path); err != nil {
-		return fail(stderr, fmt.Errorf("%w: no corpus at %s (cmarkfind fill SITE makes one)", page.ErrNoInput, path))
+		return fail(stderr, fmt.Errorf("%w: no index at %s (cmarkfind indexer build makes one)", page.ErrNoInput, path))
 	}
 	db, err := corpus.Open(path)
 	if err != nil {

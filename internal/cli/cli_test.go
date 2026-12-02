@@ -56,7 +56,7 @@ func TestDumpPrintsRenderedPage(t *testing.T) {
 		w.Write([]byte("---\ntitle: T\n---\n# Heading\n\nSee [x](y.md) <script>bad()</script>\n"))
 	}))
 	defer srv.Close()
-	code, out, errs := run("-dump", "-style", "notty", srv.URL+"/p.md")
+	code, out, errs := run("dump", "-style", "notty", srv.URL+"/p.md")
 	if code != 0 || errs != "" {
 		t.Fatalf("code %d, stderr %q", code, errs)
 	}
@@ -69,7 +69,7 @@ func TestDumpPrintsRenderedPage(t *testing.T) {
 }
 
 func TestDumpWithoutURLIsUsage(t *testing.T) {
-	if code, _, _ := run("-dump"); code != ExitUsage {
+	if code, _, _ := run("dump"); code != ExitUsage {
 		t.Errorf("code %d", code)
 	}
 }
@@ -77,14 +77,14 @@ func TestDumpWithoutURLIsUsage(t *testing.T) {
 func TestFetchFailureClasses(t *testing.T) {
 	srv := httptest.NewServer(http.NotFoundHandler())
 	url := srv.URL + "/x.md"
-	code404, _, _ := run("-dump", url)
+	code404, _, _ := run("dump", url)
 	srv.Close()
-	codeDown, _, _ := run("-dump", url)
+	codeDown, _, _ := run("dump", url)
 	html := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html")
 	}))
 	defer html.Close()
-	codeHTML, _, _ := run("-dump", html.URL+"/x")
+	codeHTML, _, _ := run("dump", html.URL+"/x")
 	if code404 != 66 || codeDown != 69 || codeHTML != 65 {
 		t.Errorf("404 %d, down %d, html %d; want 66, 69, 65", code404, codeDown, codeHTML)
 	}
@@ -122,7 +122,7 @@ func TestDumpWarnsAboutMissingMacroKeys(t *testing.T) {
 	}))
 	defer srv.Close()
 	var out, errb bytes.Buffer
-	code := Run([]string{"-dump", "-style", "notty", srv.URL + "/p.md"}, &out, &errb)
+	code := Run([]string{"dump", "-style", "notty", srv.URL + "/p.md"}, &out, &errb)
 	if code != ExitOK {
 		t.Fatalf("exit %d: %s", code, errb.String())
 	}
@@ -159,7 +159,7 @@ func TestDebugFlagWritesASessionLog(t *testing.T) {
 	}))
 	defer srv.Close()
 	path := filepath.Join(t.TempDir(), "session.jsonl")
-	code, out, errs := run("-dump", "-style", "notty", "-debug", path, srv.URL+"/p.md")
+	code, out, errs := run("dump", "-style", "notty", "-debug", path, srv.URL+"/p.md")
 	if code != ExitOK {
 		t.Fatalf("exit %d: %s", code, errs)
 	}
@@ -209,7 +209,7 @@ func TestDebugLogRecordsTheExitCodeOfAFailure(t *testing.T) {
 	srv := httptest.NewServer(http.NotFoundHandler())
 	defer srv.Close()
 	path := filepath.Join(t.TempDir(), "s.jsonl")
-	code, _, _ := run("-dump", "-debug", path, srv.URL+"/nope.md")
+	code, _, _ := run("dump", "-debug", path, srv.URL+"/nope.md")
 	if code != ExitNoInput {
 		t.Fatalf("exit %d", code)
 	}
@@ -225,7 +225,7 @@ func TestDebugFileThatCannotBeCreatedExits73(t *testing.T) {
 	hit := false
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { hit = true }))
 	defer srv.Close()
-	code, out, errs := run("-dump", "-debug", filepath.Join(t.TempDir(), "no", "such", "dir", "log.jsonl"), srv.URL+"/p.md")
+	code, out, errs := run("dump", "-debug", filepath.Join(t.TempDir(), "no", "such", "dir", "log.jsonl"), srv.URL+"/p.md")
 	if code != ExitCantCreate || ExitCantCreate != 73 {
 		t.Errorf("exit %d, want 73", code)
 	}
@@ -238,7 +238,7 @@ func TestDebugFileThatCannotBeCreatedExits73(t *testing.T) {
 }
 
 func TestDebugFlagNeedsAFileName(t *testing.T) {
-	code, _, _ := run("-dump", "-debug")
+	code, _, _ := run("dump", "-debug")
 	if code != ExitUsage {
 		t.Errorf("exit %d, want 2", code)
 	}
@@ -260,7 +260,7 @@ func TestDumpOfAnHTMLPageUsesReaderViewAndSaysSo(t *testing.T) {
 			strings.Repeat("Reader body text. ", 20) + `</p></article></body></html>`))
 	}))
 	defer srv.Close()
-	code, out, errs := run("-dump", "-style", "notty", srv.URL+"/post")
+	code, out, errs := run("dump", "-style", "notty", srv.URL+"/post")
 	if code != ExitOK {
 		t.Fatalf("exit %d: %s", code, errs)
 	}
@@ -278,7 +278,7 @@ func TestDumpOfAnHTMLPageUsesReaderViewAndSaysSo(t *testing.T) {
 func TestDumpOfALocalFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "notes.md")
 	os.WriteFile(path, []byte("---\ntitle: N\n---\n# Local notes\n\n[a link](https://example.org/x)\n"), 0o644)
-	code, out, errs := run("-dump", "-style", "notty", path)
+	code, out, errs := run("dump", "-style", "notty", path)
 	if code != ExitOK || !strings.Contains(out, "Local notes") || !strings.Contains(out, "https://example.org/x") {
 		t.Errorf("exit %d\nstdout %q\nstderr %q", code, out, errs)
 	}
@@ -286,34 +286,23 @@ func TestDumpOfALocalFile(t *testing.T) {
 
 func TestLocalFileFailuresHaveTheRightExitCodes(t *testing.T) {
 	dir := t.TempDir()
-	if code, _, errs := run("-dump", filepath.Join(dir, "missing.md")); code != ExitNoInput {
+	if code, _, errs := run("dump", filepath.Join(dir, "missing.md")); code != ExitNoInput {
 		t.Errorf("missing file: exit %d (%s), want 66", code, errs)
 	}
 	// DR-0001: a directory is a site; with no index.md it is a missing input
-	if code, _, errs := run("-dump", dir); code != ExitNoInput {
+	if code, _, errs := run("dump", dir); code != ExitNoInput {
 		t.Errorf("a directory with no index.md: exit %d (%s), want 66", code, errs)
 	}
 	bin := filepath.Join(dir, "bin.md")
 	os.WriteFile(bin, []byte("a\x00b"), 0o644)
-	if code, _, errs := run("-dump", bin); code != ExitData {
+	if code, _, errs := run("dump", bin); code != ExitData {
 		t.Errorf("a binary file: exit %d (%s), want 65", code, errs)
-	}
-}
-
-func TestBookmarksFlagTakesAFileName(t *testing.T) {
-	if code, _, _ := run("-dump", "-bookmarks"); code != ExitUsage {
-		t.Errorf("-bookmarks with no value: exit %d, want 2", code)
-	}
-	path := filepath.Join(t.TempDir(), "n.md")
-	os.WriteFile(path, []byte("# hi\n"), 0o644)
-	if code, _, errs := run("-dump", "-style", "notty", "-bookmarks", filepath.Join(t.TempDir(), "b.md"), path); code != ExitOK {
-		t.Errorf("exit %d: %s", code, errs)
 	}
 }
 
 func TestHelpDocumentsBookmarksAndSearch(t *testing.T) {
 	_, out, _ := run("-h")
-	for _, want := range []string{"-bookmarks FILE", "m adds", "B opens", "/ searches"} {
+	for _, want := range []string{"bookmarks", "m adds", "B opens", "/ searches"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("help lacks %q", want)
 		}
@@ -325,22 +314,9 @@ func TestHelpDocumentsBookmarksAndSearch(t *testing.T) {
 func TestDumpRefusesAFileAddress(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "secret.md")
 	os.WriteFile(path, []byte("# TOP SECRET\n"), 0o644)
-	code, out, _ := run("-dump", "file://"+path)
+	code, out, _ := run("dump", "file://"+path)
 	if code == ExitOK || strings.Contains(out, "SECRET") {
 		t.Errorf("exit %d, stdout %q: a file: address was read", code, out)
-	}
-}
-
-func TestHistoryFlagNeedsAFileName(t *testing.T) {
-	if code, _, _ := run("-history"); code != ExitUsage {
-		t.Errorf("-history with no value: exit %d, want 2", code)
-	}
-	if code, _, errs := run("-history", "h.md", "-no-history", "https://x.org/"); code != ExitUsage || !strings.Contains(errs, "-no-history") {
-		t.Errorf("both options: exit %d (%s), want 2", code, errs)
-	}
-	// -dump always needs a URL, history or not
-	if code, _, _ := run("-dump", "-history", filepath.Join(t.TempDir(), "h.md")); code != ExitUsage {
-		t.Errorf("-dump with no URL: exit %d, want 2", code)
 	}
 }
 
@@ -358,25 +334,9 @@ func TestWithNoURLTheBrowserStartsFromHistoryMdInTheWorkingDirectory(t *testing.
 	}
 }
 
-func TestNoHistoryMeansNoStartPageEither(t *testing.T) {
-	t.Chdir(t.TempDir())
-	os.WriteFile("history.md", []byte("# History\n"), 0o644)
-	if code, _, errs := run("-no-history"); code != ExitUsage || !strings.Contains(errs, "a URL is needed") || strings.Contains(errs, "terminal") {
-		t.Errorf("exit %d (%s)", code, errs)
-	}
-}
-
-func TestAnExplicitHistoryFileIsTheStartPage(t *testing.T) {
-	hist := filepath.Join(t.TempDir(), "mine.md")
-	os.WriteFile(hist, []byte("# History\n\n- [A](https://x.org/a) (2026-11-20 14:03)\n"), 0o644)
-	if code, _, errs := run("-history", hist); code != ExitUsage || !strings.Contains(errs, "terminal") {
-		t.Errorf("exit %d (%s)", code, errs)
-	}
-}
-
 func TestHelpDocumentsOpenAndHistory(t *testing.T) {
 	_, out, _ := run("-h")
-	for _, want := range []string{"-history FILE", "-no-history", "o asks for an address", "H opens", "site root", "no web server and no protocol", "e edits the page", "$VISUAL", "shown as source"} {
+	for _, want := range []string{"history", "history: off", "o asks for an address", "H opens", "site root", "no web server and no protocol", "e edits the page", "$VISUAL", "shown as source"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("help lacks %q", want)
 		}
@@ -388,7 +348,7 @@ func TestADirectoryIsASiteAndStartsAtItsIndex(t *testing.T) {
 	os.WriteFile(filepath.Join(dir, "index.md"), []byte("# Home\n\n[about](about.md) [root](/about.md) [out](../x.md) [f](file:///etc/hostname)\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, "about.md"), []byte("# About\n"), 0o644)
 	t.Chdir(dir)
-	code, out, errs := run("-dump", "-style", "notty", "./")
+	code, out, errs := run("dump", "-style", "notty", "./")
 	if code != ExitOK || !strings.Contains(out, "Home") {
 		t.Fatalf("exit %d\nstdout %q\nstderr %q", code, out, errs)
 	}
@@ -407,7 +367,7 @@ func TestADirectoryIsASiteAndStartsAtItsIndex(t *testing.T) {
 
 func TestAFileAddressIsNotAPathAndExitsWithUsage(t *testing.T) {
 	for _, arg := range []string{"file:///etc/hostname", "FILE:///tmp/x.md", "file:x.md"} {
-		if code, _, errs := run("-dump", arg); code != ExitUsage || !strings.Contains(errs, "give a path") {
+		if code, _, errs := run("dump", arg); code != ExitUsage || !strings.Contains(errs, "give a path") {
 			t.Errorf("%s: exit %d (%s), want 2", arg, code, errs)
 		}
 	}
@@ -421,7 +381,7 @@ func TestAnUnreadableSiteExitsWithNoPermission(t *testing.T) {
 	os.WriteFile(filepath.Join(dir, "index.md"), []byte("# x\n"), 0o644)
 	os.Chmod(dir, 0o000)
 	defer os.Chmod(dir, 0o755)
-	if code, _, errs := run("-dump", dir); code != ExitNoPermission {
+	if code, _, errs := run("dump", dir); code != ExitNoPermission {
 		t.Errorf("exit %d (%s), want 77", code, errs)
 	}
 }
@@ -431,11 +391,11 @@ func TestDumpShowsANonMarkdownFileAsSourceOrANote(t *testing.T) {
 	os.WriteFile(filepath.Join(dir, "index.md"), []byte("# Home\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, "feed.xml"), []byte("<rss><title>Feed T</title></rss>"), 0o644)
 	os.WriteFile(filepath.Join(dir, "pic.png"), make([]byte, 20), 0o644)
-	code, out, errs := run("-dump", "-style", "notty", filepath.Join(dir, "feed.xml"))
+	code, out, errs := run("dump", "-style", "notty", filepath.Join(dir, "feed.xml"))
 	if code != ExitOK || !strings.Contains(out, "<rss>") || !strings.Contains(out, "Source, shown as text") {
 		t.Errorf("xml: exit %d\n%s\n%s", code, out, errs)
 	}
-	code, out, errs = run("-dump", "-style", "notty", filepath.Join(dir, "pic.png"))
+	code, out, errs = run("dump", "-style", "notty", filepath.Join(dir, "pic.png"))
 	if code != ExitOK || !strings.Contains(out, "An image") || !strings.Contains(out, "20 bytes") {
 		t.Errorf("image: exit %d\n%s\n%s", code, out, errs)
 	}
@@ -448,7 +408,7 @@ func TestDumpSaysWhenFrontMatterIsNotClosed(t *testing.T) {
 	}))
 	defer srv.Close()
 	var out, errb bytes.Buffer
-	code := Run([]string{"-dump", "-style", "notty", srv.URL + "/p.md"}, &out, &errb)
+	code := Run([]string{"dump", "-style", "notty", srv.URL + "/p.md"}, &out, &errb)
 	if code != ExitOK {
 		t.Fatalf("exit %d: %s", code, errb.String())
 	}
@@ -486,7 +446,7 @@ func userAgentSite(t *testing.T) (*httptest.Server, func() []string) {
 func TestUserAgentDefaultNamesCmarkbrowser(t *testing.T) {
 	configHome(t)
 	srv, seen := userAgentSite(t)
-	if code, _, errs := run("-dump", "-style", "notty", srv.URL+"/p.md"); code != 0 {
+	if code, _, errs := run("dump", "-style", "notty", srv.URL+"/p.md"); code != 0 {
 		t.Fatalf("code %d, stderr %q", code, errs)
 	}
 	uas := seen()
@@ -509,7 +469,7 @@ func TestUserAgentFromTheConfigurationFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	srv, seen := userAgentSite(t)
-	if code, _, errs := run("-dump", "-style", "notty", srv.URL+"/p.md"); code != 0 {
+	if code, _, errs := run("dump", "-style", "notty", srv.URL+"/p.md"); code != 0 {
 		t.Fatalf("code %d, stderr %q", code, errs)
 	}
 	for _, ua := range seen() {
@@ -524,7 +484,7 @@ func TestEmptyUserAgentInTheFileIsTheDefault(t *testing.T) {
 	os.MkdirAll(filepath.Dir(p), 0o755)
 	os.WriteFile(p, []byte("user-agent: \"\"\n"), 0o644)
 	srv, seen := userAgentSite(t)
-	run("-dump", "-style", "notty", srv.URL+"/p.md")
+	run("dump", "-style", "notty", srv.URL+"/p.md")
 	if uas := seen(); len(uas) == 0 || !strings.HasPrefix(uas[0], "cmarkbrowser/") {
 		t.Fatalf("User-Agents %v", uas)
 	}
@@ -537,7 +497,7 @@ func TestWrongConfigurationFileExits78BeforeFetching(t *testing.T) {
 	os.MkdirAll(filepath.Dir(p), 0o755)
 	os.WriteFile(p, []byte("user-agent: [unclosed\n"), 0o644)
 	srv, seen := userAgentSite(t)
-	code, _, errs := run("-dump", "-style", "notty", srv.URL+"/p.md")
+	code, _, errs := run("dump", "-style", "notty", srv.URL+"/p.md")
 	if code != 78 {
 		t.Fatalf("code %d, stderr %q", code, errs)
 	}
@@ -562,7 +522,7 @@ func TestDebugLogStartEventRecordsTheUserAgent(t *testing.T) {
 	configHome(t)
 	srv, _ := userAgentSite(t)
 	logPath := filepath.Join(t.TempDir(), "d.jsonl")
-	if code, _, errs := run("-dump", "-style", "notty", "-debug", logPath, srv.URL+"/p.md"); code != 0 {
+	if code, _, errs := run("dump", "-style", "notty", "-debug", logPath, srv.URL+"/p.md"); code != 0 {
 		t.Fatalf("code %d, stderr %q", code, errs)
 	}
 	b, _ := os.ReadFile(logPath)

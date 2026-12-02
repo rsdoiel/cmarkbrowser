@@ -199,7 +199,7 @@ func TestAHostileSnippetMakesNoLinkImageHeadingOrHTML(t *testing.T) {
 
 func TestSearchIsOffWithoutACorpusAndSaysWhatIsMissing(t *testing.T) {
 	srv, _ := tocUISite(t)
-	m := openTOC(t, srv, "/p/b.md") // no WithCorpus: -no-corpus
+	m := openTOC(t, srv, "/p/b.md") // no WithCorpus: db is off
 	m = press(t, m, "S")            // DR-0007: Page is always a target, so S opens it; the corpus is not
 	if m.findPrompt || m.searchTarget() != "page" {
 		t.Errorf("target %q", m.searchTarget())
@@ -232,7 +232,7 @@ func TestAResultsPageIsNotRecordedInHistory(t *testing.T) {
 	m = typeText(t, m, "post")
 	m = press(t, m, "enter")
 	b, _ := os.ReadFile(hist)
-	if strings.Contains(string(b), "corpus:") {
+	if strings.Contains(string(b), "index:") {
 		t.Errorf("history has the results page:\n%s", b)
 	}
 	if !strings.Contains(string(b), "/p/b.md") {

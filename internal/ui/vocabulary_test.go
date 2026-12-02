@@ -115,9 +115,8 @@ var indexSet = regexp.MustCompile(`(?i)index sets?`)
 // kept lists the string literals that must keep a retired word, each with its
 // reason. A literal matches when it contains the text.
 var kept = []struct{ text, why string }{
-	{"corpus:", "the address scheme is phase 2"},
+	{"index:", "the address scheme"},
 	{"github.com/", "an import path"},
-	{"-no-corpus", "a flag is phase 2"},
 	{"search.corpus", "a debug event name is a key, not a label"},
 	{"library:contents", "an internal page address, not shown"},
 	{"cmarkbrowser/", "a user-agent string"},

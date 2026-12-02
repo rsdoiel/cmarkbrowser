@@ -16,7 +16,7 @@ cmarkbrowser uses the exit codes of the workspace convention.
 : Success.
 
 1
-: -find matched nothing.
+: find matched nothing.
 
 2
 : Bad command line.
@@ -28,7 +28,7 @@ cmarkbrowser uses the exit codes of the workspace convention.
 
 66
 : The page is not there (404 or 410), the path named does not exist, the
-  directory named has no index.md, or -find has no corpus to read.
+  directory named has no index.md, or find has no index to read.
 
 69
 : The server cannot be reached.

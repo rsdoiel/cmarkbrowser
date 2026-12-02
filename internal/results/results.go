@@ -63,7 +63,7 @@ func Page(q string, res *corpus.Results) string {
 
 // searchScheme starts the address of a results page (cmarkbrowser DR-0003 4);
 // a facet link is one of these (DR-0004 2).
-const searchScheme = "corpus:search?q="
+const searchScheme = "index:search?q="
 
 // usableFacets drops the facets that have no values to follow.
 func usableFacets(in []corpus.FacetField) []corpus.FacetField {
@@ -80,7 +80,7 @@ func usableFacets(in []corpus.FacetField) []corpus.FacetField {
 // per value that runs the value's query as a search of its own. The label and
 // the values are stored text and are escaped like a title (DR-0004 3); the
 // destination is built here, since cmarkfind's relative ?q= names no search
-// against a corpus: address.
+// against an index: address.
 func writeFacets(b *strings.Builder, facets []corpus.FacetField) {
 	b.WriteString("- Facets\n")
 	for _, f := range facets {

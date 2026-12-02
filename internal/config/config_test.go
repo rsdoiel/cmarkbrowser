@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -112,13 +113,38 @@ func TestUnreadableFileIsErrConfig(t *testing.T) {
 	}
 }
 
-func TestReadsCorpus(t *testing.T) {
-	dir := t.TempDir()
-	t.Setenv("XDG_CONFIG_HOME", dir)
-	os.MkdirAll(filepath.Join(dir, "cmarkbrowser"), 0o755)
-	os.WriteFile(filepath.Join(dir, "cmarkbrowser", FileName), []byte("corpus: /data/c.db\n"), 0o644)
+func TestReadsTheFiveSettings(t *testing.T) {
+	write(t, home(t), "bookmarks: /d/b.md\nhistory: /d/h.md\ndb: /d/c.db\nstyle: light\nwidth: 100\n")
 	c, err := Load()
-	if err != nil || c.Corpus != "/data/c.db" {
+	if err != nil || c.Bookmarks != "/d/b.md" || c.History != "/d/h.md" || c.DB != "/d/c.db" || c.Style != "light" || c.Width != 100 {
 		t.Errorf("%+v %v", c, err)
+	}
+}
+
+func TestOffIsAStringForHistoryAndDB(t *testing.T) {
+	write(t, home(t), "history: off\ndb: off\n")
+	c, err := Load()
+	if err != nil || c.History != "off" || c.DB != "off" {
+		t.Errorf("%+v %v", c, err)
+	}
+}
+
+// The corpus key became db; a file that still says corpus is wrong, and the
+// message names the new key, so the setting is not silently ignored.
+func TestOldCorpusKeyIsErrConfigNamingDB(t *testing.T) {
+	p := home(t)
+	write(t, p, "corpus: /data/c.db\n")
+	_, err := Load()
+	if !errors.Is(err, ErrConfig) || !strings.Contains(err.Error(), "db") || !strings.Contains(err.Error(), p) {
+		t.Errorf("err %v", err)
+	}
+}
+
+func TestBadStyleOrWidthIsErrConfig(t *testing.T) {
+	for _, text := range []string{"style: plaid\n", "width: -3\n", "width: wide\n"} {
+		write(t, home(t), text)
+		if _, err := Load(); !errors.Is(err, ErrConfig) {
+			t.Errorf("%q: err %v", text, err)
+		}
 	}
 }

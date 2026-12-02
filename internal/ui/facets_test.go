@@ -183,7 +183,7 @@ func TestAFacetPageIsNotRecordedInHistory(t *testing.T) {
 	}
 	m = press(t, m, append(numberKeys(n), "enter")...)
 	b, _ := os.ReadFile(hist)
-	if strings.Contains(string(b), "corpus:") {
+	if strings.Contains(string(b), "index:") {
 		t.Errorf("history has a results page:\n%s", b)
 	}
 }

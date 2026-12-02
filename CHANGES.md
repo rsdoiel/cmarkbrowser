@@ -4,8 +4,9 @@ v0.0.0 is the prototype, a proof of concept: it shows that a terminal browser
 can read the Markdown web and preview a Markdown site. From v0.0.1, if the work
 continues, the development status becomes WIP.
 
-## Unreleased
+## v0.0.6, 2026-12-01
 
+- **Verbs replace the mode options (experimental software: the old options are gone, with no aliases):** `cmarkbrowser [open] [URL|PATH]`, `dump [-style NAME] [-width N] URL|PATH`, `find QUERY`, `help [TOPIC]`, `version` and `license` replace `-dump`, `-find`, `-help`, `-version` and `-license` (`-h`, `-v` and `-l` still work). `-db FILE` and `-debug FILE` go before the verb or after it. `-corpus`, `-no-corpus`, `-style` and `-width` are removed from the command line: the configuration file's `db` key (it was `corpus`; a file that still has `corpus` is an error, and `db: off` turns the index sets off), `style` and `width` keys set them, and `dump -style` and `dump -width` override. The configuration file also names `bookmarks` and `history`. The `corpus` help topic is `db`.
 - **cmarkfind is pinned at its schema 9** (no stored pages). `F` builds the index set of the site being read from every page of its table of contents each time (a local site whole); there is no batch, no "F for more" and no count of pages not fetched yet in a status line or a results page. The corpus file must be read and written by a cmarkfind of the same schema: install the two together.
 
 - **One vocabulary with cmarkfind:** menus, prompts and messages say index set (a manifest and its partial indexes) and collection, not library or fill. The Search menu's Library submenu is now Indexer and also holds the two refresh rows; its rows are Download Index Set…, Reference Index Set…, Refresh Index Set, Refresh All Index Sets, Delete Index Set… and Index Sets (it was Library Contents). File > Fill Corpus from This Site is Build Index Set from This Site (key F unchanged). The search prompts are `search all index sets (N index sets)` and `search index set (HOST)`. Keys, options, the `corpus:` address and the in-app help are unchanged.

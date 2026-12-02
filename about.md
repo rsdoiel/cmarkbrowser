@@ -10,7 +10,7 @@ authors:
 
 
 repository_code: https://github.com/rsdoiel/cmarkbrowser
-version: 0.0.5
+version: 0.0.6
 license_url: https://www.gnu.org/licenses/agpl-3.0.txt
 
 programming_language:
@@ -24,20 +24,18 @@ keywords:
   - BonBon
   - Textcasting
 
-date_released: 2026-11-28
+date_released: 2026-12-01
 ---
 
 About this software
 ===================
 
-## cmarkbrowser 0.0.5
+## cmarkbrowser 0.0.6
 
-- Menus: : or Alt+letter opens a menu bar (File, Edit, Search, Go, Help); ? opens the keys, with License and About under Help. Rows have mnemonics, show their keys and are greyed with a reason when they do not apply
-- S searches one of four targets, chosen with Tab: Page, Site (the index the site publishes), Library (the indexes you keep) or Service (a search service the page offers). Only Service sends your words to another program; a service on another site is asked about first
-- The Library: filled, downloaded and referenced index sets. The Search menu downloads, adds as a reference, refreshes and removes a site's published index, each after a question that says what it costs; a failed download leaves the Library as it was; Library Contents lists the sets
-- A link to page#heading opens the page at that heading; the results of a set with facets list them as links
-- -help index lists twelve topics (menus is new); search and corpus are rewritten
-- Needs markdownweb v0.0.7 and cmarkfind v0.0.2 (corpus schema 7: an older program exits 65 on an upgraded file)
+- the command line uses verbs: open (the default), dump, find, help, version and license replace -dump, -find, -help, -version and -license; -db and -debug go before or after the verb, and style, width, bookmarks, history and db are keys of the configuration file (db was corpus)
+- menus, prompts and messages say index set, not library or fill: the Search menu's Indexer submenu downloads, references, refreshes, replaces and deletes index sets, and Replace Index Set is new
+- F builds the index set of the site being read from every page of its table of contents each time; there is no batch
+- needs cmarkfind v0.0.3 (index file schema 9: an older cmarkfind or cmarkbrowser exits 65 on the file, so install the two together) and markdownweb v0.0.7
 
 ## Authors
 
@@ -66,7 +64,7 @@ A terminal browser for the Markdown Web inspired by Dave Winer's BonBon: it fetc
 - Go >= 1.27.4
 - github.com/rsdoiel/frontmatter >= 0.0.1
 - github.com/rsdoiel/markdownweb >= 0.0.7
-- github.com/rsdoiel/cmarkfind >= 0.0.2
+- github.com/rsdoiel/cmarkfind >= 0.0.3
 
 
 ## Software Suggestions

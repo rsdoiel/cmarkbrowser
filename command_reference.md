@@ -67,8 +67,8 @@ Index Set, Search All Index Sets and Service, Enter runs the query and Esc
 abandons it. Only Service sends the words you type to another program. Your
 index sets are the indexes cmarkfind keeps on your machine, recorded in one
 SQLite file, the index file (built, downloaded or referenced); F builds the index
-set of the site being read, every page of its table of contents per press (a
-local site whole), and nothing is added unless F is pressed. The Search menu's
+set of the site being read from every page of its table of contents (a
+local site whole) each time, and nothing is added unless F is pressed. The Search menu's
 Indexer submenu (Alt+S) downloads, references, refreshes, replaces and deletes a
 site's published index set, each after a question that says what it costs. -db
 FILE names the index file (default: the db key of the configuration file, then

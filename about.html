@@ -24,27 +24,20 @@
 </nav>
 <section id="main-content">
 <h1 id="about-this-software">About this software</h1>
-<h2 id="cmarkbrowser-0.0.5">cmarkbrowser 0.0.5</h2>
+<h2 id="cmarkbrowser-0.0.6">cmarkbrowser 0.0.6</h2>
 <ul>
-<li>Menus: : or Alt+letter opens a menu bar (File, Edit, Search, Go,
-Help); ? opens the keys, with License and About under Help. Rows have
-mnemonics, show their keys and are greyed with a reason when they do not
-apply</li>
-<li>S searches one of four targets, chosen with Tab: Page, Site (the
-index the site publishes), Library (the indexes you keep) or Service (a
-search service the page offers). Only Service sends your words to
-another program; a service on another site is asked about first</li>
-<li>The Library: filled, downloaded and referenced index sets. The
-Search menu downloads, adds as a reference, refreshes and removes a
-site’s published index, each after a question that says what it costs; a
-failed download leaves the Library as it was; Library Contents lists the
-sets</li>
-<li>A link to page#heading opens the page at that heading; the results
-of a set with facets list them as links</li>
-<li>-help index lists twelve topics (menus is new); search and corpus
-are rewritten</li>
-<li>Needs markdownweb v0.0.7 and cmarkfind v0.0.2 (corpus schema 7: an
-older program exits 65 on an upgraded file)</li>
+<li>the command line uses verbs: open (the default), dump, find, help,
+version and license replace -dump, -find, -help, -version and -license;
+-db and -debug go before or after the verb, and style, width, bookmarks,
+history and db are keys of the configuration file (db was corpus)</li>
+<li>menus, prompts and messages say index set, not library or fill: the
+Search menu’s Indexer submenu downloads, references, refreshes, replaces
+and deletes index sets, and Replace Index Set is new</li>
+<li>F builds the index set of the site being read from every page of its
+table of contents each time; there is no batch</li>
+<li>needs cmarkfind v0.0.3 (index file schema 9: an older cmarkfind or
+cmarkbrowser exits 65 on the file, so install the two together) and
+markdownweb v0.0.7</li>
 </ul>
 <h2 id="authors">Authors</h2>
 <ul>
@@ -72,7 +65,7 @@ Tracker</a></li>
 <li>Go &gt;= 1.27.4</li>
 <li>github.com/rsdoiel/frontmatter &gt;= 0.0.1</li>
 <li>github.com/rsdoiel/markdownweb &gt;= 0.0.7</li>
-<li>github.com/rsdoiel/cmarkfind &gt;= 0.0.2</li>
+<li>github.com/rsdoiel/cmarkfind &gt;= 0.0.3</li>
 </ul>
 <h2 id="software-suggestions">Software Suggestions</h2>
 <ul>

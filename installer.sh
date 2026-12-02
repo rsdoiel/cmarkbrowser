@@ -1,5 +1,5 @@
 #!/bin/sh
-# generated with CMTools 0.0.6 4c0d64f
+# generated with CMTools 0.0.6 eb105af
 
 #
 # Set the package name and version to install

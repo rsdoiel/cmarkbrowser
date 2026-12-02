@@ -1,4 +1,4 @@
-%cmarkbrowser-files(7) user manual | version 0.0.6 4c0d64f
+%cmarkbrowser-files(7) user manual | version 0.0.6 eb105af
 % R. S. Doiel
 % 2026-12-01
 

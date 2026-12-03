@@ -4,6 +4,14 @@ v0.0.0 is the prototype, a proof of concept: it shows that a terminal browser
 can read the Markdown web and preview a Markdown site. From v0.0.1, if the work
 continues, the development status becomes WIP.
 
+## v0.0.7, unreleased
+
+- **F** obeys a site's signals to stop: it builds with strict `robots.txt` handling, as the other fetches of a published index do. The status line says why a build did not happen (`build stopped, nothing written`, or `not built from ...` with the count of failures and the first error); it said `built 0 pages ...; 1 failed`. A site whose `robots.txt` allows none of its listed pages is reported as such, and an index set held for it is removed.
+- Fixed since v0.0.6: after the first search of a site's unstored index, a search that needed another file failed with `context canceled`.
+- Fixed since v0.0.6: a **Replace Index Set…** that failed partway left no index set; the held one is now kept.
+- The probe a first search makes of a site (**S**, or opening the Search menu) keeps the site's pace and obeys its `robots.txt` for every request, and asks nothing more of a site that says to stop; what it asked about search services was neither paced nor held to `robots.txt`. The probe therefore takes a few seconds.
+- A published index is read at the site's pace, and cmarkfind and markdownweb are pinned at later, untagged commits.
+
 ## v0.0.6, 2026-12-01
 
 - **Verbs replace the mode options (experimental software: the old options are gone, with no aliases):** `cmarkbrowser [open] [URL|PATH]`, `dump [-style NAME] [-width N] URL|PATH`, `find QUERY`, `help [TOPIC]`, `version` and `license` replace `-dump`, `-find`, `-help`, `-version` and `-license` (`-h`, `-v` and `-l` still work). `-db FILE` and `-debug FILE` go before the verb or after it. `-corpus`, `-no-corpus`, `-style` and `-width` are removed from the command line: the configuration file's `db` key (it was `corpus`; a file that still has `corpus` is an error, and `db: off` turns the index sets off), `style` and `width` keys set them, and `dump -style` and `dump -width` override. The configuration file also names `bookmarks` and `history`. The `corpus` help topic is `db`.

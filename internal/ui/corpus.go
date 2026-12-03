@@ -161,7 +161,7 @@ func (m Model) startFill() (tea.Model, tea.Cmd) {
 		if !res.Found || res.TOC == "" {
 			return fillMsg{err: fmt.Errorf("no table of contents lists this page, so there is no site to build from")}
 		}
-		f := fetch.New(fetch.Options{UserAgent: ua, Pause: pause, Robots: true})
+		f := fetch.New(fetch.Options{UserAgent: ua, Pause: pause, Robots: true, StrictRobots: true})
 		rep, err := db.FillRemote(ctx, f, res.TOC, toc.Limits{})
 		return fillMsg{rep: rep, err: err, where: res.TOC}
 	}
@@ -175,12 +175,20 @@ func (m Model) fillDone(msg fillMsg) Model {
 		return m
 	}
 	r := msg.rep
+	switch {
+	case r.Stopped:
+		m.status = fmt.Sprintf("build stopped, nothing written: %v", msg.err)
+		return m
+	case r.Failed > 0 && !msg.local: // a web build with a failure keeps what was held
+		m.status = fmt.Sprintf("not built from %s: %d failed; %v", msg.where, r.Failed, msg.err)
+		return m
+	}
 	done := r.Added + r.Updated + r.Unchanged
 	s := fmt.Sprintf("built %d %s from %s", done, plural(done, "page", "pages"), msg.where)
 	if r.Failed > 0 {
 		s += fmt.Sprintf("; %d failed", r.Failed)
 	}
-	if msg.err != nil && r.Failed == 0 {
+	if msg.err != nil {
 		s += "; " + msg.err.Error()
 	}
 	m.status = s

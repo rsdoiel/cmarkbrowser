@@ -11,7 +11,6 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/rsdoiel/cmarkbrowser"
 	"github.com/rsdoiel/cmarkbrowser/internal/browse"
 	"github.com/rsdoiel/cmarkbrowser/internal/results"
 	"github.com/rsdoiel/cmarkfind/corpus"
@@ -43,12 +42,6 @@ func (r *probeResult) use(ctx context.Context, run *remote.Client) (*index.Index
 		return nil, func() {}, remote.ErrNoIndex
 	}
 	return r.kept.use(ctx, run, r.found.Manifest)
-}
-
-// probeFetch are the options for what a site's files say about its search
-// services; its published index is read with publishedOptions.
-func probeFetch() fetch.Options {
-	return fetch.Options{UserAgent: "cmarkbrowser/" + cmarkbrowser.Version}
 }
 
 // probes keeps the probe of every origin of this run.
@@ -133,7 +126,8 @@ func (m Model) probeCmd() tea.Cmd {
 		ctx, cancel := context.WithTimeout(debuglog.WithContext(context.Background(), log), fetchTimeout)
 		defer cancel()
 		res := &probeResult{}
-		found, err := pub.Run().Discover(ctx, origin+"/")
+		run := pub.Run() // one for the whole probe: one pace, robots.txt read once
+		found, err := run.Discover(ctx, origin+"/")
 		switch {
 		case err == nil:
 			res.found = found
@@ -141,7 +135,9 @@ func (m Model) probeCmd() tea.Cmd {
 		default:
 			res.indexErr = err
 		}
-		res.services, res.svcErr = opensearch.Discover(ctx, fetch.New(probeFetch()), site, nil, opensearch.Policy{Origin: origin, AnyOrigin: true})
+		if !errors.Is(err, fetch.ErrStopped) { // a site that said stop is asked nothing more
+			res.services, res.svcErr = opensearch.Discover(ctx, run.Fetcher(), site, nil, opensearch.Policy{Origin: origin, AnyOrigin: true})
+		}
 		log.Event("probe", "origin", origin, "index", res.found != nil, "services", len(res.services), "index_err", res.indexErr, "service_err", res.svcErr)
 		ps.finish(origin, res)
 		return probeMsg{origin}

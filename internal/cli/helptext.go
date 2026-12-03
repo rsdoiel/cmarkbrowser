@@ -179,8 +179,9 @@ find QUERY
 # CONFIGURATION
 
 If ~/.config/cmarkbrowser/cmarkbrowser.yaml exists ($XDG_CONFIG_HOME is used when
-set) it is read before anything is fetched. A missing file is fine; a file that
-is there and wrong is an error (exit 78). Settings so far:
+set; on macOS the folder is ~/Library/Application Support/cmarkbrowser, on
+Windows %AppData%\cmarkbrowser) it is read before anything is fetched. A missing
+file is fine; a file that is there and wrong is an error (exit 78). Settings so far:
 
 user-agent
 : The User-Agent sent with every request, so a site can tell who is asking.

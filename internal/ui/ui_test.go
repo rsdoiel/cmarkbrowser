@@ -801,7 +801,7 @@ func mustRead(t *testing.T, p string) string {
 func TestBOpensTheBookmarksAndALinkLeadsOutAndBackReturns(t *testing.T) {
 	srv := bookmarkSite(t, "")
 	bm := filepath.Join(t.TempDir(), "bookmarks.md")
-	m := openBM(t, srv.URL+"/page.md", bm)
+	m := widen(openBM(t, srv.URL+"/page.md", bm))
 	m = press(t, m, "m", "B")
 	out := m.View().Content
 	if !strings.Contains(out, "Bookmarks") || !strings.Contains(out, "A Good Page") {

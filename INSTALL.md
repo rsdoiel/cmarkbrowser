@@ -54,7 +54,8 @@ export EDITOR=nano
 
 In the folder you start it from cmarkbrowser keeps `history.md` (every page you
 visit, newest first) and, if you press `m`, `bookmarks.md`; the `history` and
-`bookmarks` keys of `~/.config/cmarkbrowser/cmarkbrowser.yaml` name other files,
+`bookmarks` keys of `~/.config/cmarkbrowser/cmarkbrowser.yaml` (on macOS, in
+`~/Library/Application Support/cmarkbrowser`) name other files,
 and `history: off` turns the history off. A copy of a remote page that
 you edit goes in your `Downloads` folder.
 

@@ -427,7 +427,12 @@ func configHome(t *testing.T) string {
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", dir)
 	t.Setenv("HOME", dir)
-	return filepath.Join(dir, "cmarkbrowser", "cmarkbrowser.yaml")
+	t.Setenv("AppData", dir)
+	base, err := os.UserConfigDir() // under dir; where depends on the system
+	if err != nil {
+		t.Fatal(err)
+	}
+	return filepath.Join(base, "cmarkbrowser", "cmarkbrowser.yaml")
 }
 
 // userAgentSite serves a Markdown page and records the User-Agent of each request.
@@ -511,7 +516,7 @@ func TestWrongConfigurationFileExits78BeforeFetching(t *testing.T) {
 
 func TestHelpDocumentsTheConfigurationFileAndExit78(t *testing.T) {
 	_, out, _ := run("-h")
-	for _, want := range []string{"~/.config/cmarkbrowser/cmarkbrowser.yaml", "user-agent", "78"} {
+	for _, want := range []string{"~/.config/cmarkbrowser/cmarkbrowser.yaml", "~/Library/Application Support/cmarkbrowser", "user-agent", "78"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("help lacks %q", want)
 		}

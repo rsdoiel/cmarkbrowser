@@ -2,6 +2,7 @@ package ui
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -70,6 +71,9 @@ func (m Model) tocAnswered(msg tocMsg) (tea.Model, tea.Cmd) {
 		target, none, why = msg.res.Prev, "no previous page", "prev"
 	}
 	switch {
+	case msg.res.Err != nil:
+		m.status = fmt.Sprintf("the table of contents could not be looked up: %v", msg.res.Err)
+		return m, nil
 	case !msg.res.Found:
 		m.status = none + " (no table of contents lists this page)"
 		return m, nil

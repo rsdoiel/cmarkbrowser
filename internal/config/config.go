@@ -1,6 +1,7 @@
 // Package config reads cmarkbrowser's configuration file: cmarkbrowser.yaml in
 // the user's configuration directory (~/.config/cmarkbrowser on Linux, with
-// $XDG_CONFIG_HOME honoured). A missing file is fine; a present but wrong one
+// $XDG_CONFIG_HOME honoured; ~/Library/Application Support/cmarkbrowser on
+// macOS; %AppData%\cmarkbrowser on Windows). A missing file is fine; a present but wrong one
 // is ErrConfig (exit 78, workspace DR-0003).
 package config
 
@@ -65,7 +66,8 @@ type Config struct {
 /** Path returns where the configuration file is, whether or not it exists.
  *
  * Returns:
- *   string — the file's path, under os.UserConfigDir ($XDG_CONFIG_HOME, else ~/.config, on Linux)
+ *   string — the file's path, under os.UserConfigDir ($XDG_CONFIG_HOME, else ~/.config, on Linux;
+ *     ~/Library/Application Support on macOS; %AppData% on Windows)
  *   error  — the configuration directory cannot be found
  *
  * Example:

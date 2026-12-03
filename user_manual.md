@@ -191,7 +191,8 @@ cmarkbrowser dump -style notty https://rsdoiel.github.io/blog/index.md | less
 ## Configuration
 
 If `~/.config/cmarkbrowser/cmarkbrowser.yaml` exists (`$XDG_CONFIG_HOME` is used
-when set) cmarkbrowser reads it before it fetches anything. It holds these
+when set; on macOS the folder is `~/Library/Application Support/cmarkbrowser`, on
+Windows `%AppData%\cmarkbrowser`) cmarkbrowser reads it before it fetches anything. It holds these
 settings, all optional: `user-agent` is the User-Agent sent with every request,
 `cmarkbrowser/VERSION` unless you name another; `db` is the cmarkfind index file
 that `S` and `F` use, or `off`; `bookmarks` and `history` name the Markdown files

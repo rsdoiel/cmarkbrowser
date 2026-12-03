@@ -73,3 +73,22 @@ func TestFSaysWhyTheTableOfContentsLookupWasStopped(t *testing.T) {
 		t.Errorf("status %q", m.status)
 	}
 }
+
+// Nor is it a page with no next or previous.
+func TestNextAndPreviousSayWhyTheTableOfContentsLookupWasStopped(t *testing.T) {
+	for _, key := range []string{"]", "["} {
+		srv, _ := tocUISite(t)
+		next := srv.Config.Handler
+		srv.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/.well-known/toc.opml" {
+				w.WriteHeader(http.StatusServiceUnavailable)
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+		m := press(t, openTOC(t, srv, "/p/b.md"), key)
+		if !strings.Contains(m.status, "503") || strings.Contains(m.status, "no table of contents lists") {
+			t.Errorf("%s: status %q", key, m.status)
+		}
+	}
+}

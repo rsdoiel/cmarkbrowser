@@ -15,7 +15,12 @@ func home(t *testing.T) string {
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", dir)
 	t.Setenv("HOME", dir)
-	return filepath.Join(dir, "cmarkbrowser", "cmarkbrowser.yaml")
+	t.Setenv("AppData", dir)
+	base, err := os.UserConfigDir() // under dir; where depends on the system
+	if err != nil {
+		t.Fatal(err)
+	}
+	return filepath.Join(base, "cmarkbrowser", "cmarkbrowser.yaml")
 }
 
 func write(t *testing.T, path, text string) {
@@ -36,7 +41,7 @@ func TestMissingFileIsNotAnError(t *testing.T) {
 	}
 }
 
-func TestPathIsUnderXDGConfigHome(t *testing.T) {
+func TestPathIsInTheUserConfigurationDirectory(t *testing.T) {
 	want := home(t)
 	got, err := Path()
 	if err != nil || got != want {

@@ -59,9 +59,17 @@ func openSite(t *testing.T, root string, extra ...func(Model) Model) (Model, str
 	return next.(Model), hist
 }
 
+// widen makes the window wide enough for a title line that holds a whole path,
+// however long the system's temporary folder is.
+func widen(m Model) Model {
+	next, _ := m.Update(tea.WindowSizeMsg{Width: 400, Height: 30})
+	return next.(Model)
+}
+
 func TestALocalSitePageOpensAndShowsAPathNotAFileAddress(t *testing.T) {
 	root := siteDir(t)
 	m, _ := openSite(t, root)
+	m = widen(m)
 	out := m.View().Content
 	if !strings.Contains(out, "Home") || !strings.Contains(out, filepath.Join(root, "index.md")) || strings.Contains(strings.SplitN(out, "\n", 2)[0], "file://") {
 		t.Errorf("title line:\n%s", strings.SplitN(out, "\n", 2)[0])
@@ -434,7 +442,7 @@ func TestALocalSiteShowsXMLTextImagesAndFilesToo(t *testing.T) {
 	os.WriteFile(filepath.Join(root, "pic.png"), make([]byte, 50), 0o644)
 	os.WriteFile(filepath.Join(root, "index.md"), []byte("# Home\n\n[feed](feed.xml) [pic](pic.png) [out](../outside.md)\n"), 0o644)
 	m, hist := openSite(t, root)
-	m = press(t, m, "1", "enter")
+	m = press(t, widen(m), "1", "enter")
 	if out := m.View().Content; !strings.Contains(out, "<rss>") || !strings.Contains(out, "Local Feed") || !strings.Contains(out, "[source]") {
 		t.Errorf("xml:\n%s", out)
 	}

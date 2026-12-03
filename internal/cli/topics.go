@@ -377,8 +377,9 @@ cmarkbrowser(1), cmarkbrowser-exit-status(7)
 	{"config", "the configuration file", `# DESCRIPTION
 
 If ~/.config/cmarkbrowser/cmarkbrowser.yaml exists ($XDG_CONFIG_HOME is used when
-set) it is read before anything is fetched. A missing file is fine; a file that
-is there and wrong is an error (exit 78).
+set; on macOS the folder is ~/Library/Application Support/cmarkbrowser, on
+Windows %AppData%\cmarkbrowser) it is read before anything is fetched. A missing
+file is fine; a file that is there and wrong is an error (exit 78).
 
 Settings so far:
 

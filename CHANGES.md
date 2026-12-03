@@ -6,6 +6,9 @@ continues, the development status becomes WIP.
 
 ## v0.0.7, unreleased
 
+- Fixed since v0.0.6: **F** and `cmarkfind indexer build` refused a local site reached through a symbolic link.
+- Next and previous say why when a site's answer stops the lookup of its table of contents; they said that no table of contents lists the page.
+- The help and manuals say where the configuration file is on macOS and Windows.
 - **F** obeys a site's signals to stop: it builds with strict `robots.txt` handling, as the other fetches of a published index do. The status line says why a build did not happen (`build stopped, nothing written`, or `not built from ...` with the count of failures and the first error); it said `built 0 pages ...; 1 failed`. A site whose `robots.txt` allows none of its listed pages is reported as such, and an index set held for it is removed. When a site answers 429 or 503 while its table of contents is being looked up, the status line says so; it said that no table of contents lists the page. The lookup, for **F** and for next and previous, now asks nothing more of such a site.
 - Fixed since v0.0.6: after the first search of a site's unstored index, a search that needed another file failed with `context canceled`.
 - Fixed since v0.0.6: a **Replace Index Set…** that failed partway left no index set; the held one is now kept.

@@ -36,6 +36,7 @@ var kept = []struct{ text, why string }{
 	{"dump -style", "an option of the dump verb"},
 	{"dump -width", "an option of the dump verb"},
 	{"set the defaults", "the verb set in plain English"},
+	{"~/Library/Application Support", "the macOS folder, after an environment variable that is set"},
 	{"set) it is read", "an environment variable"},
 	{"is not set", "an environment variable"},
 	{"The old corpus key", "the configuration file's error for the renamed key"},

@@ -240,7 +240,7 @@ func TestBigPageIsQuick(t *testing.T) {
 	if len(ms) != 97000 {
 		t.Fatalf("%d matches", len(ms))
 	}
-	if took > 4*time.Second {
+	if took > bigPageLimit {
 		t.Errorf("index, find and highlight of %d lines took %s", 97000, took)
 	}
 	if len(out) <= len(display) {

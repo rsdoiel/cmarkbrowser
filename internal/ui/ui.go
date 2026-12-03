@@ -19,6 +19,7 @@ import (
 	"github.com/rsdoiel/cmarkbrowser/internal/browse"
 	"github.com/rsdoiel/cmarkbrowser/internal/render"
 	"github.com/rsdoiel/cmarkbrowser/internal/search"
+	"github.com/rsdoiel/cmarkfind/remote"
 	"github.com/rsdoiel/markdownweb/debuglog"
 	"github.com/rsdoiel/markdownweb/toc"
 )
@@ -28,6 +29,10 @@ const maxWidth = 100
 
 // fetchTimeout bounds one page load.
 const fetchTimeout = 35 * time.Second
+
+// searchTimeout bounds one library or site search: a first search of a
+// published index fetches a file a second.
+const searchTimeout = 10 * time.Minute
 
 // loadMsg is the result of a page load.
 type loadMsg struct {
@@ -77,10 +82,11 @@ type Model struct {
 	probe *prober     // which neighbours answer, so ] and [ pass over dead ones
 
 	// the corpus (cmarkbrowser DR-0003): search with S, fill with F
-	corpusPath string        // "" when search is off (db: off)
-	corpusUA   string        // the User-Agent a fill sends
-	fillPause  time.Duration // between requests of a fill
-	findPrompt bool          // a query for the library is being typed
+	corpusPath string         // "" when search is off (db: off)
+	corpusUA   string         // the User-Agent a fill sends
+	fillPause  time.Duration  // between requests of a fill
+	published  *remote.Client // reads published indexes, at one pace for the run
+	findPrompt bool           // a query for the library is being typed
 	find       string
 	libSets    int // sets in the corpus, for the library prompt
 
@@ -142,7 +148,7 @@ type Model struct {
  *   m := ui.New("https://x.org/a.md", render.Glamour{Style: "dark"})
  */
 func New(start string, r render.Renderer) Model {
-	return Model{r: r, start: start, idx: -1, w: 80, h: 24, allowed: map[string]bool{}, descs: newDescCache(), probes: newProbes(), localOK: map[string]bool{}, rooted: map[string]bool{}, toc: toc.NewFinder(), probe: newProber(), vp: viewport.New(viewport.WithWidth(80), viewport.WithHeight(22))}
+	return Model{r: r, start: start, idx: -1, w: 80, h: 24, allowed: map[string]bool{}, descs: newDescCache(), probes: newProbes(), published: newPublished(), localOK: map[string]bool{}, rooted: map[string]bool{}, toc: toc.NewFinder(), probe: newProber(), vp: viewport.New(viewport.WithWidth(80), viewport.WithHeight(22))}
 }
 
 /** WithDebug returns the browser with a debug logger: every key, load, status

@@ -374,6 +374,8 @@ func runFind(ctx context.Context, path, query string, stdout, stderr io.Writer) 
 		return fail(stderr, err)
 	}
 	defer db.Close()
+	// a referenced index set may have files to fetch
+	db.SetFetchOptions(fetch.Options{UserAgent: defaultUserAgent(), Pause: time.Second, Robots: true, StrictRobots: true})
 	res, err := db.Search(ctx, strings.TrimSpace(query), 50)
 	if err != nil {
 		return fail(stderr, err)

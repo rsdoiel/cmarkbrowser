@@ -49,9 +49,15 @@ exact and the size a lower bound, since the page text files' sizes are not
 listed). y downloads it; n or Esc fetches nothing. Reference Index Set… asks too,
 and says that each search will fetch files. Delete Index Set… deletes a
 downloaded or referenced index set after asking; it will not delete one you
-built. Replace Index Set… deletes the site's downloaded or referenced index set
-and fetches it again from the manifest it recorded, after checking that the site
-still publishes one.
+built. Replace Index Set… makes the site's downloaded or referenced index set
+again from the manifest it recorded; the copy you hold stays until the new one is
+whole, and files it already has are not fetched again.
+
+A published index is read from a site no faster than one file a second, longer
+if the site's robots.txt asks for a Crawl-delay, so a first search of a site's
+index or a download can take minutes. A site that answers 429 or 503 ends that
+search or change; the next one asks again. A download that does not finish keeps
+the files that arrived whole, and the next one fetches the rest.
 
 Refresh Index Set checks the manifest first. An equal generation says it is
 current and fetches no file; a newer one asks the download question; an older

@@ -8,7 +8,6 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/rsdoiel/cmarkbrowser"
 	"github.com/rsdoiel/cmarkfind/corpus"
 	"github.com/rsdoiel/cmarkfind/index"
 	"github.com/rsdoiel/cmarkfind/remote"
@@ -257,16 +256,16 @@ type libMsg struct {
 // change with cmarkfind's own call and closes it. A corpus another program
 // holds is "busy", and a failed change leaves the Library as it was.
 func (m Model) libraryCmd(do func(context.Context, *corpus.DB) (string, error)) tea.Cmd {
-	path, log := m.corpusPath, m.log
+	path, log, pub := m.corpusPath, m.log, m.published
 	return func() tea.Msg {
-		ctx, cancel := context.WithTimeout(debuglog.WithContext(context.Background(), log), 10*time.Minute)
+		ctx, cancel := context.WithTimeout(debuglog.WithContext(context.Background(), log), fillTimeout) // a download is a file a second
 		defer cancel()
 		db, err := corpus.Open(path)
 		if err != nil {
 			return libMsg{err: libraryError(err)}
 		}
 		defer db.Close()
-		db.SetFetchOptions(fetch.Options{UserAgent: "cmarkbrowser/" + cmarkbrowser.Version})
+		db.SetClient(pub.Run())
 		status, err := do(ctx, db)
 		if err != nil {
 			return libMsg{err: libraryError(err)}
@@ -323,7 +322,7 @@ type refreshCheckMsg struct {
 // checkRefresh reads the manifest of each set (cheap: no shard is fetched) and
 // says which downloaded ones have a newer generation to download.
 func (m Model) checkRefresh(names []string, all bool) tea.Cmd {
-	path, log := m.corpusPath, m.log
+	path, log, pub := m.corpusPath, m.log, m.published
 	return func() tea.Msg {
 		ctx, cancel := context.WithTimeout(debuglog.WithContext(context.Background(), log), 5*time.Minute)
 		defer cancel()
@@ -333,13 +332,14 @@ func (m Model) checkRefresh(names []string, all bool) tea.Cmd {
 		}
 		defer db.Close()
 		c := refreshCheck{names: names, all: all, held: map[string]uint64{}, site: map[string]uint64{}}
+		run := pub.Run()
 		for _, name := range names {
 			ri, err := db.RemoteInfoOf(ctx, name)
 			if err != nil || ri == nil {
 				continue
 			}
 			c.held[name] = ri.Generation
-			f, err := remote.Discover(ctx, fetch.Options{UserAgent: "cmarkbrowser/" + cmarkbrowser.Version}, ri.Manifest)
+			f, err := run.Discover(ctx, ri.Manifest)
 			if err != nil {
 				continue // the refresh itself says why
 			}
@@ -520,31 +520,22 @@ func publishedCount(db *corpus.DB, name string) int {
 	return ix.Count()
 }
 
-// askReplace is Replace Index Set: it asks, then deletes the index set of this
-// site and downloads or references it again from the manifest it recorded. The
-// site is asked for the manifest before anything is deleted, so one that no
-// longer publishes leaves the index set as it was.
+// askReplace is Replace Index Set: it asks, then makes the index set of this
+// site anew from the manifest it recorded, keeping its kind. The held copy stays
+// until the new one is whole, so a failure leaves the index set as it was.
 func (m Model) askReplace() (tea.Model, tea.Cmd) {
 	host, key := hostOf(m.pageOrigin()), siteSetName(m.pageOrigin())
-	source := m.lib.source(key)
 	m.conf = confState{up: true,
 		text: fmt.Sprintf("replace %s's index set with a fresh copy fetched from %s? (y/n)", host, host),
 		no:   "not replaced",
 		yes: func(m Model) (tea.Model, tea.Cmd) {
 			m.busy, m.status = true, "replacing "+host+"'s index set"
 			return m, m.libraryCmd(func(ctx context.Context, db *corpus.DB) (string, error) {
-				ri, err := db.RemoteInfoOf(ctx, key)
-				if err != nil || ri == nil {
-					return "", fmt.Errorf("%s has no recorded manifest to fetch again", host)
-				}
-				if _, err := remote.Discover(ctx, fetch.Options{UserAgent: "cmarkbrowser/" + cmarkbrowser.Version}, ri.Manifest); err != nil {
-					return "", fmt.Errorf("not replaced: %s no longer publishes its index (%v)", host, err)
-				}
-				if _, err := db.Forget(ctx, key); err != nil {
-					return "", err
-				}
-				if _, err := db.AddRemoteSet(ctx, key, source, ri.Manifest); err != nil {
-					return "", err
+				if _, err := db.ReplaceRemoteSet(ctx, key); err != nil {
+					if errors.Is(err, corpus.ErrLocked) {
+						return "", err
+					}
+					return "", fmt.Errorf("not replaced: %s: %w", host, err)
 				}
 				return "replaced " + host + "'s index set", nil
 			})

@@ -341,7 +341,7 @@ func TestSiteAndLibrarySendNoQueryToTheSiteAndFetchOnlyIndexFiles(t *testing.T) 
 		t.Errorf("a query or a description reached the service: /search %d, /opensearch.xml %d", s.hits("/search"), s.hits("/opensearch.xml"))
 	}
 	for p := range s.paths {
-		ok := p == "/a.md" || strings.HasPrefix(p, "/cmarkfind/") || strings.HasPrefix(p, "/.well-known/")
+		ok := p == "/a.md" || p == "/robots.txt" || strings.HasPrefix(p, "/cmarkfind/") || strings.HasPrefix(p, "/.well-known/")
 		if !ok {
 			t.Errorf("an unexpected request: %s", p)
 		}

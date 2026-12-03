@@ -350,6 +350,19 @@ func TestAReferenceAsksWhatItMeansAndStoresOnlyTheManifest(t *testing.T) {
 	}
 }
 
+// heldHash is treeHash without the files an unfinished download keeps for the
+// next one (cmarkfind DR-0026 item 5).
+func heldHash(t *testing.T, dir string) string {
+	t.Helper()
+	var held []string
+	for _, l := range strings.Split(treeHash(t, dir), "\n") {
+		if !strings.Contains(l, ".partial"+string(filepath.Separator)) {
+			held = append(held, l)
+		}
+	}
+	return strings.Join(held, "\n")
+}
+
 func TestAFailedDownloadLeavesTheLibraryExactlyAsItWas(t *testing.T) {
 	s := newPubSiteIndexed(t, nil, false)
 	m, db := libraryAt(t, s)
@@ -366,7 +379,7 @@ func TestAFailedDownloadLeavesTheLibraryExactlyAsItWas(t *testing.T) {
 	d, _ := corpus.Open(db)
 	idxDir := d.IndexDir()
 	d.Close()
-	before := treeHash(t, idxDir)
+	before := heldHash(t, idxDir)
 	setsBefore := setsOf(t, db)
 	m = openSub(t, m)
 	m, _ = pk(t, m, "d", "y")
@@ -376,7 +389,7 @@ func TestAFailedDownloadLeavesTheLibraryExactlyAsItWas(t *testing.T) {
 	if fmt.Sprint(setsOf(t, db)) != fmt.Sprint(setsBefore) {
 		t.Errorf("the sets changed: %v then %v", setsBefore, setsOf(t, db))
 	}
-	if treeHash(t, idxDir) != before {
+	if heldHash(t, idxDir) != before {
 		t.Error("the index folder changed")
 	}
 }

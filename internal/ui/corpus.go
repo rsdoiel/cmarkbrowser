@@ -158,6 +158,9 @@ func (m Model) startFill() (tea.Model, tea.Cmd) {
 			return fillMsg{rep: rep, err: err, where: site.Root, local: true}
 		}
 		res := finder.Lookup(ctx, addr)
+		if res.Err != nil {
+			return fillMsg{err: fmt.Errorf("the table of contents could not be looked up: %w", res.Err)}
+		}
 		if !res.Found || res.TOC == "" {
 			return fillMsg{err: fmt.Errorf("no table of contents lists this page, so there is no site to build from")}
 		}

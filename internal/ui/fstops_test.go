@@ -55,3 +55,21 @@ func TestFSaysWhyAPageFailureKeptASiteFromBeingBuilt(t *testing.T) {
 		t.Errorf("status %q", status)
 	}
 }
+
+// A lookup the site stopped is not a page that no table of contents lists.
+func TestFSaysWhyTheTableOfContentsLookupWasStopped(t *testing.T) {
+	srv, _ := tocUISite(t)
+	next := srv.Config.Handler
+	srv.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/.well-known/toc.opml" {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+	m := withCorpus(openTOC(t, srv, "/p/b.md"), corpusFile(t))
+	m = press(t, m, "F")
+	if !strings.Contains(m.status, "503") || strings.Contains(m.status, "no table of contents lists") {
+		t.Errorf("status %q", m.status)
+	}
+}

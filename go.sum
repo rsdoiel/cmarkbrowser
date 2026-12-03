@@ -74,12 +74,12 @@ github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec h1:W09IVJc94
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec/go.mod h1:qqbHyh8v60DhA7CoWK5oRCqLrMHRGoxYCSS9EjAz6Eo=
 github.com/rivo/uniseg v0.4.7 h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ=
 github.com/rivo/uniseg v0.4.7/go.mod h1:FN3SvrM+Zdj16jyLfmOkMNblXMcoc8DfTHruCPUcx88=
-github.com/rsdoiel/cmarkfind v0.0.4-0.20261203175144-b7d38d430b72 h1:ghw6JzJOLaqHlrA9L0R4i5ZQzhFqEDk66czDlyLwfJM=
-github.com/rsdoiel/cmarkfind v0.0.4-0.20261203175144-b7d38d430b72/go.mod h1:aKtlpr0hmbZgiT1eWdyyHqVFs02j9oQRG89uSSj0XtQ=
+github.com/rsdoiel/cmarkfind v0.0.4-0.20261203192115-8cf60d2e4069 h1:GLJsJxB+U5kVhSUNwUP5rtCidJjqCUNW1nkLowqGKks=
+github.com/rsdoiel/cmarkfind v0.0.4-0.20261203192115-8cf60d2e4069/go.mod h1:R9mXtRJ8ASAVpPgTRP3mc5aFHq+dSWtrIu8iyAVWgU0=
 github.com/rsdoiel/frontmatter v0.0.1 h1:cSAwuuOC1n3OG1W8BzyirqSE7Ee8PM5MlL7bgXrHAco=
 github.com/rsdoiel/frontmatter v0.0.1/go.mod h1:EzaB3V/d6vlxOsAubcX5hH4bTGYuLEPhq72iyu8bhVY=
-github.com/rsdoiel/markdownweb v0.0.11-0.20261203144003-fde1c326330e h1:3cPU/IeFfNVOCbOZusr+6wuQ2rf2aMucyNdaNMEsEzo=
-github.com/rsdoiel/markdownweb v0.0.11-0.20261203144003-fde1c326330e/go.mod h1:Rixlt7PL7h8jXbSLTLxfGSIdnrowY0shxmS5Hg5T+KE=
+github.com/rsdoiel/markdownweb v0.0.11-0.20261203192017-a711533554f6 h1:/rU8WA2rLGXDjOvZTOB15xX2Wu5qZekETyG7t4skKiE=
+github.com/rsdoiel/markdownweb v0.0.11-0.20261203192017-a711533554f6/go.mod h1:Rixlt7PL7h8jXbSLTLxfGSIdnrowY0shxmS5Hg5T+KE=
 github.com/rsdoiel/opml v0.0.12 h1:6B81wQK7PZPUEg3KTuS35v1pgGG6EGLo20a20bd5yxw=
 github.com/rsdoiel/opml v0.0.12/go.mod h1:Fm9urXy7NmIVV/P1AFiZ2wvJIw0fSCZuWoJrBMhhePk=
 github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=

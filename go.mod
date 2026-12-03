@@ -8,7 +8,7 @@ require (
 	charm.land/glamour/v2 v2.0.1
 	github.com/rsdoiel/cmarkfind v0.0.4-0.20261203005546-2ba03e84f173
 	github.com/rsdoiel/frontmatter v0.0.1
-	github.com/rsdoiel/markdownweb v0.0.11-0.20261203002902-52438715639e
+	github.com/rsdoiel/markdownweb v0.0.11-0.20261203144003-fde1c326330e
 	github.com/yuin/goldmark v1.8.7
 	golang.org/x/term v0.43.0
 	gopkg.in/yaml.v3 v3.0.1

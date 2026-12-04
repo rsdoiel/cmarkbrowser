@@ -108,7 +108,9 @@ func defaultMenus() []menuDef {
 				}
 				return ""
 			}},
+			{Label: "Sync Bookmarks with BonBon", Mnemonic: 'c', Run: func(m Model) (tea.Model, tea.Cmd) { return m.openSync() }},
 			{Label: "Build Index Set from This Site", Mnemonic: 'f', Key: "F", Enabled: noCorpus},
+			{Label: "Build Bookmarks Index Set", Mnemonic: 'i', Enabled: func(m Model) string { return m.bookmarksIndexReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.buildBookmarks() }},
 			{Label: "Quit", Mnemonic: 'q', Key: "q"},
 		}},
 		{Name: "Edit", Mnemonic: 'e', Items: []menuItem{

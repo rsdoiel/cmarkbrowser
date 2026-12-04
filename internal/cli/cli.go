@@ -264,7 +264,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		ctx := debuglog.WithContext(context.Background(), log)
 		code = runDump(ctx, start, site, render.Glamour{Style: style}, width, stdout, stderr)
 	} else {
-		model := ui.New(start, render.Glamour{Style: style}).WithDebug(log).WithBookmarks(bookmarksPath).WithHistory(historyPath)
+		model := ui.New(start, render.Glamour{Style: style}).WithDebug(log).WithBookmarks(bookmarksPath).WithBonBon(cfg.BonBon).WithHistory(historyPath)
 		if cp := dbPath(dbOpt, cfg); cp != "" {
 			model = model.WithCorpus(cp, userAgent)
 		}

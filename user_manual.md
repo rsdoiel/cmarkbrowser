@@ -146,7 +146,9 @@ read, edit and keep under version control.
 To keep your bookmarks and BonBon's the same, quit BonBon and run
 `cmarkbrowser sync-bookmarks`. It lists every change to each file and asks once
 before writing; both files are backed up. `cmarkbrowser help bookmarks` says
-how the two are compared.
+how the two are compared. In the browser, **Sync Bookmarks with BonBon** in the
+File menu does the same, and **Build Bookmarks Index Set** beside it makes the
+text of your bookmarked pages searchable.
 
 ## Links that are not pages
 

@@ -61,8 +61,9 @@ file, else bookmarks.md in the working directory when there is one, else
 bookmarks.md in the configuration directory (~/.config/cmarkbrowser on Linux). It
 is a list with a link and the date for each page, created with a
 "# Bookmarks" heading when it is missing; m only adds to it, and a page already
-in it is not added twice. The sync-bookmarks verb keeps it and BonBon's
-bookmarks the same. Open it with B, or give it as the
+in it is not added twice. The sync-bookmarks verb, or Sync Bookmarks with
+BonBon in the File menu, keeps it and BonBon's bookmarks the same; the File
+menu's Build Bookmarks Index Set makes the pages it links to searchable. Open it with B, or give it as the
 argument, and follow its links like any page; b comes back to it. Edit it by
 hand if you like.
 

@@ -16,6 +16,7 @@ import (
 
 	"charm.land/bubbles/v2/viewport"
 	tea "charm.land/bubbletea/v2"
+	"github.com/rsdoiel/cmarkbrowser/internal/bbsync"
 	"github.com/rsdoiel/cmarkbrowser/internal/browse"
 	"github.com/rsdoiel/cmarkbrowser/internal/render"
 	"github.com/rsdoiel/cmarkbrowser/internal/search"
@@ -109,6 +110,14 @@ type Model struct {
 	conf       confState
 	lib        libSnap
 	filling    bool // a fill is running
+
+	// Sync Bookmarks with BonBon: its file, how BonBon is looked for (nil for
+	// bbsync.Detect), the sync waiting for an answer, and a status to show once
+	// the page it changed is read again
+	bonbonPath string
+	detect     func() bbsync.State
+	bs         *bonbonSync
+	after      string
 
 	// the search services the current page offers in its Link headers (DR-0005)
 	services []opensearch.Service
@@ -278,6 +287,8 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.tocAnswered(msg)
 	case fillMsg:
 		return m.fillDone(msg), nil
+	case bookmarksMsg:
+		return m.bookmarksBuilt(msg), nil
 	case probeMsg:
 		return m.probed(msg), nil
 	case libMsg:
@@ -293,6 +304,8 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 // loaded installs a finished load, or shows its error and keeps the old page.
 func (m Model) loaded(msg loadMsg) Model {
 	m.busy = false
+	after := m.after
+	m.after = ""
 	if msg.err != nil {
 		m.restoreAddr = ""
 		m.log.Event("load.done", "addr", msg.addr, "ok", false, "err", msg.err, "ms", msg.took)
@@ -307,6 +320,9 @@ func (m Model) loaded(msg loadMsg) Model {
 		told = append(told, "no front matter value for {{page."+strings.Join(msg.v.Missing, "}}, {{page.")+"}}")
 	}
 	told = append(told, msg.v.Notes...)
+	if after != "" {
+		told = append([]string{after}, told...)
+	}
 	m.status = strings.Join(told, "; ")
 	// remember where the page being left was scrolled to, for going back to it
 	if m.view != nil && m.idx >= 0 && m.idx < len(m.offs) {
@@ -665,6 +681,8 @@ func (m Model) View() tea.View {
 		foot = m.searchFooter()
 	case m.addrPrompt:
 		foot = "open: " + m.addr + "▏"
+	case m.info.up && m.bs != nil:
+		foot = m.bs.question
 	case m.status != "":
 		foot = m.status
 	case m.info.up:
@@ -683,7 +701,7 @@ func (m Model) View() tea.View {
 		body = overlay(body, m.dropdown(m.w), m.w)
 	}
 	footLines := []string{clip(foot, m.w)}
-	if (m.conf.up || m.ask.up) && len([]rune(foot)) > m.w {
+	if (m.conf.up || m.ask.up || m.info.up && m.bs != nil) && len([]rune(foot)) > m.w {
 		// a question too long for one line takes the lines above the footer, so its (y/n) is seen
 		footLines = wrapWords(foot, m.w)
 		bl := strings.Split(body, "\n")

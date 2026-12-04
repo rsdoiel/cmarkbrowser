@@ -73,7 +73,9 @@ A row that does not apply is greyed, with the reason beside it: no previous
 page, no search yet, the index file is off, this site publishes no index, and so on.
 
 File
-: Open Address (o), Bookmark This Page (m), Build Index Set from This Site (F), Quit (q).
+: Open Address (o), Bookmark This Page (m), Sync Bookmarks with BonBon, Build
+  Index Set from This Site (F), Build Bookmarks Index Set, Quit (q). See
+  cmarkbrowser-bookmarks(7) for the two bookmarks rows.
 
 Edit
 : Edit This Page (e). Select, Copy and Copy as Link are planned.
@@ -320,9 +322,26 @@ nothing is changed. The memory of each sync and the last 10 backups of each
 file are in the sync folder of the configuration directory, readable only by
 you. A bookmarks file emptied since the last sync stops it.
 
+In the browser the File menu's Sync Bookmarks with BonBon does the same: the
+preview takes the page's place, y applies it, n or Esc closes it with nothing
+changed, and after a save over the last sync r restores and d deletes. A
+bookmarks page on screen is read again afterwards.
+
+# BOOKMARKS INDEX SET
+
+The File menu's Build Bookmarks Index Set makes the index set named bookmarks
+from every web link in the bookmarks file, links in notes included, so that a
+search finds the text of the pages. Only the linked page is read. It runs in
+the background, at the pace of F, and only when asked. A host that says to stop
+is asked nothing more while the others are read, and a page that fails is
+missing until a later build. It is built from one file: to use another,
+run cmarkfind indexer delete bookmarks first. The row is greyed when there is
+no bookmarks file or the index file is off.
+
 # SEE ALSO
 
-cmarkbrowser(1), cmarkbrowser-reading(7), cmarkbrowser-local(7)
+cmarkbrowser(1), cmarkbrowser-reading(7), cmarkbrowser-search(7),
+cmarkbrowser-local(7)
 `},
 	{"local", "browse a site on your own file system", `# DESCRIPTION
 

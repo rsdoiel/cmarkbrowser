@@ -39,7 +39,9 @@ func TestTheSearchAndFileMenusUseTheIndexSetVocabulary(t *testing.T) {
 	want := []string{
 		"File ▸ Open Address…",
 		"File ▸ Bookmark This Page",
+		"File ▸ Sync Bookmarks with BonBon",
 		"File ▸ Build Index Set from This Site",
+		"File ▸ Build Bookmarks Index Set",
 		"File ▸ Quit",
 		"Search ▸ Search…",
 		"Search ▸ Find in This Page…",

@@ -20,7 +20,9 @@ A row that does not apply is greyed, with the reason beside it: no previous
 page, no search yet, the index file is off, this site publishes no index, and so on.
 
 File
-: Open Address (o), Bookmark This Page (m), Build Index Set from This Site (F), Quit (q).
+: Open Address (o), Bookmark This Page (m), Sync Bookmarks with BonBon, Build
+  Index Set from This Site (F), Build Bookmarks Index Set, Quit (q). See
+  cmarkbrowser-bookmarks(7) for the two bookmarks rows.
 
 Edit
 : Edit This Page (e). Select, Copy and Copy as Link are planned.

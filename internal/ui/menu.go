@@ -166,7 +166,7 @@ func defaultMenus() []menuDef {
 			{Label: "Bookmarks", Mnemonic: 'k', Key: "B"},
 			{Label: "History", Mnemonic: 'h', Key: "H", Enabled: func(m Model) string {
 				if m.histPath == "" {
-					return "no history yet"
+					return "history is off"
 				}
 				if _, err := os.Stat(m.histPath); err != nil {
 					return "no history yet"

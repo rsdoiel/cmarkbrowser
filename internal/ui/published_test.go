@@ -14,10 +14,19 @@ import (
 // A published index is read at a site's pace (cmarkfind DR-0026) and each search
 // is a run of its own (cmarkfind DR-0029).
 
-// TestMain takes the waits between requests out of the tests.
+// TestMain takes the waits between requests out of the tests, and keeps every
+// test away from the real configuration directory.
 func TestMain(m *testing.M) {
 	indexSleep = func(time.Duration) {}
-	os.Exit(m.Run())
+	dir, err := os.MkdirTemp("", "cmarkbrowser-config")
+	if err != nil {
+		panic(err)
+	}
+	os.Setenv("XDG_CONFIG_HOME", dir)
+	os.Setenv("HOME", dir)
+	code := m.Run()
+	os.RemoveAll(dir)
+	os.Exit(code)
 }
 
 // waits records the pauses asked for from here on; set it before the model is made.

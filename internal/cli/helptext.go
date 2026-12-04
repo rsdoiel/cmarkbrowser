@@ -63,8 +63,10 @@ runs from one paragraph into the next. / then Enter on an empty prompt repeats
 the last search. A search belongs to the page it was run on.
 
 m adds the page being shown to a bookmarks file and B opens it. The file is
-ordinary Markdown (bookmarks.md in the working directory, or the file named by
-the bookmarks key of the configuration file): a list with a link and the date for each page, created with a
+ordinary Markdown: the file named by the bookmarks key of the configuration
+file, else bookmarks.md in the working directory when there is one, else
+bookmarks.md in the configuration directory (~/.config/{app_name} on Linux). It
+is a list with a link and the date for each page, created with a
 "# Bookmarks" heading when it is missing and never rewritten, only added to. A
 page already in it is not added twice. Open it with B, or give it as the
 argument, and follow its links like any page; b comes back to it. Edit it by
@@ -89,10 +91,11 @@ name such as example.org/a.md gets https://. A file name is refused: typed
 addresses are for the web, and local files are opened only from the command
 line and through B and H. The page joins the session history, so b comes back.
 
-Every page shown is recorded in a history file, history.md in the working
-directory (or the file named by the history key of the configuration file), newest first: a list with a
-link and the date and time, and an address visited again moves to the top. The
-list keeps the 500 latest. H opens it as a page, and with no URL on the command
+Every page shown is recorded in a history file: the file named by the history
+key of the configuration file, else history.md in the working directory when
+there is one, else history.md in the configuration directory. It is newest
+first: a list with a link and the date and time, and an address visited again
+moves to the top. The list keeps the 500 latest. H opens it as a page, and with no URL on the command
 line {app_name} starts from it, so you can click to where you left off. The file
 is rewritten by {app_name}; keep notes elsewhere. history: off records nothing;
 dump never records. The session history (b and f) is kept in memory either way.
@@ -195,12 +198,14 @@ db
       db: ~/.local/share/cmarkfind/corpus.db
 
 bookmarks
-: The Markdown file m adds to and B opens (default bookmarks.md).
+: The Markdown file m adds to and B opens. The default is bookmarks.md in the
+  working directory when there is one, else in the configuration directory.
 
 history
 : The Markdown file visited pages are recorded in, newest first, and the
   start page when no URL is given; H opens it. off records nothing. The
-  default is history.md in the working directory.
+  default is history.md in the working directory when there is one, else in
+  the configuration directory.
 
 style
 : The glamour style: dark (default), light, notty or ascii.

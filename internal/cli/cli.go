@@ -29,8 +29,7 @@ import (
 
 const appName = "cmarkbrowser"
 
-// defaultHistory is the history file when -history names none: in the working
-// directory, like bookmarks.md, so there is no settings file anywhere else.
+// defaultHistory is the name of the history file when none is configured.
 const defaultHistory = "history.md"
 
 // verbs are the words that start a command; no verb means open.
@@ -174,18 +173,12 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		}
 		return runFind(context.Background(), path, find, stdout, stderr)
 	}
-	// History is on by default, in history.md in the working directory like
-	// bookmarks.md; the history key names another file or says off. dump never
+	// History is on by default; where the file is follows the same order as the
+	// bookmarks file (DR-0008), and the history key can say off. dump never
 	// records.
-	historyPath := cfg.History
-	switch historyPath {
-	case "":
-		historyPath = defaultHistory
-	case config.Off:
-		historyPath = ""
-	}
-	if dump {
-		historyPath = ""
+	historyPath := ""
+	if !dump && cfg.History != config.Off {
+		historyPath = config.File(cfg.History, defaultHistory)
 	}
 	// With no URL the browser starts from the history file, when there is one.
 	start := ""

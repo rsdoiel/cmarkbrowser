@@ -39,9 +39,9 @@ var Styles = []string{"dark", "light", "notty", "ascii"}
  *   UserAgent (string) — the User-Agent sent with every request (key user-agent);
  *     empty means cmarkbrowser/VERSION
  *   Bookmarks (string) — the Markdown file m adds to and B opens (key bookmarks);
- *     empty means bookmarks.md in the working directory
+ *     empty means bookmarks.md as File finds it
  *   History (string) — the file visited pages are recorded in (key history), or
- *     "off" for none; empty means history.md in the working directory
+ *     "off" for none; empty means history.md as File finds it
  *   DB (string) — the cmarkfind index file S, F and find use (key db), or "off"
  *     for none; empty means CMARKFIND_DB, else cmarkfind's default
  *   Style (string) — the glamour style (key style): dark, light, notty or ascii;

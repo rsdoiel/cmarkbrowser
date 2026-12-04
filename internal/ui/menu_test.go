@@ -402,7 +402,7 @@ func TestGreyedRowsShowTheirReasonAndDoNothing(t *testing.T) {
 		{"next in a local file", func() Model { return localPage(t) }, "alt+g", "Next Page", "no next page", "n"},
 		{"next match before a search", func() Model { return midHistory(t) }, "alt+s", "Next Match", "no search yet", "n"},
 		{"fill with no corpus", func() Model { return midHistory(t) }, "alt+f", "Build Index Set", "no index sets", "f"},
-		{"history with no history file", func() Model { return midHistory(t) }, "alt+g", "History", "no history yet", "h"},
+		{"history turned off", func() Model { return midHistory(t) }, "alt+g", "History", "history is off", "h"},
 		{"bookmark a local file", func() Model { return localPage(t) }, "alt+f", "Bookmark This Page", "a local file is not bookmarked", "b"},
 	}
 	for _, c := range cases {

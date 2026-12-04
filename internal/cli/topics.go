@@ -263,17 +263,21 @@ cmarkbrowser(1), cmarkbrowser-search(7), cmarkbrowser-config(7), cmarkfind(1), c
 	{"bookmarks", "bookmarks and history", `# DESCRIPTION
 
 m adds the page being shown to a bookmarks file and B opens it. The file is
-ordinary Markdown (bookmarks.md in the working directory, or the file named by
-the bookmarks key of the configuration file): a list with a link and the date for each page, created with a
+ordinary Markdown: the file named by the bookmarks key of the configuration
+file, else bookmarks.md in the working directory when there is one, else
+bookmarks.md in the configuration directory (~/.config/cmarkbrowser on Linux,
+see cmarkbrowser-config(7); it is made when first needed, readable only by
+you). It is a list with a link and the date for each page, created with a
 "# Bookmarks" heading when it is missing and never rewritten, only added to. A
 page already in it is not added twice. Open it with B, or give it as the
 argument, and follow its links like any page; b comes back to it. Edit it by
 hand if you like.
 
-Every page shown is recorded in a history file, history.md in the working
-directory (or the file named by the history key of the configuration file), newest first: a list with a link
-and the date and time, and an address visited again moves to the top. The list
-keeps the 500 latest. H opens it as a page, and with no URL on the command line
+Every page shown is recorded in a history file: the file named by the history
+key of the configuration file, else history.md in the working directory when
+there is one, else history.md in the configuration directory. It is newest
+first: a list with a link and the date and time, and an address visited again
+moves to the top. The list keeps the 500 latest. H opens it as a page, and with no URL on the command line
 cmarkbrowser starts from it, so you can click to where you left off. The file is
 rewritten by cmarkbrowser; keep notes elsewhere.
 
@@ -396,11 +400,13 @@ db
       db: ~/.local/share/cmarkfind/corpus.db
 
 bookmarks
-: The Markdown file m adds to and B opens (default bookmarks.md).
+: The Markdown file m adds to and B opens. The default is bookmarks.md in the
+  working directory when there is one, else in the configuration directory.
 
 history
 : The Markdown file visited pages are recorded in, and the start page when no
-  URL is given, or off for none (default history.md).
+  URL is given, or off for none. The default is history.md in the working
+  directory when there is one, else in the configuration directory.
 
 style
 : The glamour style: dark (default), light, notty or ascii. dump -style

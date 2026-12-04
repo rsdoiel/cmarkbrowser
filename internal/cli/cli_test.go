@@ -323,9 +323,10 @@ func TestDumpRefusesAFileAddress(t *testing.T) {
 // Not a terminal in these tests, so a run that gets as far as starting the
 // browser stops with "needs a terminal"; that is how they tell a start page was found.
 func TestWithNoURLTheBrowserStartsFromHistoryMdInTheWorkingDirectory(t *testing.T) {
+	configHome(t)
 	dir := t.TempDir()
 	t.Chdir(dir)
-	if code, _, errs := run(); code != ExitUsage || !strings.Contains(errs, "no history yet in history.md") {
+	if code, _, errs := run(); code != ExitUsage || !strings.Contains(errs, "history.md") || !strings.Contains(errs, "no history yet") {
 		t.Errorf("no history.md: exit %d (%s)", code, errs)
 	}
 	os.WriteFile("history.md", []byte("# History\n\n- [A](https://x.org/a) (2026-11-20 14:03)\n"), 0o644)

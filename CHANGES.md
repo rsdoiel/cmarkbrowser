@@ -6,6 +6,8 @@ continues, the development status becomes WIP.
 
 ## v0.0.7, unreleased
 
+- Fixed since v0.0.6: with the history off, **H** said to start with `-history FILE`, an option that no longer exists, and the Go menu said `no history yet`. Both now say the history is off.
+- **Where the bookmarks and history files are:** the file named by the `bookmarks` or `history` key, else `bookmarks.md` or `history.md` in the working directory when it exists, else the file in the configuration directory (`~/.config/cmarkbrowser` on Linux), which is made when first needed, readable only by you. Before, a missing file was made in the working directory. Nothing is moved.
 - Fixed since v0.0.6: **F** and `cmarkfind indexer build` refused a local site reached through a symbolic link.
 - Next and previous say why when a site's answer stops the lookup of its table of contents; they said that no table of contents lists the page.
 - The help and manuals say where the configuration file is on macOS and Windows.

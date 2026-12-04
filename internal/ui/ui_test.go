@@ -1334,7 +1334,7 @@ func TestHOpensTheHistoryAsAPageAndItsLinksWork(t *testing.T) {
 func TestHWithNoHistoryFileSaysHowToTurnItOn(t *testing.T) {
 	m, _ := open(t)
 	m = press(t, m, "H")
-	if !strings.Contains(m.status, "-history") {
+	if !strings.Contains(m.status, "history is off") || !strings.Contains(m.status, "history key of the configuration file") || strings.Contains(m.status, "-history") {
 		t.Errorf("status %q", m.status)
 	}
 }

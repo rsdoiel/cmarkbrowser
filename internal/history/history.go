@@ -2,8 +2,8 @@
 // the browser can start from it and the person can click back to where they
 // left off. Like the bookmarks file it is plain text anyone can read and keep
 // under version control; unlike it, the browser rewrites it (an address visited
-// again moves to the top, and the list is capped). Nothing is written unless the
-// person named a file with -history.
+// again moves to the top, and the list is capped). Where the file is, and how to
+// turn it off, is the caller's business.
 package history
 
 import (

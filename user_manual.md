@@ -130,14 +130,18 @@ with the `cmarkfind` program.
 
 ## History and bookmarks
 
-Every web page you visit is added to `history.md` in the folder you started in,
-newest first, and `H` opens it as a page: click back to where you left off. Start
-cmarkbrowser with no address and it opens the history. `history: off` in the
-configuration file records nothing, and `history: FILE` uses another file.
+Every web page you visit is added to `history.md`, newest first, and `H` opens
+it as a page: click back to where you left off. Start cmarkbrowser with no
+address and it opens the history. `history: off` in the configuration file
+records nothing, and `history: FILE` uses another file.
 
 Press `m` to add the page you are reading to `bookmarks.md`, and `B` to open it.
-Both files are plain Markdown that you can read, edit and keep under version
-control.
+
+Each of the two files is the one the configuration file names, else the one in
+the folder you start in, if it is there, else the one in the configuration
+directory (`~/.config/cmarkbrowser` on Linux). Nothing is moved: a folder that
+already has the files keeps using them. Both are plain Markdown that you can
+read, edit and keep under version control.
 
 ## Links that are not pages
 

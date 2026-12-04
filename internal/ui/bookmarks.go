@@ -13,16 +13,17 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/rsdoiel/cmarkbrowser/internal/bookmarks"
 	"github.com/rsdoiel/cmarkbrowser/internal/browse"
+	"github.com/rsdoiel/cmarkbrowser/internal/config"
 )
 
-// defaultBookmarks is the bookmarks file when none is named: in the working
-// directory, so there is no settings file anywhere else.
+// defaultBookmarks is the name of the bookmarks file when none is configured.
 const defaultBookmarks = "bookmarks.md"
 
 /** WithBookmarks sets the Markdown file that m adds to and B opens.
  *
  * Parameters:
- *   path (string) — the bookmarks file; "" means bookmarks.md in the working directory
+ *   path (string) — the bookmarks file; "" means bookmarks.md in the working
+ *     directory when there is one, else in the configuration directory
  *
  * Returns:
  *   Model — the same browser with the file set
@@ -51,10 +52,7 @@ func (m Model) WithLocalStart() Model {
 }
 
 func (m Model) bookmarksFile() string {
-	if m.bmPath == "" {
-		return defaultBookmarks
-	}
-	return m.bmPath
+	return config.File(m.bmPath, defaultBookmarks)
 }
 
 // isFileAddr reports whether addr is a file: address.
@@ -135,8 +133,9 @@ func (m Model) mark() Model {
 		return m
 	}
 	title := m.view.Page.Title()
-	added, err := bookmarks.Add(m.bookmarksFile(), title, addr, time.Now())
-	m.log.Event("bookmark", "url", addr, "file", m.bookmarksFile(), "added", added, "err", err)
+	file := m.bookmarksFile()
+	added, err := addBookmark(file, title, addr)
+	m.log.Event("bookmark", "url", addr, "file", file, "added", added, "err", err)
 	switch {
 	case errors.Is(err, bookmarks.ErrNotWeb):
 		m.status = "only web pages can be bookmarked"
@@ -148,7 +147,16 @@ func (m Model) mark() Model {
 		if title == "" {
 			title = addr
 		}
-		m.status = "bookmarked: " + title + "  (" + filepath.Base(m.bookmarksFile()) + ")"
+		m.status = "bookmarked: " + title + "  (" + filepath.Base(file) + ")"
 	}
 	return m
+}
+
+// addBookmark adds to the bookmarks file, making the configuration directory
+// first when the file is kept there.
+func addBookmark(file, title, addr string) (bool, error) {
+	if err := config.MakeParent(file); err != nil {
+		return false, err
+	}
+	return bookmarks.Add(file, title, addr, time.Now())
 }

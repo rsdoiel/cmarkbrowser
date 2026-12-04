@@ -218,7 +218,7 @@ func TestHistoryKeyNamesTheStartPage(t *testing.T) {
 func TestNoHistoryYetNamesTheFile(t *testing.T) {
 	writeConfig(t, "")
 	t.Chdir(t.TempDir())
-	if code, _, errs := run("open"); code != ExitUsage || !strings.Contains(errs, "no history yet in history.md") {
+	if code, _, errs := run("open"); code != ExitUsage || !strings.Contains(errs, "no history yet in ") || !strings.Contains(errs, "history.md") {
 		t.Errorf("exit %d (%s)", code, errs)
 	}
 }

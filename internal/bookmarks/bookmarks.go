@@ -1,8 +1,8 @@
 // Package bookmarks keeps a reading list as a Markdown file: one list item per
-// page, a link and the date it was added. The file is plain text you can read
-// in the browser itself, edit by hand and keep under version control; nothing
-// else is stored anywhere. Existing text in the file is never rewritten, only
-// added to.
+// page, a link and the date it was added, with nested lists as folders. The file
+// is plain text you can read in the browser itself, edit by hand and keep under
+// version control. Add only appends to it; Document.Apply changes the lines of
+// the bookmarks it is told to and no others.
 package bookmarks
 
 import (
@@ -41,11 +41,10 @@ const heading = "# Bookmarks\n\n"
  *   added, err := bookmarks.Add("bookmarks.md", "A Page", "https://x.org/a", time.Now())
  */
 func Add(path, title, address string, now time.Time) (bool, error) {
-	u, err := url.Parse(strings.TrimSpace(address))
-	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-		return false, fmt.Errorf("%w: %q", ErrNotWeb, address)
+	address, err := Normalize(address)
+	if err != nil {
+		return false, err
 	}
-	address = u.String()
 	label := strings.Join(strings.Fields(title), " ")
 	if label == "" {
 		label = address

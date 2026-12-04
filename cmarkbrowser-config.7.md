@@ -28,11 +28,13 @@ db
       db: ~/.local/share/cmarkfind/corpus.db
 
 bookmarks
-: The Markdown file m adds to and B opens (default bookmarks.md).
+: The Markdown file m adds to and B opens. The default is bookmarks.md in the
+  working directory when there is one, else in the configuration directory.
 
 history
 : The Markdown file visited pages are recorded in, and the start page when no
-  URL is given, or off for none (default history.md).
+  URL is given, or off for none. The default is history.md in the working
+  directory when there is one, else in the configuration directory.
 
 style
 : The glamour style: dark (default), light, notty or ascii. dump -style

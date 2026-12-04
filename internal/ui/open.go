@@ -8,6 +8,7 @@ import (
 	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/rsdoiel/cmarkbrowser/internal/config"
 	"github.com/rsdoiel/cmarkbrowser/internal/history"
 )
 
@@ -111,7 +112,11 @@ func (m Model) record() Model {
 	if isFileAddr(addr) || isCorpusAddr(addr) {
 		return m
 	}
-	if err := history.Record(m.histPath, m.view.Page.Title(), addr, time.Now()); err != nil {
+	err := config.MakeParent(m.histPath)
+	if err == nil {
+		err = history.Record(m.histPath, m.view.Page.Title(), addr, time.Now())
+	}
+	if err != nil {
 		m.log.Event("history", "ok", false, "err", err)
 		m.status = "history: " + err.Error()
 		return m
@@ -123,7 +128,7 @@ func (m Model) record() Model {
 // openHistory shows the history file as a page.
 func (m Model) openHistory() (tea.Model, tea.Cmd) {
 	if m.histPath == "" {
-		m.status = "no history file; start with -history FILE to keep one"
+		m.status = "history is off; the history key of the configuration file turns it on"
 		return m, nil
 	}
 	if _, err := os.Stat(m.histPath); err != nil {

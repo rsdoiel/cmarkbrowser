@@ -165,16 +165,26 @@ file, else <code>CMARKFIND_DB</code>, else cmarkfind’s own default.
 turns the index off. Build a big site, or keep one up to date, with the
 <code>cmarkfind</code> program.</p>
 <h2 id="history-and-bookmarks">History and bookmarks</h2>
-<p>Every web page you visit is added to <code>history.md</code> in the
-folder you started in, newest first, and <code>H</code> opens it as a
-page: click back to where you left off. Start cmarkbrowser with no
-address and it opens the history. <code>history: off</code> in the
-configuration file records nothing, and <code>history: FILE</code> uses
-another file.</p>
+<p>Every web page you visit is added to <code>history.md</code>, newest
+first, and <code>H</code> opens it as a page: click back to where you
+left off. Start cmarkbrowser with no address and it opens the history.
+<code>history: off</code> in the configuration file records nothing, and
+<code>history: FILE</code> uses another file.</p>
 <p>Press <code>m</code> to add the page you are reading to
-<code>bookmarks.md</code>, and <code>B</code> to open it. Both files are
-plain Markdown that you can read, edit and keep under version
+<code>bookmarks.md</code>, and <code>B</code> to open it.</p>
+<p>Each of the two files is the one the configuration file names, else
+the one in the folder you start in, if it is there, else the one in the
+configuration directory (<code>~/.config/cmarkbrowser</code> on Linux).
+Nothing is moved: a folder that already has the files keeps using them.
+Both are plain Markdown that you can read, edit and keep under version
 control.</p>
+<p>To keep your bookmarks and BonBon’s the same, quit BonBon and run
+<code>cmarkbrowser sync-bookmarks</code>. It lists every change to each
+file and asks once before writing; both files are backed up.
+<code>cmarkbrowser help bookmarks</code> says how the two are compared.
+In the browser, <strong>Sync Bookmarks with BonBon</strong> in the File
+menu does the same, and <strong>Build Bookmarks Index Set</strong>
+beside it makes the text of your bookmarked pages searchable.</p>
 <h2 id="links-that-are-not-pages">Links that are not pages</h2>
 <ul>
 <li>A link to an HTML page with a Markdown copy opens the copy.</li>
@@ -223,16 +233,19 @@ numbered list of its links to standard output, and
 <pre class="shell"><code>cmarkbrowser dump -style notty https://rsdoiel.github.io/blog/index.md | less</code></pre>
 <h2 id="configuration">Configuration</h2>
 <p>If <code>~/.config/cmarkbrowser/cmarkbrowser.yaml</code> exists
-(<code>$XDG_CONFIG_HOME</code> is used when set) cmarkbrowser reads it
-before it fetches anything. It holds these settings, all optional:
+(<code>$XDG_CONFIG_HOME</code> is used when set; on macOS the folder is
+<code>~/Library/Application Support/cmarkbrowser</code>, on Windows
+<code>%AppData%\cmarkbrowser</code>) cmarkbrowser reads it before it
+fetches anything. It holds these settings, all optional:
 <code>user-agent</code> is the User-Agent sent with every request,
 <code>cmarkbrowser/VERSION</code> unless you name another;
 <code>db</code> is the cmarkfind index file that <code>S</code> and
 <code>F</code> use, or <code>off</code>; <code>bookmarks</code> and
 <code>history</code> name the Markdown files for <code>m</code> and
 <code>B</code> and for the history, and <code>history: off</code>
-records nothing; <code>style</code> (dark, light, notty or ascii) and
-<code>width</code> are the defaults of <code>dump</code>:</p>
+records nothing; <code>bonbon-bookmarks</code> is BonBon’s file for
+<code>sync-bookmarks</code>; <code>style</code> (dark, light, notty or
+ascii) and <code>width</code> are the defaults of <code>dump</code>:</p>
 <div class="sourceCode" id="cb4"><pre
 class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">user-agent</span><span class="kw">:</span><span class="at"> cmarkbrowser/0.0.4 (+https://example.org/about)</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">db</span><span class="kw">:</span><span class="at"> ~/.local/share/cmarkfind/corpus.db</span></span></code></pre></div>
@@ -263,17 +276,28 @@ class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="
 </tr>
 <tr>
 <td>65</td>
-<td>The page is not text, or its front matter is not valid; or the index
+<td><code>sync-bookmarks</code> cannot read a file or change it safely;
+or the page is not text, or its front matter is not valid; or the index
 file is not an index file or is newer than this program reads.</td>
 </tr>
 <tr>
 <td>66</td>
-<td>The page, path or index.md is not there, or <code>find</code> has no
-index to read.</td>
+<td>A file <code>sync-bookmarks</code> needs is not there; or the page,
+path or index.md is not there, or <code>find</code> has no index to
+read.</td>
 </tr>
 <tr>
 <td>69</td>
 <td>The server cannot be reached.</td>
+</tr>
+<tr>
+<td>74</td>
+<td><code>sync-bookmarks</code> could not write.</td>
+</tr>
+<tr>
+<td>75</td>
+<td><code>sync-bookmarks</code> found BonBon running, or a file changed
+after the preview; or the index file is locked.</td>
 </tr>
 <tr>
 <td>77</td>

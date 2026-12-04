@@ -300,8 +300,10 @@ printed and nothing is written.
 In the bookmarks file a list item that starts with a web link is a bookmark,
 and a list item that is not one, with bookmarks nested under it, is a folder.
 Headings make no folders. Other text is left as written. Deleting a bookmark
-removes its line, or only the link when the line says more; a list nested under
-it moves up a level. In BonBon a headline with sub-heads is a folder.
+removes its line, or only the link when the line says more; a list nested
+under it moves up a level. BonBon's file is an OPML outline that can be nested
+as deeply as you like; a headline with sub-heads, a folder in BonBon's menu,
+arrives as a nested list under an item with its text. A flat list stays flat.
 
 A bookmark is known by its folder and address, and only its title is edited.
 The first sync combines the two files and deletes nothing, and so does the

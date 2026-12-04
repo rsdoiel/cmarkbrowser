@@ -32,6 +32,7 @@ reference</h1>
 <p>cmarkbrowser [open] [URL|PATH]</p>
 <p>cmarkbrowser dump [-style NAME] [-width N] URL|PATH</p>
 <p>cmarkbrowser find QUERY</p>
+<p>cmarkbrowser sync-bookmarks</p>
 <p>cmarkbrowser help [TOPIC]</p>
 <p>cmarkbrowser version</p>
 <p>cmarkbrowser license</p>
@@ -67,13 +68,17 @@ screen wrapped it, and a match never runs from one paragraph into the
 next. / then Enter on an empty prompt repeats the last search. A search
 belongs to the page it was run on.</p>
 <p>m adds the page being shown to a bookmarks file and B opens it. The
-file is ordinary Markdown (bookmarks.md in the working directory, or the
-file named by the bookmarks key of the configuration file): a list with
-a link and the date for each page, created with a “# Bookmarks” heading
-when it is missing and never rewritten, only added to. A page already in
-it is not added twice. Open it with B, or give it as the argument, and
-follow its links like any page; b comes back to it. Edit it by hand if
-you like.</p>
+file is ordinary Markdown: the file named by the bookmarks key of the
+configuration file, else bookmarks.md in the working directory when
+there is one, else bookmarks.md in the configuration directory
+(~/.config/cmarkbrowser on Linux). It is a list with a link and the date
+for each page, created with a “# Bookmarks” heading when it is missing;
+m only adds to it, and a page already in it is not added twice. The
+sync-bookmarks verb, or Sync Bookmarks with BonBon in the File menu,
+keeps it and BonBon’s bookmarks the same; the File menu’s Build
+Bookmarks Index Set makes the pages it links to searchable. Open it with
+B, or give it as the argument, and follow its links like any page; b
+comes back to it. Edit it by hand if you like.</p>
 <p>S replaces the footer with a search prompt; Tab cycles the targets
 Page, Search Index Set, Search All Index Sets and Service, Enter runs
 the query and Esc abandons it. Only Service sends the words you type to
@@ -93,11 +98,12 @@ https://; a bare host name such as example.org/a.md gets https://. A
 file name is refused: typed addresses are for the web, and local files
 are opened only from the command line and through B and H. The page
 joins the session history, so b comes back.</p>
-<p>Every page shown is recorded in a history file, history.md in the
-working directory (or the file named by the history key of the
-configuration file), newest first: a list with a link and the date and
-time, and an address visited again moves to the top. The list keeps the
-500 latest. H opens it as a page, and with no URL on the command line
+<p>Every page shown is recorded in a history file: the file named by the
+history key of the configuration file, else history.md in the working
+directory when there is one, else history.md in the configuration
+directory. It is newest first: a list with a link and the date and time,
+and an address visited again moves to the top. The list keeps the 500
+latest. H opens it as a page, and with no URL on the command line
 cmarkbrowser starts from it, so you can click to where you left off. The
 file is rewritten by cmarkbrowser; keep notes elsewhere. history: off
 records nothing; dump never records. The session history (b and f) is
@@ -176,6 +182,14 @@ Search the index and print the results page’s Markdown on standard
 output, with no browser. Exit 0 with matches, 1 with none, 66 when there
 is no index, 65 when the file is not an index or has a newer schema.
 </dd>
+<dt>sync-bookmarks</dt>
+<dd>
+Synchronize the bookmarks file with BonBon’s. A preview lists every
+change to each file and one question applies them all; the default is
+no. Quit BonBon first when its file needs a change. With no terminal the
+preview is printed and nothing is written. See
+cmarkbrowser-bookmarks(7).
+</dd>
 <dt>-db FILE</dt>
 <dd>
 The cmarkfind index file S and F use, and find searches. -db off turns
@@ -194,9 +208,10 @@ page opened as it did, and to send a session to someone who can read it.
 </dl>
 <h2 id="configuration">CONFIGURATION</h2>
 <p>If ~/.config/cmarkbrowser/cmarkbrowser.yaml exists ($XDG_CONFIG_HOME
-is used when set) it is read before anything is fetched. A missing file
-is fine; a file that is there and wrong is an error (exit 78). Settings
-so far:</p>
+is used when set; on macOS the folder is ~/Library/Application
+Support/cmarkbrowser, on Windows %AppData%) it is read before anything
+is fetched. A missing file is fine; a file that is there and wrong is an
+error (exit 78). Settings so far:</p>
 <dl>
 <dt>user-agent</dt>
 <dd>
@@ -211,13 +226,22 @@ The cmarkfind index file for S, F and find, or off for none. Example:
 </dd>
 <dt>bookmarks</dt>
 <dd>
-The Markdown file m adds to and B opens (default bookmarks.md).
+The Markdown file m adds to and B opens. The default is bookmarks.md in
+the working directory when there is one, else in the configuration
+directory.
+</dd>
+<dt>bonbon-bookmarks</dt>
+<dd>
+BonBon’s bookmarks file, for sync-bookmarks. The default is
+BonBon/bookmarks.opml under the system’s configuration directory
+(~/.config/BonBon on Linux).
 </dd>
 <dt>history</dt>
 <dd>
 The Markdown file visited pages are recorded in, newest first, and the
 start page when no URL is given; H opens it. off records nothing. The
-default is history.md in the working directory.
+default is history.md in the working directory when there is one, else
+in the configuration directory.
 </dd>
 <dt>style</dt>
 <dd>
@@ -246,14 +270,16 @@ Bad command line.
 </dd>
 <dt>65</dt>
 <dd>
-The page is not Markdown (and not HTML), its front matter is not valid,
-or the file named is not text; or the index file is not an index file or
-is newer than this program reads.
+sync-bookmarks cannot read a file, or cannot change it without losing
+something. Or: the page is not Markdown (and not HTML), its front matter
+is not valid, or the file named is not text; or the index file is not an
+index file or is newer than this program reads.
 </dd>
 <dt>66</dt>
 <dd>
-The page is not there (404 or 410), the path named does not exist, the
-directory named has no index.md, or find has no index to read.
+A file sync-bookmarks needs is not there. Or: the page is not there (404
+or 410), the path named does not exist, the directory named has no
+index.md, or find has no index to read.
 </dd>
 <dt>69</dt>
 <dd>
@@ -267,9 +293,15 @@ A bug.
 <dd>
 The -debug file cannot be created.
 </dd>
+<dt>74</dt>
+<dd>
+sync-bookmarks could not write.
+</dd>
 <dt>75</dt>
 <dd>
-The index file is locked by another program; try again.
+The index file is locked by another program; try again. For
+sync-bookmarks: BonBon is running and its file needs a change, or a file
+changed after the preview.
 </dd>
 <dt>77</dt>
 <dd>

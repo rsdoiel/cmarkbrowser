@@ -36,6 +36,19 @@ reader.
 - **No search server or live reload.** `urlSearch` and `urlUpdateSocket` in
   `bonbon.json` need a server program, and cmarkbrowser uses neither yet.
 
+## Bookmarks
+
+The bookmarks file of cmarkbrowser is a Markdown file: a list of links, each
+followed by the date it was added. BonBon keeps its bookmarks in an OPML
+outline, `bookmarks.opml`, where headlines can be nested as deeply as you like;
+BonBon shows a headline with sub-heads as a folder. `cmarkbrowser
+sync-bookmarks`, or Sync Bookmarks with BonBon in the File menu, keeps the two
+the same. A flat list stays flat. Nested headlines arrive as a nested list,
+under an item that carries the headline's text, and a nested list in your file
+becomes nested headlines. Quit BonBon first: it writes its whole file from
+memory. The [User Manual](user_manual.md) has more, and so does
+`cmarkbrowser help bookmarks`.
+
 ## How this documentation is published for both
 
 The pages here are written once, in Markdown. The build makes:

@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<opml version="2.0">
+	<head>
+		<title>Bookmarks</title>
+		<dateCreated>Sun, 22 Nov 2026 03:37:43 GMT</dateCreated>
+		<dateModified>Tue, 01 Dec 2026 15:16:58 GMT</dateModified>
+		<expansionState>13</expansionState>
+		<lastCursor>0</lastCursor>
+		</head>
+	<body>
+		<outline text="Hi, I’m Jonathan Desrosiers!" url="https://jonathandesrosiers.com/index.md" type="bookmark" icon="bookmark" created="Tue, 01 Dec 2026 15:16:53 GMT"/>
+		<outline text="Manton Reece" url="https://feedread.bonbonweb.org/?url=https://manton.org/feed.xml" type="bookmark" icon="bookmark" created="Sun, 29 Nov 2026 19:13:56 GMT"/>
+		<outline text="Scott's WordLand" url="https://wordland.shanson.de/" type="bookmark" icon="bookmark" created="Sat, 28 Nov 2026 00:10:27 GMT"/>
+		<outline text="Joseph Fieber" url="https://josephfieber.com/" type="bookmark" icon="bookmark" created="Sat, 28 Nov 2026 00:09:14 GMT"/>
+		<outline text="allerleidabei" url="https://www.allerleidabei.de/index.md" type="bookmark" icon="bookmark" created="Sat, 28 Nov 2026 00:08:32 GMT"/>
+		<outline text="Chris Brooks" url="https://chrisbrooks.org/markdown/index.md" type="bookmark" icon="bookmark" created="Sat, 28 Nov 2026 00:07:06 GMT"/>
+		<outline text="Frank McPherson" url="https://shared.frankmcpherson.net/markdown/Daynotes.md" type="bookmark" icon="bookmark" created="Sat, 28 Nov 2026 00:06:24 GMT"/>
+		<outline text="Scripting News" url="https://dave.writersweb.org/scripting/" type="bookmark" icon="bookmark" created="Wed, 25 Nov 2026 07:33:32 GMT"/>
+		<outline text="Robert's Ramblings" url="https://rsdoiel.github.io/index.md" type="bookmark" icon="bookmark" created="Mon, 23 Nov 2026 04:28:30 GMT"/>
+		<outline text="Docs" url="https://github.com/scripting/bonBon/tree/main/docs" type="bookmark" icon="bookmark" created="Sun, 22 Nov 2026 03:37:43 GMT"/>
+		<outline text="Support" url="https://github.com/scripting/bonBon/issues" type="bookmark" icon="bookmark" created="Sun, 22 Nov 2026 03:37:43 GMT"/>
+		<outline text="Dave's Writers Web" url="https://dave.writersweb.org/" type="bookmark" icon="bookmark" created="Sun, 22 Nov 2026 03:37:43 GMT"/>
+		<outline text="Bookmarks bar" created="Sun, 22 Nov 2026 03:37:43 GMT">
+			<outline text="Home" url="http://tortuga.local/index.md" type="bookmark" icon="bookmark" created="Sat, 28 Nov 2026 06:42:33 GMT"/>
+			<outline text="Scripting News" url="https://dave.writersweb.org/scripting/" type="bookmark" icon="bookmark" created="Sun, 29 Nov 2026 19:10:24 GMT"/>
+			<outline text="My Antenna" url="https://rsdoiel.github.io/antenna/index.md" type="bookmark" icon="bookmark" created="Sat, 28 Nov 2026 06:40:55 GMT"/>
+			</outline>
+		</body>
+	</opml>

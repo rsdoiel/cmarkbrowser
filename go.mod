@@ -9,6 +9,7 @@ require (
 	github.com/rsdoiel/cmarkfind v0.0.4-0.20261203215204-fceec9870af4
 	github.com/rsdoiel/frontmatter v0.0.1
 	github.com/rsdoiel/markdownweb v0.0.11
+	github.com/rsdoiel/opml v0.0.12
 	github.com/yuin/goldmark v1.8.7
 	golang.org/x/term v0.43.0
 	gopkg.in/yaml.v3 v3.0.1
@@ -41,7 +42,6 @@ require (
 	github.com/ncruces/go-strftime v1.0.0 // indirect
 	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect
-	github.com/rsdoiel/opml v0.0.12 // indirect
 	github.com/temoto/robotstxt v1.1.2 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
 	github.com/xo/terminfo v1.0.0 // indirect

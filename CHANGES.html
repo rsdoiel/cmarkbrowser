@@ -41,6 +41,9 @@ and deletions, after a preview and one question. Quit BonBon first. Both
 files are backed up. A new configuration key,
 <code>bonbon-bookmarks</code>, names BonBon’s file. New exit status 74:
 a write failed. See <code>cmarkbrowser help bookmarks</code>.</li>
+<li>Sync works with the file BonBon saves when nothing in its bookmarks
+outline is expanded. It was refused as losing part of the file, because
+of an empty <code>&lt;expansionState&gt;</code>.</li>
 <li>Sync is safer when BonBon is open. On macOS a running BonBon is now
 found, so a sync that would change its file writes nothing. When BonBon
 has saved over the last sync, what is gone is listed and you choose to

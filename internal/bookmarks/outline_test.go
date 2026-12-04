@@ -141,3 +141,42 @@ func TestTheAuthorsOutline(t *testing.T) {
 		t.Errorf("%v", err)
 	}
 }
+
+// BonBon writes an empty <expansionState> when nothing is expanded, and the
+// OPML library leaves it out. An empty head element holds nothing to lose.
+func TestAnEmptyHeadElementDoesNotStopAnEdit(t *testing.T) {
+	file := func(head string) []byte {
+		return []byte(`<?xml version="1.0"?>
+<opml version="2.0">
+	<head>
+		<title>Bookmarks</title>
+		` + head + `
+		<lastCursor>0</lastCursor>
+		</head>
+	<body>
+		<outline text="A" url="https://a.example/" type="bookmark"/>
+		</body>
+	</opml>
+`)
+	}
+	for _, head := range []string{`<expansionState></expansionState>`, "<expansionState> </expansionState>", `<expansionState/>`, `<ownerName></ownerName>`} {
+		o, err := ReadOutline(file(head))
+		if err != nil {
+			t.Fatal(err)
+		}
+		out, err := o.Apply(Changes{Add: []Entry{{Title: "B", Address: "https://b.example/"}}})
+		if err != nil || !strings.Contains(string(out), "b.example") {
+			t.Errorf("%s: %v\n%s", head, err, out)
+		}
+	}
+	// what holds something is still never lost
+	for _, head := range []string{`<mine>kept</mine>`, `<mine flag="x"></mine>`, `<mine><inner/></mine>`} {
+		o, err := ReadOutline(file(head))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := o.Apply(Changes{Add: []Entry{{Title: "B", Address: "https://b.example/"}}}); err == nil {
+			t.Errorf("%s: lost without a word", head)
+		}
+	}
+}

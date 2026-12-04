@@ -307,12 +307,14 @@ func (o *Outline) lossless() error {
 }
 
 // canonical is what an OPML file holds, whatever the layout and the order of
-// attributes and head elements, with <lastCursor> left out (DR-0008, item 20,
-// as relaxed 2026-12-03). It also says whether there is a body.
+// attributes and head elements, with <lastCursor> and empty head elements left
+// out (DR-0008, item 20, as relaxed 2026-12-03 and 2026-12-04). It also says
+// whether there is a body.
 func canonical(src []byte) (string, bool, error) {
 	type element struct {
-		name, text string
-		kids       []string
+		local, name, text string
+		attrs             int
+		kids              []string
 	}
 	dec := xml.NewDecoder(bytes.NewReader(src))
 	stack := []*element{{}}
@@ -338,13 +340,18 @@ func canonical(src []byte) (string, bool, error) {
 				attrs = append(attrs, fmt.Sprintf("%q %q=%q", a.Name.Space, a.Name.Local, a.Value))
 			}
 			slices.Sort(attrs)
-			stack = append(stack, &element{name: fmt.Sprintf("%q %q %s", t.Name.Space, t.Name.Local, attrs)})
+			stack = append(stack, &element{local: t.Name.Local, attrs: len(attrs), name: fmt.Sprintf("%q %q %s", t.Name.Space, t.Name.Local, attrs)})
 		case xml.CharData:
 			stack[len(stack)-1].text += string(t)
 		case xml.EndElement:
 			e := stack[len(stack)-1]
 			stack = stack[:len(stack)-1]
 			if t.Name.Local == "lastCursor" && len(stack) == 3 {
+				continue
+			}
+			// BonBon writes <expansionState></expansionState> when nothing
+			// is expanded, and the library leaves it out.
+			if len(stack) == 3 && stack[2].local == "head" && e.attrs == 0 && len(e.kids) == 0 && strings.TrimSpace(e.text) == "" {
 				continue
 			}
 			// outlines keep their order; other elements may move

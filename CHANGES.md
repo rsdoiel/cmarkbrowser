@@ -8,6 +8,7 @@ continues, the development status becomes WIP.
 
 - Two new File menu rows. **Sync Bookmarks with BonBon** shows the preview in place of the page; `y` applies it. **Build Bookmarks Index Set** builds the index set `bookmarks` from the pages the bookmarks file links to, in the background.
 - **`cmarkbrowser sync-bookmarks`** synchronizes the bookmarks file with BonBon's `bookmarks.opml` in both directions: additions, new titles and deletions, after a preview and one question. Quit BonBon first. Both files are backed up. A new configuration key, `bonbon-bookmarks`, names BonBon's file. New exit status 74: a write failed. See `cmarkbrowser help bookmarks`.
+- Sync works with the file BonBon saves when nothing in its bookmarks outline is expanded. It was refused as losing part of the file, because of an empty `<expansionState>`.
 - Sync is safer when BonBon is open. On macOS a running BonBon is now found, so a sync that would change its file writes nothing. When BonBon has saved over the last sync, what is gone is listed and you choose to restore or delete it before any change is listed.
 - **m** bookmarks a Markdown page with no front matter title under its first heading, not its address.
 - The open menu ends in a line across the window, so the lines of the page under it, such as the entries of the history page, no longer look like menu rows.

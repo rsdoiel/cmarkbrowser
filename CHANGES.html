@@ -41,6 +41,12 @@ and deletions, after a preview and one question. Quit BonBon first. Both
 files are backed up. A new configuration key,
 <code>bonbon-bookmarks</code>, names BonBon’s file. New exit status 74:
 a write failed. See <code>cmarkbrowser help bookmarks</code>.</li>
+<li>Sync is safer when BonBon is open. On macOS a running BonBon is now
+found, so a sync that would change its file writes nothing. When BonBon
+has saved over the last sync, what is gone is listed and you choose to
+restore or delete it before any change is listed.</li>
+<li><strong>m</strong> bookmarks a Markdown page with no front matter
+title under its first heading, not its address.</li>
 <li>The open menu ends in a line across the window, so the lines of the
 page under it, such as the entries of the history page, no longer look
 like menu rows.</li>

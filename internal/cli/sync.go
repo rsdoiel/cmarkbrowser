@@ -40,7 +40,12 @@ func runSync(cfg config.Config, stdout, stderr io.Writer) int {
 	if err != nil {
 		return fail(stderr, err)
 	}
-	fmt.Fprint(stdout, s.Preview(plan))
+	asking := plan.Overwritten && len(plan.Changes) > 0
+	if asking {
+		fmt.Fprint(stdout, s.SavedOver())
+	} else {
+		fmt.Fprint(stdout, s.Preview(plan))
+	}
 	if len(plan.Changes) == 0 {
 		// What both hold is remembered, so that a later removal is a deletion.
 		if interactive(stdout) {
@@ -65,17 +70,17 @@ func runSync(cfg config.Config, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, "Nothing was changed.")
 		return ExitOK
 	}
-	if plan.Overwritten {
-		switch ask("Restore what is gone, delete it from the bookmarks file too, or cancel? [r/d/C]") {
+	if asking {
+		switch ask("Restore what is gone (r), delete it from the bookmarks file too (d), or cancel? [r/d/C]") {
 		case "r", "restore":
 			if plan, err = s.Compare(now, true); err != nil {
 				return fail(stderr, err)
 			}
-			fmt.Fprintf(stdout, "\n%s", s.Preview(plan))
 		case "d", "delete":
 		default:
 			return declined()
 		}
+		fmt.Fprintf(stdout, "\n%s", s.Preview(plan))
 	}
 	question := "Apply these changes? [y/N]"
 	if _, bonbon := s.Changed(plan); bonbon {

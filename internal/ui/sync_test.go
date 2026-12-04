@@ -129,7 +129,10 @@ func TestSyncAfterBonBonSavedOverInTheBrowser(t *testing.T) {
 		m, _ = pk(t, m, ":", "c", "y")
 		os.WriteFile(bb, []byte(bonbonB), 0o600)
 		m, _ = pk(t, m, ":", "c")
-		wantScreen(t, m, "saved over", "r restore")
+		wantScreen(t, m, "saved over", "r restore", "Gone from BonBon", "https://a.example/")
+		if strings.Contains(screen(m), "Changes to") {
+			t.Errorf("changes listed before the answer:\n%s", screen(m))
+		}
 		m, _ = pk(t, m, "y") // not an answer to this question
 		if text(bb) != bonbonB {
 			t.Fatal("y answered the question")
@@ -274,5 +277,22 @@ func TestABuildThatReadsNothingSaysSo(t *testing.T) {
 	m, _ = pk(t, m, ":", "i")
 	if !strings.Contains(m.status, "no web links") || !strings.Contains(m.status, "removed") {
 		t.Errorf("%q", m.status)
+	}
+}
+
+func TestAPageWithNoTitleIsBookmarkedByItsFirstHeading(t *testing.T) {
+	cleanHome(t)
+	srv := bookmarkSite(t, "")
+	os.WriteFile("bookmarks.md", []byte("# Bookmarks\n"), 0o644)
+	m := openDefault(t, srv.URL+"/other.md", func(m Model) Model { return m })
+	m, _ = pk(t, m, "m")
+	if got := text("bookmarks.md"); !strings.Contains(got, "- [Other page]("+srv.URL+"/other.md)") {
+		t.Errorf("%s\n%s", got, m.status)
+	}
+	// front matter still wins
+	g := openDefault(t, srv.URL+"/page.md", func(m Model) Model { return m })
+	pk(t, g, "m")
+	if got := text("bookmarks.md"); !strings.Contains(got, "- [A Good Page](") {
+		t.Errorf("%s", got)
 	}
 }

@@ -56,17 +56,19 @@ both titles changed, BonBon's is taken; a new title wins over a deletion; a
 move is a deletion and an addition. A second copy of an address in one folder
 is not copied, and deleting the address on the other side removes every copy.
 When all that the last sync added to BonBon is gone, BonBon probably saved over
-it, and you are asked to restore, delete or cancel.
+it. What is gone is listed and you are asked to restore it, delete it from the
+bookmarks file too, or cancel; the changes are listed after you choose.
+Restoring adds it to BonBon's file again.
 
 BonBon writes its whole file from memory, so quit it first. If it is found
-running and its file needs a change, nothing is written. Where cmarkbrowser
-cannot tell (so far: everywhere but Linux) the question asks you. Both files
-are read again before writing, each changed one is backed up and replaced, and
-if BonBon's cannot be written the bookmarks file is put back. Writing BonBon's
-file drops its saved cursor position; if anything else in it would be lost,
-nothing is changed. The memory of each sync and the last 10 backups of each
-file are in the sync folder of the configuration directory, readable only by
-you. A bookmarks file emptied since the last sync stops it.
+running and its file needs a change, nothing is written. It looks on Linux and
+macOS; where it cannot tell, such as on Windows, the question asks you. Both
+files are read again before writing, each changed one is backed up and
+replaced, and if BonBon's cannot be written the bookmarks file is put back.
+Writing BonBon's file drops its saved cursor position; if anything else in it
+would be lost, nothing is changed. The memory of each sync and the last 10
+backups of each file are in the sync folder of the configuration directory,
+readable only by you. A bookmarks file emptied since the last sync stops it.
 
 In the browser the File menu's Sync Bookmarks with BonBon does the same: the
 preview takes the page's place, y applies it, n or Esc closes it with nothing

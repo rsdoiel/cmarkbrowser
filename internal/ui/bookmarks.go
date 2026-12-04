@@ -132,7 +132,7 @@ func (m Model) mark() Model {
 		m.status = "a local file is not bookmarked"
 		return m
 	}
-	title := m.view.Page.Title()
+	title := m.view.Title()
 	file := m.bookmarksFile()
 	added, err := addBookmark(file, title, addr)
 	m.log.Event("bookmark", "url", addr, "file", file, "added", added, "err", err)

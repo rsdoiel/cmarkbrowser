@@ -2,11 +2,14 @@ package bbsync
 
 import (
 	"bytes"
+	"context"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // State says whether BonBon runs.
@@ -19,8 +22,8 @@ const (
 	Unknown
 )
 
-/** Detect says whether BonBon runs on this machine. It can tell on Linux; on
- * other systems, not yet checked, the answer is Unknown.
+/** Detect says whether BonBon runs on this machine. It can tell on Linux and
+ * macOS; on other systems, not yet checked, the answer is Unknown.
  *
  * Returns:
  *   State — Running, NotRunning or Unknown
@@ -29,10 +32,13 @@ const (
  *   if bbsync.Detect() == bbsync.Running { ... }
  */
 func Detect() State {
-	if runtime.GOOS != "linux" {
-		return Unknown
+	switch runtime.GOOS {
+	case "linux":
+		return find("/proc")
+	case "darwin":
+		return findPS(ps())
 	}
-	return find("/proc")
+	return Unknown
 }
 
 // find looks for BonBon among the processes listed under proc. The packaged
@@ -72,4 +78,38 @@ func find(proc string) State {
 		return Unknown
 	}
 	return state
+}
+
+// findPS looks for BonBon in the program paths macOS's ps lists, one to a
+// line. The packaged program is named BonBon. Run from source it is Electron,
+// whose path does not say what it runs, so the answer stays open.
+func findPS(list []byte, err error) State {
+	if err != nil {
+		return Unknown
+	}
+	seen, state := false, NotRunning
+	for _, line := range strings.Split(string(list), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		seen = true
+		switch filepath.Base(line) {
+		case "BonBon":
+			return Running
+		case "Electron":
+			state = Unknown
+		}
+	}
+	if !seen {
+		return Unknown
+	}
+	return state
+}
+
+// ps lists the programs running on macOS.
+func ps() ([]byte, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	return exec.CommandContext(ctx, "/bin/ps", "-axww", "-o", "comm=").Output()
 }

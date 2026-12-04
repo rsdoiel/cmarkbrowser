@@ -75,6 +75,27 @@ func headingTexts(src string) []string {
 	return out
 }
 
+/** Title is the page's title: the one its front matter names, else the text of
+ * the first heading of a Markdown page.
+ *
+ * Returns:
+ *   string — the title, "" when the page has neither
+ *
+ * Example:
+ *   title := view.Title()
+ */
+func (v *View) Title() string {
+	if t := v.Page.Title(); t != "" || v.Page.Kind != "" {
+		return t
+	}
+	for _, h := range headingTexts(v.Clean) {
+		if h = strings.TrimSpace(h); h != "" {
+			return h
+		}
+	}
+	return ""
+}
+
 // plainHeading is a heading's text with its Markdown taken out: link markers,
 // links (their text stays), `*`, backticks and `_emphasis_`.
 func plainHeading(s string) string {

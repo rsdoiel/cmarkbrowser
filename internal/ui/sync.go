@@ -165,7 +165,13 @@ func (m Model) showsFile(path string) bool {
 func (m Model) syncText() string {
 	var out []string
 	w := max(m.w, 10)
-	for _, line := range strings.Split(strings.TrimRight(m.bs.session.Preview(m.bs.plan), "\n"), "\n") {
+	text := ""
+	if m.bs.overwrite { // no change is listed before the answer
+		text = m.bs.session.SavedOver()
+	} else {
+		text = m.bs.session.Preview(m.bs.plan)
+	}
+	for _, line := range strings.Split(strings.TrimRight(text, "\n"), "\n") {
 		r := []rune(line)
 		indent := min(len(r)-len([]rune(strings.TrimLeft(line, " "))), w/2)
 		for len(r) > w {

@@ -365,3 +365,51 @@ func TestFindingBonBon(t *testing.T) {
 		}
 	}
 }
+
+// ps -axo comm= on macOS gives each program's path.
+func TestFindingBonBonOnMacOS(t *testing.T) {
+	const app = "/private/var/folders/x/AppTranslocation/1/d/BonBon.app/Contents"
+	for _, c := range []struct {
+		name, list string
+		err        error
+		want       State
+	}{
+		{"nothing", "/sbin/launchd\n/bin/bash\n", nil, NotRunning},
+		{"the program", "/sbin/launchd\n" + app + "/MacOS/BonBon\n", nil, Running},
+		{"in Applications", "/Users/x/Applications/BonBon.app/Contents/MacOS/BonBon  \n", nil, Running},
+		{"from source", "/sbin/launchd\n/x/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron\n", nil, Unknown},
+		{"our own name is not it", "/Users/x/Laboratory/cmarkbrowser/bin/cmarkbrowser\n/x/NotBonBon\n", nil, NotRunning},
+		{"ps failed", "/sbin/launchd\n", errors.New("no ps"), Unknown},
+		{"an empty list", "\n", nil, Unknown},
+	} {
+		if got := findPS([]byte(c.list), c.err); got != c.want {
+			t.Errorf("%s: %v", c.name, got)
+		}
+	}
+}
+
+// Before the question about a save over, nothing is listed as a change.
+func TestSavedOverListsWhatIsGoneAndNoChanges(t *testing.T) {
+	p := pair(t)
+	if err := once(t, p); err != nil {
+		t.Fatal(err)
+	}
+	put(t, p.BonBon, opmlOf(bbB), 0o600)
+	s, err := Open(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := s.Compare(now, false)
+	if err != nil || !plan.Overwritten {
+		t.Fatal(plan, err)
+	}
+	got := s.SavedOver()
+	for _, w := range []string{p.Markdown, p.BonBon, "saved over", "Gone from BonBon's file", `"A"`, "https://a.example/", "r  restore", "d  delete", "before anything is written"} {
+		if !strings.Contains(got, w) {
+			t.Errorf("no %q in\n%s", w, got)
+		}
+	}
+	if strings.Contains(got, "Changes to") || strings.Contains(got, "  delete  \"") {
+		t.Errorf("changes listed:\n%s", got)
+	}
+}

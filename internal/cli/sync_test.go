@@ -175,6 +175,13 @@ func TestSyncAfterBonBonSavedOver(t *testing.T) {
 		os.WriteFile(bb, []byte(syncBB), 0o600)
 		terminal(t, answer, true)
 		code, out, errs := run("sync-bookmarks")
+		before, _, _ := strings.Cut(out, "[r/d/C]")
+		if !strings.Contains(before, "Gone from BonBon's file") || strings.Contains(before, "Changes to") {
+			t.Errorf("%q: before the question:\n%s", answer, before)
+		}
+		if (answer[0] == 'r' || answer[0] == 'd') && !strings.Contains(out[len(before):], "Changes to") {
+			t.Errorf("%q: no changes after the question:\n%s", answer, out)
+		}
 		if code != 0 || !strings.Contains(out, "saved over") || !check(content(md), content(bb)) {
 			t.Errorf("%q: %d %q %q\n%s", answer, code, out, errs, content(md))
 		}

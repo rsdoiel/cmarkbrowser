@@ -222,17 +222,7 @@ func safe(s string) string {
  */
 func (s *Session) Preview(p *bookmarks.Plan) string {
 	var sb strings.Builder
-	which := "a local file, not the default"
-	switch {
-	case s.fresh:
-		which = "the default file, to be made"
-	case s.pair.Default:
-		which = "the default file"
-	}
-	fmt.Fprintf(&sb, "Bookmarks file: %s (%s)\nBonBon's file:  %s\n", safe(s.pair.Markdown), which, safe(s.pair.BonBon))
-	if p.Overwritten {
-		sb.WriteString("\nEverything the last sync added to BonBon's file is gone: BonBon probably\nsaved over it.\n")
-	}
+	s.heading(&sb, p.Overwritten)
 	for _, side := range []struct {
 		side bookmarks.Side
 		head string
@@ -269,6 +259,51 @@ func (s *Session) Preview(p *bookmarks.Plan) string {
 			}
 		}
 	}
+	return sb.String()
+}
+
+// heading names the two files, and says when BonBon saved over the last sync.
+func (s *Session) heading(sb *strings.Builder, overwritten bool) {
+	which := "a local file, not the default"
+	switch {
+	case s.fresh:
+		which = "the default file, to be made"
+	case s.pair.Default:
+		which = "the default file"
+	}
+	fmt.Fprintf(sb, "Bookmarks file: %s (%s)\nBonBon's file:  %s\n", safe(s.pair.Markdown), which, safe(s.pair.BonBon))
+	if overwritten {
+		sb.WriteString("\nEverything the last sync added to BonBon's file is gone: BonBon probably\nsaved over it.\n")
+	}
+}
+
+/** SavedOver is what is shown before the question asked when BonBon saved over
+ * the last sync (DR-0008, item 12): the files, the bookmarks that are gone, and
+ * what each answer does. No change is listed until one is chosen, so that none
+ * reads as already proposed.
+ *
+ * Returns:
+ *   string — the text; for a plan with Overwritten set
+ *
+ * Example:
+ *   if plan.Overwritten { fmt.Print(s.SavedOver()) }
+ */
+func (s *Session) SavedOver() string {
+	var sb strings.Builder
+	s.heading(&sb, true)
+	sb.WriteString("\nGone from BonBon's file:\n")
+	if s.last != nil {
+		for _, k := range s.last.AddedToBonBon {
+			fmt.Fprintf(&sb, "  \"%s\"", safe(k.Title))
+			if len(k.Folder) > 0 {
+				fmt.Fprintf(&sb, " in %s", safe(strings.Join(k.Folder, " / ")))
+			}
+			fmt.Fprintf(&sb, "\n          %s\n", safe(k.Address))
+		}
+	}
+	sb.WriteString("\nr  restore: add them to BonBon's file again; they stay in the bookmarks file\n" +
+		"d  delete: take them out of the bookmarks file too\n" +
+		"Either way every change is listed before anything is written.\n")
 	return sb.String()
 }
 

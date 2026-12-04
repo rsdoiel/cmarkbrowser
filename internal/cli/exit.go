@@ -6,6 +6,8 @@ import (
 	"errors"
 	"io/fs"
 
+	"github.com/rsdoiel/cmarkbrowser/internal/bbsync"
+	"github.com/rsdoiel/cmarkbrowser/internal/bookmarks"
 	"github.com/rsdoiel/cmarkbrowser/internal/config"
 	"github.com/rsdoiel/cmarkfind/corpus"
 	"github.com/rsdoiel/markdownweb/page"
@@ -22,6 +24,7 @@ const (
 	ExitUnavailable  = 69
 	ExitInternal     = 70
 	ExitCantCreate   = 73
+	ExitIO           = 74
 	ExitTempFail     = 75
 	ExitNoPermission = 77
 	ExitConfig       = 78
@@ -41,7 +44,7 @@ var ErrCantCreate = errors.New("cannot create")
  *   err (error) — nil, or an error wrapping one of this package's sentinels
  *
  * Returns:
- *   int — 0 for nil, the class code (2, 65, 66, 69, 73, 77, 78), or ExitInternal for an unclassified error
+ *   int — 0 for nil, the class code (2, 65, 66, 69, 73, 74, 75, 77, 78), or ExitInternal for an unclassified error
  *
  * Example:
  *   cli.ExitCode(fmt.Errorf("%w: no URL", cli.ErrUsage)) // 2
@@ -52,17 +55,20 @@ func ExitCode(err error) int {
 		return ExitOK
 	case errors.Is(err, ErrUsage):
 		return ExitUsage
+	case errors.Is(err, bbsync.ErrWrite):
+		return ExitIO
 	case errors.Is(err, fs.ErrPermission):
 		return ExitNoPermission
 	case errors.Is(err, ErrCantCreate):
 		return ExitCantCreate
 	case errors.Is(err, config.ErrConfig):
 		return ExitConfig
-	case errors.Is(err, page.ErrData), errors.Is(err, corpus.ErrSchema):
+	case errors.Is(err, page.ErrData), errors.Is(err, corpus.ErrSchema),
+		errors.Is(err, bbsync.ErrData), errors.Is(err, bookmarks.ErrOutline), errors.Is(err, bookmarks.ErrEdit):
 		return ExitData
-	case errors.Is(err, corpus.ErrLocked):
+	case errors.Is(err, corpus.ErrLocked), errors.Is(err, bbsync.ErrChanged), errors.Is(err, bbsync.ErrRunning):
 		return ExitTempFail
-	case errors.Is(err, page.ErrNoInput):
+	case errors.Is(err, page.ErrNoInput), errors.Is(err, bbsync.ErrMissing):
 		return ExitNoInput
 	case errors.Is(err, page.ErrUnavailable):
 		return ExitUnavailable

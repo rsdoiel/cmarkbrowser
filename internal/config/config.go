@@ -40,6 +40,9 @@ var Styles = []string{"dark", "light", "notty", "ascii"}
  *     empty means cmarkbrowser/VERSION
  *   Bookmarks (string) — the Markdown file m adds to and B opens (key bookmarks);
  *     empty means bookmarks.md as File finds it
+ *   BonBon (string) — BonBon's bookmarks file, which sync-bookmarks works with
+ *     (key bonbon-bookmarks); empty means BonBon/bookmarks.opml under the
+ *     system's configuration directory
  *   History (string) — the file visited pages are recorded in (key history), or
  *     "off" for none; empty means history.md as File finds it
  *   DB (string) — the cmarkfind index file S, F and find use (key db), or "off"
@@ -55,6 +58,7 @@ var Styles = []string{"dark", "light", "notty", "ascii"}
 type Config struct {
 	UserAgent string `yaml:"user-agent"`
 	Bookmarks string `yaml:"bookmarks"`
+	BonBon    string `yaml:"bonbon-bookmarks"`
 	History   string `yaml:"history"`
 	DB        string `yaml:"db"`
 	Style     string `yaml:"style"`

@@ -31,6 +31,13 @@ bookmarks
 : The Markdown file m adds to and B opens. The default is bookmarks.md in the
   working directory when there is one, else in the configuration directory.
 
+bonbon-bookmarks
+: BonBon's bookmarks file, for sync-bookmarks. The default is
+  BonBon/bookmarks.opml under the system's configuration directory
+  (~/.config/BonBon on Linux). Example:
+
+      bonbon-bookmarks: /home/me/BonBon-data/bookmarks.opml
+
 history
 : The Markdown file visited pages are recorded in, and the start page when no
   URL is given, or off for none. The default is history.md in the working

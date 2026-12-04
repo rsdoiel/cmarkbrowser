@@ -22,12 +22,13 @@ cmarkbrowser uses the exit codes of the workspace convention.
 : Bad command line.
 
 65
-: The page is not Markdown (and not HTML), its front matter is not valid, or the
+: sync-bookmarks cannot read a file, or cannot change it without losing
+  something. Or: the page is not Markdown (and not HTML), its front matter is not valid, or the
   file named is not text; or the index file is not an index file or is newer than this
   program reads.
 
 66
-: The page is not there (404 or 410), the path named does not exist, the
+: A file sync-bookmarks needs is not there. Or: the page is not there (404 or 410), the path named does not exist, the
   directory named has no index.md, or find has no index to read.
 
 69
@@ -39,8 +40,13 @@ cmarkbrowser uses the exit codes of the workspace convention.
 73
 : The -debug file cannot be created.
 
+74
+: sync-bookmarks could not write.
+
 75
-: The index file is locked by another program; try again.
+: The index file is locked by another program; try again. For sync-bookmarks:
+  BonBon is running and its file needs a change, or a file changed after the
+  preview.
 
 77
 : The operating system refused access to the path named.

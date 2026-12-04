@@ -23,6 +23,8 @@ const HelpText = `%{app_name}(1) user manual | version {version} {release_hash}
 
 {app_name} find QUERY
 
+{app_name} sync-bookmarks
+
 {app_name} help [TOPIC]
 
 {app_name} version
@@ -67,8 +69,9 @@ ordinary Markdown: the file named by the bookmarks key of the configuration
 file, else bookmarks.md in the working directory when there is one, else
 bookmarks.md in the configuration directory (~/.config/{app_name} on Linux). It
 is a list with a link and the date for each page, created with a
-"# Bookmarks" heading when it is missing and never rewritten, only added to. A
-page already in it is not added twice. Open it with B, or give it as the
+"# Bookmarks" heading when it is missing; m only adds to it, and a page already
+in it is not added twice. The sync-bookmarks verb keeps it and BonBon's
+bookmarks the same. Open it with B, or give it as the
 argument, and follow its links like any page; b comes back to it. Edit it by
 hand if you like.
 
@@ -166,6 +169,12 @@ find QUERY
   with no browser. Exit 0 with matches, 1 with none, 66 when there is no
   index, 65 when the file is not an index or has a newer schema.
 
+sync-bookmarks
+: Synchronize the bookmarks file with BonBon's. A preview lists every change to
+  each file and one question applies them all; the default is no. Quit BonBon
+  first when its file needs a change. With no terminal the preview is printed
+  and nothing is written. See {app_name}-bookmarks(7).
+
 -db FILE
 : The cmarkfind index file S and F use, and find searches. -db off turns the
   index off. The default is the db key of the configuration file.
@@ -201,6 +210,11 @@ bookmarks
 : The Markdown file m adds to and B opens. The default is bookmarks.md in the
   working directory when there is one, else in the configuration directory.
 
+bonbon-bookmarks
+: BonBon's bookmarks file, for sync-bookmarks. The default is
+  BonBon/bookmarks.opml under the system's configuration directory
+  (~/.config/BonBon on Linux).
+
 history
 : The Markdown file visited pages are recorded in, newest first, and the
   start page when no URL is given; H opens it. off records nothing. The
@@ -227,12 +241,13 @@ The old corpus key is now db; a file that still has corpus is an error.
 : Bad command line.
 
 65
-: The page is not Markdown (and not HTML), its front matter is not valid, or
+: sync-bookmarks cannot read a file, or cannot change it without losing
+  something. Or: the page is not Markdown (and not HTML), its front matter is not valid, or
   the file named is not text; or the index file is not an index file or is newer than
   this program reads.
 
 66
-: The page is not there (404 or 410), the path named does not exist, the
+: A file sync-bookmarks needs is not there. Or: the page is not there (404 or 410), the path named does not exist, the
   directory named has no index.md, or find has no index to read.
 
 69
@@ -244,8 +259,13 @@ The old corpus key is now db; a file that still has corpus is an error.
 73
 : The -debug file cannot be created.
 
+74
+: sync-bookmarks could not write.
+
 75
-: The index file is locked by another program; try again.
+: The index file is locked by another program; try again. For sync-bookmarks:
+  BonBon is running and its file needs a change, or a file changed after the
+  preview.
 
 77
 : The operating system refused access to the path named.

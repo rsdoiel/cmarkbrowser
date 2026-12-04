@@ -14,8 +14,8 @@ file, else bookmarks.md in the working directory when there is one, else
 bookmarks.md in the configuration directory (~/.config/cmarkbrowser on Linux,
 see cmarkbrowser-config(7); it is made when first needed, readable only by
 you). It is a list with a link and the date for each page, created with a
-"# Bookmarks" heading when it is missing and never rewritten, only added to. A
-page already in it is not added twice. Open it with B, or give it as the
+"# Bookmarks" heading when it is missing; m only adds to it, and a page already
+in it is not added twice. Open it with B, or give it as the
 argument, and follow its links like any page; b comes back to it. Edit it by
 hand if you like.
 
@@ -30,6 +30,41 @@ rewritten by cmarkbrowser; keep notes elsewhere.
 history: off in the configuration file records nothing; dump never records. The
 session history (b and f) is kept in memory either way.
 Local pages are never recorded and cannot be bookmarked.
+
+# SYNCHRONIZING WITH BONBON
+
+cmarkbrowser sync-bookmarks keeps the bookmarks file and BonBon's
+bookmarks.opml the same, when you ask. BonBon's file is BonBon/bookmarks.opml
+under the system's configuration directory, or the one the bonbon-bookmarks key
+names; it is never made. A preview names both files and lists every addition,
+new title and deletion, with title, address and folder. One yes applies the
+whole plan; anything else changes nothing. With no terminal the preview is
+printed and nothing is written.
+
+In the bookmarks file a list item that starts with a web link is a bookmark,
+and a list item that is not one, with bookmarks nested under it, is a folder.
+Headings make no folders. Other text is left as written. Deleting a bookmark
+removes its line, or only the link when the line says more; a list nested under
+it moves up a level. In BonBon a headline with sub-heads is a folder.
+
+A bookmark is known by its folder and address, and only its title is edited.
+The first sync combines the two files and deletes nothing, and so does the
+first after a file was moved or renamed. Later ones carry deletions across. If
+both titles changed, BonBon's is taken; a new title wins over a deletion; a
+move is a deletion and an addition. A second copy of an address in one folder
+is not copied, and deleting the address on the other side removes every copy.
+When all that the last sync added to BonBon is gone, BonBon probably saved over
+it, and you are asked to restore, delete or cancel.
+
+BonBon writes its whole file from memory, so quit it first. If it is found
+running and its file needs a change, nothing is written. Where cmarkbrowser
+cannot tell (so far: everywhere but Linux) the question asks you. Both files
+are read again before writing, each changed one is backed up and replaced, and
+if BonBon's cannot be written the bookmarks file is put back. Writing BonBon's
+file drops its saved cursor position; if anything else in it would be lost,
+nothing is changed. The memory of each sync and the last 10 backups of each
+file are in the sync folder of the configuration directory, readable only by
+you. A bookmarks file emptied since the last sync stops it.
 
 # SEE ALSO
 

@@ -33,7 +33,7 @@ const appName = "cmarkbrowser"
 const defaultHistory = "history.md"
 
 // verbs are the words that start a command; no verb means open.
-var verbs = []string{"open", "dump", "find", "help", "version", "license"}
+var verbs = []string{"open", "dump", "find", "sync-bookmarks", "help", "version", "license"}
 
 // removedOptions name what replaced each option the verbs and the
 // configuration file took over.
@@ -64,7 +64,8 @@ func usageError(err error) error {
 /** Run parses the command line and runs the program. It never calls os.Exit.
  *
  * The command line is [-db FILE|off] [-debug FILE] [VERB] [OPTIONS] [ARGUMENT],
- * where VERB is open (the default), dump, find, help, version or license. The
+ * where VERB is open (the default), dump, find, sync-bookmarks, help, version or
+ * license. The
  * per-user choices (bookmarks, history, db, style, width) are keys of the
  * configuration file.
  *
@@ -157,6 +158,8 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return fail(stderr, fmt.Errorf("%w: find needs a query", ErrUsage))
 	case dump && len(rest) != 1:
 		return fail(stderr, fmt.Errorf("%w: dump needs one URL or PATH", ErrUsage))
+	case verb == "sync-bookmarks" && len(rest) > 0:
+		return fail(stderr, fmt.Errorf("%w: sync-bookmarks takes no arguments", ErrUsage))
 	case verb == "open" && len(rest) > 1:
 		return fail(stderr, fmt.Errorf("%w: at most one URL, got %d arguments", ErrUsage, len(rest)))
 	}
@@ -165,6 +168,9 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	cfg, err := config.Load()
 	if err != nil {
 		return fail(stderr, err)
+	}
+	if verb == "sync-bookmarks" {
+		return runSync(cfg, stdout, stderr)
 	}
 	if findGiven {
 		path := dbPath(dbOpt, cfg)

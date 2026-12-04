@@ -143,6 +143,11 @@ directory (`~/.config/cmarkbrowser` on Linux). Nothing is moved: a folder that
 already has the files keeps using them. Both are plain Markdown that you can
 read, edit and keep under version control.
 
+To keep your bookmarks and BonBon's the same, quit BonBon and run
+`cmarkbrowser sync-bookmarks`. It lists every change to each file and asks once
+before writing; both files are backed up. `cmarkbrowser help bookmarks` says
+how the two are compared.
+
 ## Links that are not pages
 
 - A link to an HTML page with a Markdown copy opens the copy.
@@ -200,7 +205,7 @@ Windows `%AppData%\cmarkbrowser`) cmarkbrowser reads it before it fetches anythi
 settings, all optional: `user-agent` is the User-Agent sent with every request,
 `cmarkbrowser/VERSION` unless you name another; `db` is the cmarkfind index file
 that `S` and `F` use, or `off`; `bookmarks` and `history` name the Markdown files
-for `m` and `B` and for the history, and `history: off` records nothing; `style`
+for `m` and `B` and for the history, and `history: off` records nothing; `bonbon-bookmarks` is BonBon's file for `sync-bookmarks`; `style`
 (dark, light, notty or ascii) and `width` are the defaults of `dump`:
 
 ~~~yaml
@@ -215,9 +220,11 @@ db: ~/.local/share/cmarkfind/corpus.db
 | 0 | Success. |
 | 2 | Bad command line. |
 | 1 | `find` found nothing. |
-| 65 | The page is not text, or its front matter is not valid; or the index file is not an index file or is newer than this program reads. |
-| 66 | The page, path or index.md is not there, or `find` has no index to read. |
+| 65 | `sync-bookmarks` cannot read a file or change it safely; or the page is not text, or its front matter is not valid; or the index file is not an index file or is newer than this program reads. |
+| 66 | A file `sync-bookmarks` needs is not there; or the page, path or index.md is not there, or `find` has no index to read. |
 | 69 | The server cannot be reached. |
+| 74 | `sync-bookmarks` could not write. |
+| 75 | `sync-bookmarks` found BonBon running, or a file changed after the preview; or the index file is locked. |
 | 77 | The operating system refused access to the path. |
 | 78 | The configuration file is there and wrong. |
 

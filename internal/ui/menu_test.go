@@ -730,3 +730,45 @@ func TestGreyedRowsAreDimmedTheActiveRowReversedAndMnemonicsUnderlined(t *testin
 		t.Errorf("plain text lost: %q", plain(quit))
 	}
 }
+
+// The page shows right under an open menu, so the menu is closed off with a
+// line the whole width of the window.
+func TestTheOpenMenuEndsInALineAcrossTheWindow(t *testing.T) {
+	edge := strings.Repeat("─", 80)
+	m := narrow(withCorpus(midHistory(t), corpusFile(t)), 80, 40)
+	if s := strings.Join(lines(m), "\n"); strings.Contains(s, edge) {
+		t.Fatalf("an edge with no menu open:\n%s", s)
+	}
+	for name, keys := range map[string][]string{"File": {":"}, "Search": {"alt+s"}, "submenu": {"alt+s", "i"}} {
+		o, _ := pk(t, m, keys...)
+		ls := lines(o)
+		at := -1
+		for i, l := range ls {
+			if l == edge {
+				if at >= 0 {
+					t.Errorf("%s: two edges", name)
+				}
+				at = i
+			}
+		}
+		if want := len(o.dropdown(80)); at != want {
+			t.Errorf("%s: edge at line %d, want %d:\n%s", name, at, want, strings.Join(ls, "\n"))
+			continue
+		}
+		last := "Quit"
+		if name != "File" {
+			last = "Indexer"
+		}
+		if name == "submenu" {
+			last = "Index Sets"
+		}
+		if !strings.Contains(strings.Join(ls[:at], "\n"), last) || strings.Contains(strings.Join(ls[at:], "\n"), "Quit") {
+			t.Errorf("%s: the edge is not under the last row:\n%s", name, strings.Join(ls, "\n"))
+		}
+	}
+	n := narrow(m, 30, 40)
+	n, _ = pk(t, n, ":")
+	if !strings.Contains("\n"+strings.Join(lines(n), "\n")+"\n", "\n"+strings.Repeat("─", 30)+"\n") {
+		t.Errorf("no edge at 30 columns:\n%s", strings.Join(lines(n), "\n"))
+	}
+}

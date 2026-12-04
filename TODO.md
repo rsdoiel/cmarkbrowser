@@ -11,6 +11,8 @@ workspace.
 
 ## Bug
 
+- [ ] (to fix later, reported by the author 2026-12-04) A first start fails. With no URL and no history, `cmarkbrowser` exits with `a URL is needed: there is no history yet in .../history.md (try help)` (seen on macOS). A new user has no history and no bookmarks, and BonBon can't be assumed to be installed. The browser needs a default Markdown page or a default URL to open when none is given on first startup.
+
 - [x] The numbered links are really ugly if a table contains links (antenna website homepage is a good example). It also make footnotes/endnotes problematic visually Fixed 2026-11-21: glamour listed table links again under the table and showed `[1][1]`; the renderer now sets `WithInlineTableLinks(true)` (`internal/render/glamour_test.go`). The URL is still printed after link text, in cells too: see the hide-the-URL item.
 
 ## Scaffold (2026-11-19)
@@ -153,6 +155,13 @@ https://rsdoiel.github.io/blog/index.md and https://rsdoiel.github.io/antenna/in
 ## Downloads: cancel and progress (2026-12-03)
 
 - [ ] A download, refresh or search that fetches runs under its own cancellable context, with a key that cancels it, and shows how far a download is. Waits on markdownweb v0.0.11 (a cancelled read matches `context.Canceled`) and cmarkfind `remote.Client.Progress`.
+
+## Menus (v0.0.5)
+
+- [ ] (v0.0.5 cycle, cmarkbrowser v0.0.8; 2026-12-04) Menus like BonBon's: File (Open URL, Open Local File, Open Recent with History, a separator and the last 10 places visited, each chosen by Up, Down and Enter or by number, Save As, Quit), Edit, View, History (replaces Go), Bookmarks, Search, Help. Save As writes the page's Markdown; there is no Save while editing is done in the reader's own editor. See cmarkbrowser's design records.
+- [ ] (v0.0.5 cycle; 2026-12-04, GitHub issue #3) `q` quits only from an ordinary page or the File menu. Proposed rules: another menu, `q` closes it; a submenu, `q` closes the submenu; help, About, License and Index Sets, `q` closes the view; the sync preview, `q` cancels; the bookmarks or history page, `q` goes back, and quits when there is nowhere to go back to (a start on history or on a bookmarks file). Prompts still type a `q`; `Ctrl+C` always quits; the footer says what `q` does.
+- [ ] (v0.0.5 cycle; 2026-12-04) The open menu has no edge: the page beneath shows right under its last row, so on the history page its lines look like menu entries that can't be chosen. Give the menu a border or a closing line.
+- [ ] (v0.0.5 cycle; 2026-12-04, GitHub issue #6) Only `:` is shown as the way to the menus (Alt with a menu's letter also opens one). Make it more obvious; the issue suggests the space bar, keeping `:`.
 
 ## GitHub
 

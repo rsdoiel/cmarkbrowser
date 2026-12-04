@@ -564,8 +564,9 @@ func (m Model) rows(items []menuItem, sel int, mark string) []styledRow {
 }
 
 // dropdown is the lines of the open menu, and its submenu beside it, each at
-// most width runes. A line that would be cut is returned plain, so a style is
-// never cut in half.
+// most width runes, and under them a line across the window: the page shows
+// below, and its lines must not read as rows. A line that would be cut is
+// returned plain, so a style is never cut in half.
 func (m Model) dropdown(width int) []string {
 	ms := m.menuList()
 	if !m.menu.up || m.menu.cur >= len(ms) {
@@ -628,7 +629,7 @@ func (m Model) dropdown(width int) []string {
 			emit(styledRow{"", ""}, &sub[j])
 		}
 	}
-	return out
+	return append(out, strings.Repeat("─", max(width, 0)))
 }
 
 func pad(s string, n int) string {

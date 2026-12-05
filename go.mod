@@ -6,9 +6,9 @@ require (
 	charm.land/bubbles/v2 v2.2.1
 	charm.land/bubbletea/v2 v2.1.1
 	charm.land/glamour/v2 v2.0.1
-	github.com/rsdoiel/cmarkfind v0.0.4-0.20261204021306-229be568a8bb
+	github.com/rsdoiel/cmarkfind v0.0.4
 	github.com/rsdoiel/frontmatter v0.0.1
-	github.com/rsdoiel/markdownweb v0.0.12-0.20261204015932-742ca625cd5a
+	github.com/rsdoiel/markdownweb v0.0.12
 	github.com/rsdoiel/opml v0.0.12
 	github.com/yuin/goldmark v1.8.7
 	golang.org/x/term v0.43.0

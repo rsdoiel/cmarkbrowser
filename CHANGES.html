@@ -27,7 +27,7 @@
 <p>v0.0.0 is the prototype, a proof of concept: it shows that a terminal
 browser can read the Markdown web and preview a Markdown site. From
 v0.0.1, if the work continues, the development status becomes WIP.</p>
-<h2 id="v0.0.7-unreleased">v0.0.7, unreleased</h2>
+<h2 id="v0.0.7-2026-12-04">v0.0.7, 2026-12-04</h2>
 <ul>
 <li>Two new File menu rows. <strong>Sync Bookmarks with BonBon</strong>
 shows the preview in place of the page; <code>y</code> applies it.
@@ -95,8 +95,21 @@ opening the Search menu) keeps the site’s pace and obeys its
 site that says to stop; what it asked about search services was neither
 paced nor held to <code>robots.txt</code>. The probe therefore takes a
 few seconds.</li>
-<li>A published index is read at the site’s pace, and cmarkfind and
-markdownweb are pinned at later, untagged commits.</li>
+<li>A published index is read at the site’s pace.</li>
+<li>Needs cmarkfind v0.0.4 and markdownweb v0.0.12. A bookmark whose
+title is <code>x</code> or blank is no longer taken for a task list
+checkbox when the bookmarks index set is built.</li>
+</ul>
+<p>Known limitations:</p>
+<ul>
+<li>A download, refresh or search that is fetching cannot be cancelled,
+and shows no count of how far it is.</li>
+<li>Pasting into a prompt (an address, a search) does nothing.</li>
+<li>A first start, with no history, needs an address on the command
+line.</li>
+<li>Synchronizing with BonBon has been tried on Linux and macOS, not on
+Windows, where cmarkbrowser cannot tell whether BonBon is running and
+asks.</li>
 </ul>
 <h2 id="v0.0.6-2026-12-01">v0.0.6, 2026-12-01</h2>
 <ul>

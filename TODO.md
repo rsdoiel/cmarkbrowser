@@ -154,7 +154,7 @@ https://rsdoiel.github.io/blog/index.md and https://rsdoiel.github.io/antenna/in
 
 ## Downloads: cancel and progress (2026-12-03)
 
-- [ ] A download, refresh or search that fetches runs under its own cancellable context, with a key that cancels it, and shows how far a download is. Waits on markdownweb v0.0.11 (a cancelled read matches `context.Canceled`) and cmarkfind `remote.Client.Progress`.
+- [ ] (deferred to the v0.0.5 cycle by the author, 2026-12-04, with the other interface changes) A download, refresh or search that fetches runs under its own cancellable context, with a key that cancels it, and shows how far a download is. Waits on markdownweb v0.0.11 (a cancelled read matches `context.Canceled`) and cmarkfind `remote.Client.Progress`.
 
 ## Menus (v0.0.5)
 

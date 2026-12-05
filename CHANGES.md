@@ -4,7 +4,7 @@ v0.0.0 is the prototype, a proof of concept: it shows that a terminal browser
 can read the Markdown web and preview a Markdown site. From v0.0.1, if the work
 continues, the development status becomes WIP.
 
-## v0.0.7, unreleased
+## v0.0.7, 2026-12-04
 
 - Two new File menu rows. **Sync Bookmarks with BonBon** shows the preview in place of the page; `y` applies it. **Build Bookmarks Index Set** builds the index set `bookmarks` from the pages the bookmarks file links to, in the background.
 - **`cmarkbrowser sync-bookmarks`** synchronizes the bookmarks file with BonBon's `bookmarks.opml` in both directions: additions, new titles and deletions, after a preview and one question. Quit BonBon first. Both files are backed up. A new configuration key, `bonbon-bookmarks`, names BonBon's file. New exit status 74: a write failed. See `cmarkbrowser help bookmarks`.
@@ -21,7 +21,15 @@ continues, the development status becomes WIP.
 - Fixed since v0.0.6: after the first search of a site's unstored index, a search that needed another file failed with `context canceled`.
 - Fixed since v0.0.6: a **Replace Index Set…** that failed partway left no index set; the held one is now kept.
 - The probe a first search makes of a site (**S**, or opening the Search menu) keeps the site's pace and obeys its `robots.txt` for every request, and asks nothing more of a site that says to stop; what it asked about search services was neither paced nor held to `robots.txt`. The probe therefore takes a few seconds.
-- A published index is read at the site's pace, and cmarkfind and markdownweb are pinned at later, untagged commits.
+- A published index is read at the site's pace.
+- Needs cmarkfind v0.0.4 and markdownweb v0.0.12. A bookmark whose title is `x` or blank is no longer taken for a task list checkbox when the bookmarks index set is built.
+
+Known limitations:
+
+- A download, refresh or search that is fetching cannot be cancelled, and shows no count of how far it is.
+- Pasting into a prompt (an address, a search) does nothing.
+- A first start, with no history, needs an address on the command line.
+- Synchronizing with BonBon has been tried on Linux and macOS, not on Windows, where cmarkbrowser cannot tell whether BonBon is running and asks.
 
 ## v0.0.6, 2026-12-01
 

@@ -16,7 +16,7 @@ sized reader for the same pages, and a way to test what
 
 ## Status
 
-v0.0.4 is a work in progress (WIP), and it works: you can read the Markdown web
+v0.0.7 is a work in progress (WIP), and it works: you can read the Markdown web
 with it today.
 
 - Open a page: `cmarkbrowser https://rsdoiel.github.io/blog/index.md`.

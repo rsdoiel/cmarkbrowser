@@ -1,14 +1,14 @@
 # Installing cmarkbrowser
 
-cmarkbrowser is a single program written in Go. v0.0.0 is a prototype; you can
-build it from the source, or take a release. Releases are zip files on the
+cmarkbrowser is a single program written in Go. It is a work in progress; you
+can build it from the source, or take a release. Releases are zip files on the
 [releases page](https://github.com/rsdoiel/cmarkbrowser/releases) for Linux
 (x86_64 and aarch64, which includes the Raspberry Pi), macOS (x86_64 and arm64)
 and Windows (x86_64 and arm64): unzip one and put `bin/cmarkbrowser` on your PATH.
 
 ## Requirements
 
-- Go 1.27.3 or later
+- Go 1.27.4 or later
 - GNU Make 3 or later (optional; the commands below are what it runs)
 - Pandoc 3.1.11 or later, only to build this website
 

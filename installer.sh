@@ -1,11 +1,11 @@
 #!/bin/sh
-# generated with CMTools 0.0.6 33cc34a
+# generated with CMTools 0.0.7 23ec0a5
 
 #
 # Set the package name and version to install
 #
 PACKAGE="cmarkbrowser"
-VERSION="0.0.6"
+VERSION="0.0.7"
 GIT_GROUP="rsdoiel"
 RELEASE="https://github.com/$GIT_GROUP/$PACKAGE/releases/tag/v$VERSION"
 if [ "$PKG_VERSION" != "" ]; then

@@ -4,6 +4,11 @@
 Ideas, not quite a roadmap. The design brief is
 `agents/projects/cmarkbrowser/design/cmarkbrowser-design.md` in the Laboratory
 workspace.
+## One data directory, with a workspace override (wanted, 2026-12-09)
+
+- [ ] Keep the bookmarks, and whatever else cmarkbrowser stores, in one directory, `~/.local/share/cmarkbrowser` (`$XDG_DATA_HOME/cmarkbrowser`; the platform's user data directory elsewhere), the way cmarkfind keeps its index file and indexes in `~/.local/share/cmarkfind`, and let a local directory override it so that a research workspace can have an independent bookmark list. Today the bookmarks file is `bookmarks.md` in the working directory when there is one, else in the configuration directory (`~/.config/cmarkbrowser`), which scatters bookmarks and gives no way to say "this workspace has its own".
+  Follow what cmarkfind built for issue #13 (`corpus.Locate`; cmarkfind `-dir`, `CMARKFIND_DIR` and `.cmarkfind/`): first that applies wins: an option naming the file (`-bookmarks` or the existing setting) then one naming the directory (`-dir DIR`), then the variable for the file, then `CMARKBROWSER_DIR`, then a `.cmarkbrowser/` directory in the working directory (that one only, never a parent's, only when it exists, never created implicitly), then `~/.local/share/cmarkbrowser`. The view that says which bookmarks file is open should say why (`from ./.cmarkbrowser`). Decide before building: whether `bookmarks.md` in the working directory (today's behaviour) keeps winning over the data directory, with a note, so that nothing a person has stops working; whether the existing bookmarks in `~/.config/cmarkbrowser` are moved or only read once with a message; and whether history lives in the same directory. The cmarkfind index file cmarkbrowser opens should follow cmarkfind's own order (`corpus.PathFromEnv` already does), so a workspace with a `.cmarkfind/` and a `.cmarkbrowser/` has both its own.
+
 
 ## Edit menu (wanted later, 2026-11-28)
 

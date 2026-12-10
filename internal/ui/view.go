@@ -70,7 +70,7 @@ func visible(s string) string {
 			b.WriteString("    ")
 		case r < 0x20 || r == 0x7f:
 			b.WriteString("^" + string(r^0x40))
-		case unicode.IsControl(r) || unicode.Is(unicode.Bidi_Control, r) || r == ' ' || r == ' ':
+		case unicode.IsControl(r) || unicode.Is(unicode.Bidi_Control, r) || r == '\u2028' || r == '\u2029':
 			fmt.Fprintf(&b, "<U+%04X>", r)
 		default:
 			b.WriteRune(r)

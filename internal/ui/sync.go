@@ -10,6 +10,7 @@ import (
 	"github.com/rsdoiel/cmarkbrowser/internal/bbsync"
 	"github.com/rsdoiel/cmarkbrowser/internal/bookmarks"
 	"github.com/rsdoiel/cmarkbrowser/internal/config"
+	"github.com/rsdoiel/cmarkbrowser/internal/safe"
 )
 
 // Sync Bookmarks with BonBon (cmarkbrowser DR-0008, items 6 to 9 and 12): the
@@ -171,6 +172,7 @@ func (m Model) syncText() string {
 	} else {
 		text = m.bs.session.Preview(m.bs.plan)
 	}
+	text = safe.Text(text) // titles come from the two files
 	for _, line := range strings.Split(strings.TrimRight(text, "\n"), "\n") {
 		r := []rune(line)
 		indent := min(len(r)-len([]rune(strings.TrimLeft(line, " "))), w/2)

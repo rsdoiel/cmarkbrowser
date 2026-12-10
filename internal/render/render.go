@@ -8,6 +8,7 @@ import (
 
 	glamour "charm.land/glamour/v2"
 	"charm.land/glamour/v2/styles"
+	"github.com/rsdoiel/cmarkbrowser/internal/safe"
 )
 
 /** Renderer renders Markdown to terminal text.
@@ -65,5 +66,8 @@ func (g Glamour) Render(markdown string, width int) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return r.Render(markdown)
+	// Nothing in a page may steer the terminal: not what it holds, not what the
+	// renderer decodes from it.
+	out, err := r.Render(safe.Markdown(markdown))
+	return safe.Rendered(out), err
 }

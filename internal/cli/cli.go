@@ -20,6 +20,7 @@ import (
 	"github.com/rsdoiel/cmarkbrowser/internal/config"
 	"github.com/rsdoiel/cmarkbrowser/internal/render"
 	"github.com/rsdoiel/cmarkbrowser/internal/results"
+	"github.com/rsdoiel/cmarkbrowser/internal/safe"
 	"github.com/rsdoiel/cmarkbrowser/internal/ui"
 	"github.com/rsdoiel/cmarkfind/corpus"
 	"github.com/rsdoiel/markdownweb/debuglog"
@@ -312,13 +313,13 @@ func runDump(ctx context.Context, arg string, site *localpkg.Site, r render.Rend
 		return fail(stderr, err)
 	}
 	if v.Page.Reader {
-		fmt.Fprintf(stderr, "%s: note: %s: an HTML page, shown in reader view\n", appName, v.Page.URL)
+		fmt.Fprintf(stderr, "%s: note: %s: an HTML page, shown in reader view\n", appName, safe.Line(v.Page.URL))
 	}
 	for _, key := range v.Missing {
-		fmt.Fprintf(stderr, "cmarkbrowser: warning: %s: no front matter value for {{page.%s}}\n", v.Page.URL, key)
+		fmt.Fprintf(stderr, "cmarkbrowser: warning: %s: no front matter value for {{page.%s}}\n", safe.Line(v.Page.URL), safe.Line(key))
 	}
 	for _, note := range v.Notes {
-		fmt.Fprintf(stderr, "cmarkbrowser: warning: %s: %s\n", v.Page.URL, note)
+		fmt.Fprintf(stderr, "cmarkbrowser: warning: %s: %s\n", safe.Line(v.Page.URL), safe.Line(note))
 	}
 	fmt.Fprint(stdout, v.Display(-1))
 	if len(v.Links) > 0 {
@@ -328,7 +329,7 @@ func runDump(ctx context.Context, arg string, site *localpkg.Site, r render.Rend
 			if l.Path != "" {
 				dest = l.Path // a local page's path link is shown as the path (DR-0001)
 			}
-			fmt.Fprintf(stdout, "[%d] %s\n", l.N, dest)
+			fmt.Fprintf(stdout, "[%d] %s\n", l.N, safe.Line(dest))
 		}
 	}
 	return ExitOK
@@ -342,7 +343,7 @@ func isTerminal(w io.Writer) bool {
 
 // fail prints err as one line prefixed with the program name and returns its exit code.
 func fail(stderr io.Writer, err error) int {
-	fmt.Fprintf(stderr, "%s: %s\n", appName, err)
+	fmt.Fprintf(stderr, "%s: %s\n", appName, safe.Line(err.Error()))
 	return ExitCode(err)
 }
 
@@ -363,7 +364,7 @@ func runFind(ctx context.Context, index corpus.Config, query string, stdout, std
 	if err != nil {
 		return fail(stderr, err)
 	}
-	fmt.Fprint(stdout, results.Page(strings.TrimSpace(query), res))
+	fmt.Fprint(stdout, safe.Text(results.Page(strings.TrimSpace(query), res)))
 	if len(res.Hits) == 0 {
 		return ExitNegative
 	}

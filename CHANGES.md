@@ -16,6 +16,7 @@ continues, the development status becomes WIP.
 - **New menus:** File, Edit, View, History, Bookmarks, Search and Help (Alt with F, E, V, H, B, S or P). Go is now History; Find and the match rows are in Edit; the bookmark rows are in Bookmarks; Build Index Set from This Site is in Search, Indexer. Open Address is now Open URL.
 - **View, Reload** fetches the page again in place. **View, View Source** shows its Markdown, front matter included.
 - `q` closes a menu or a view, and goes back from the bookmarks and history pages, where before it quit. The footer says which.
+- Fixed: a page could send escape sequences to the terminal, in its text, its title or a character reference such as `&#27;`, which could set the window title, move the cursor or restyle the screen. Only the browser's own colours and hyperlinks reach it now.
 - Needs cmarkfind v0.0.5.
 
 What to do when upgrading from v0.0.7:

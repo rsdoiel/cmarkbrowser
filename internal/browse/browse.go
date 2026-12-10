@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/rsdoiel/cmarkbrowser/internal/render"
+	"github.com/rsdoiel/cmarkbrowser/internal/safe"
 	"github.com/rsdoiel/frontmatter"
 	"github.com/rsdoiel/markdownweb/debuglog"
 	"github.com/rsdoiel/markdownweb/page"
@@ -219,6 +220,9 @@ func OpenLocal(ctx context.Context, path string, site *local.Site, r render.Rend
 func build(ctx context.Context, addr string, p *page.Page, site *local.Site, r render.Renderer, width int, t0 time.Time) (*View, error) {
 	log := debuglog.FromContext(ctx)
 	t1 := time.Now()
+	for k, val := range p.Meta { // the title, and what {{page.NAME}} puts in the body
+		p.Meta[k] = safeValue(val)
+	}
 	body, missing := p.Body, []string(nil)
 	var notes []string
 	if p.Notice != "" {
@@ -235,6 +239,7 @@ func build(ctx context.Context, addr string, p *page.Page, site *local.Site, r r
 		// when the page gives some, as a line at the top.
 		body = render.MarginImage(metaString(p.Meta, "rightMarginImageAlt"), metaString(p.Meta, "rightMarginImage")) + body
 	}
+	body = safe.Markdown(body) // the headings go into bookmarks and the status line
 	t2 := time.Now()
 	clean, links := render.Prepare(body)
 	t3 := time.Now()
@@ -363,6 +368,23 @@ func (v *View) Display(focus int) string {
 		}
 		return sub[1] + "[" + sub[2] + "]"
 	})
+}
+
+// safeValue is a front matter value with every string in it fit for a terminal.
+func safeValue(v any) any {
+	switch t := v.(type) {
+	case string:
+		return safe.Line(t)
+	case []any:
+		for i := range t {
+			t[i] = safeValue(t[i])
+		}
+	case map[string]any:
+		for k := range t {
+			t[k] = safeValue(t[k])
+		}
+	}
+	return v
 }
 
 // metaString returns the front matter value for key as a string, or "".

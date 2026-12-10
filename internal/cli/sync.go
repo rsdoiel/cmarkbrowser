@@ -12,6 +12,7 @@ import (
 
 	"github.com/rsdoiel/cmarkbrowser/internal/bbsync"
 	"github.com/rsdoiel/cmarkbrowser/internal/config"
+	"github.com/rsdoiel/cmarkbrowser/internal/safe"
 )
 
 // What a sync asks of the machine; tests replace them.
@@ -42,9 +43,9 @@ func runSync(cfg config.Config, stdout, stderr io.Writer) int {
 	}
 	asking := plan.Overwritten && len(plan.Changes) > 0
 	if asking {
-		fmt.Fprint(stdout, s.SavedOver())
+		fmt.Fprint(stdout, safe.Text(s.SavedOver()))
 	} else {
-		fmt.Fprint(stdout, s.Preview(plan))
+		fmt.Fprint(stdout, safe.Text(s.Preview(plan)))
 	}
 	if len(plan.Changes) == 0 {
 		// What both hold is remembered, so that a later removal is a deletion.
@@ -80,7 +81,7 @@ func runSync(cfg config.Config, stdout, stderr io.Writer) int {
 		default:
 			return declined()
 		}
-		fmt.Fprintf(stdout, "\n%s", s.Preview(plan))
+		fmt.Fprintf(stdout, "\n%s", safe.Text(s.Preview(plan)))
 	}
 	question := "Apply these changes? [y/N]"
 	if _, bonbon := s.Changed(plan); bonbon {

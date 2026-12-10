@@ -19,6 +19,7 @@ import (
 	"github.com/rsdoiel/cmarkbrowser/internal/bbsync"
 	"github.com/rsdoiel/cmarkbrowser/internal/browse"
 	"github.com/rsdoiel/cmarkbrowser/internal/render"
+	"github.com/rsdoiel/cmarkbrowser/internal/safe"
 	"github.com/rsdoiel/cmarkbrowser/internal/search"
 	"github.com/rsdoiel/cmarkfind/remote"
 	"github.com/rsdoiel/markdownweb/debuglog"
@@ -712,6 +713,9 @@ func (m Model) View() tea.View {
 		title = m.barLine()
 		body = overlay(body, m.dropdown(m.w), m.w)
 	}
+	// the footer can quote a page, a server or a file: nothing in it, or in the
+	// title, may steer the terminal
+	title, foot = safe.Line(title), safe.Line(foot)
 	footLines := []string{clip(foot, m.w)}
 	if (m.conf.up || m.ask.up || m.info.up && m.bs != nil) && len([]rune(foot)) > m.w {
 		// a question too long for one line takes the lines above the footer, so its (y/n) is seen

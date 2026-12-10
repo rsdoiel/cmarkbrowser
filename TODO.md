@@ -17,7 +17,7 @@ workspace.
 
 ## Bug
 
-- [ ] (found 2026-12-10) A Markdown page can put terminal escape sequences on the screen: `dump` writes a raw ESC, an OSC window-title sequence or `&#27;[31m` from the page straight through (reproduced with a local file). XML and text shown as source are cleaned (`markdownweb` `page.clean`), Markdown pages are not. What the full-screen browser lets through has not been checked. Test first; clean what is rendered, entities included, and keep the renderer's own styles.
+- [x] (2026-12-10) (found 2026-12-10) A Markdown page could put terminal escape sequences on the screen, in `dump` and in the browser: raw, as `&#27;` (code spans too) or in a front matter title. Fixed in `internal/safe`: the renderer's input and output are both cleaned, as are titles, the footer, messages, `find` and the sync preview.
 
 - [ ] (to fix later, reported by the author 2026-12-04) A first start fails. With no URL and no history, `cmarkbrowser` exits with `a URL is needed: there is no history yet in .../history.md (try help)` (seen on macOS). A new user has no history and no bookmarks, and BonBon can't be assumed to be installed. The browser needs a default Markdown page or a default URL to open when none is given on first startup.
 

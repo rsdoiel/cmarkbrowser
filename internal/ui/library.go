@@ -197,7 +197,9 @@ func (m Model) askDownload() (tea.Model, tea.Cmd) {
 		no:   "not downloaded",
 		yes: func(m Model) (tea.Model, tea.Cmd) {
 			m.busy, m.status = true, "downloading from "+host
-			return m, m.libraryCmd(func(ctx context.Context, db *corpus.DB) (string, error) {
+			notify := m.notify
+			return m, m.libraryCmd("download", func(ctx context.Context, db *corpus.DB, run *remote.Client, id int) (string, error) {
+				run.Progress = downloadProgress(notify, id, "downloading", host)
 				rs, err := db.AddRemoteSet(ctx, key, sourceMirror, f.Manifest)
 				if err != nil {
 					return "", err
@@ -219,7 +221,7 @@ func (m Model) askReference() (tea.Model, tea.Cmd) {
 		no:   "not added",
 		yes: func(m Model) (tea.Model, tea.Cmd) {
 			m.busy, m.status = true, "adding the reference to "+host
-			return m, m.libraryCmd(func(ctx context.Context, db *corpus.DB) (string, error) {
+			return m, m.libraryCmd("reference", func(ctx context.Context, db *corpus.DB, _ *remote.Client, _ int) (string, error) {
 				if _, err := db.AddRemoteSet(ctx, key, sourceReference, f.Manifest); err != nil {
 					return "", err
 				}
@@ -236,7 +238,7 @@ func (m Model) askRemove() (tea.Model, tea.Cmd) {
 		no:   "not deleted",
 		yes: func(m Model) (tea.Model, tea.Cmd) {
 			m.busy, m.status = true, "removing"
-			return m, m.libraryCmd(func(ctx context.Context, db *corpus.DB) (string, error) {
+			return m, m.libraryCmd("delete", func(ctx context.Context, db *corpus.DB, _ *remote.Client, _ int) (string, error) {
 				if _, err := db.Forget(ctx, key); err != nil {
 					return "", err
 				}
@@ -250,27 +252,38 @@ func (m Model) askRemove() (tea.Model, tea.Cmd) {
 type libMsg struct {
 	status string
 	err    error
+	id     int
+	what   string
+	stop   bool // the reader cancelled it
 }
 
 // libraryCmd opens the corpus (making it when it is not there yet), runs one
 // change with cmarkfind's own call and closes it. A corpus another program
 // holds is "busy", and a failed change leaves the Library as it was.
-func (m Model) libraryCmd(do func(context.Context, *corpus.DB) (string, error)) tea.Cmd {
+// what names the change for Esc; do is also given the client it downloads
+// with and the task's id, to say how far it is.
+func (m Model) libraryCmd(what string, do func(context.Context, *corpus.DB, *remote.Client, int) (string, error)) tea.Cmd {
 	ix, log, pub := m.index(), m.log, m.published
+	parent, id := m.tasks.start(false, what)
 	return func() tea.Msg {
-		ctx, cancel := context.WithTimeout(debuglog.WithContext(context.Background(), log), fillTimeout) // a download is a file a second
+		ctx, cancel := context.WithTimeout(debuglog.WithContext(parent, log), fillTimeout) // a download is a file a second
 		defer cancel()
+		msg := libMsg{id: id, what: what}
 		db, err := corpus.OpenConfig(ix)
 		if err != nil {
-			return libMsg{err: libraryError(err)}
+			msg.err = libraryError(err)
+			return msg
 		}
 		defer db.Close()
-		db.SetClient(pub.Run())
-		status, err := do(ctx, db)
+		run := pub.Run()
+		db.SetClient(run)
+		status, err := do(ctx, db, run, id)
 		if err != nil {
-			return libMsg{err: libraryError(err)}
+			msg.err, msg.stop = libraryError(err), cancelled(parent, err)
+			return msg
 		}
-		return libMsg{status: status}
+		msg.status = status
+		return msg
 	}
 }
 
@@ -287,7 +300,10 @@ func libraryError(err error) error {
 
 func (m Model) libraryDone(msg libMsg) Model {
 	m.busy = false
-	if msg.err != nil {
+	m.tasks.finish(msg.id)
+	if msg.stop {
+		m.status = msg.what + " cancelled; the index sets are unchanged"
+	} else if msg.err != nil {
 		m.status = firstLine(msg.err.Error())
 	} else {
 		m.status = msg.status
@@ -317,18 +333,21 @@ type refreshCheck struct {
 type refreshCheckMsg struct {
 	check refreshCheck
 	err   error
+	id    int
+	stop  bool // the reader cancelled it
 }
 
 // checkRefresh reads the manifest of each set (cheap: no shard is fetched) and
 // says which downloaded ones have a newer generation to download.
 func (m Model) checkRefresh(names []string, all bool) tea.Cmd {
 	ix, log, pub := m.index(), m.log, m.published
+	parent, id := m.tasks.start(false, "refresh")
 	return func() tea.Msg {
-		ctx, cancel := context.WithTimeout(debuglog.WithContext(context.Background(), log), 5*time.Minute)
+		ctx, cancel := context.WithTimeout(debuglog.WithContext(parent, log), 5*time.Minute)
 		defer cancel()
 		db, err := corpus.OpenConfig(ix)
 		if err != nil {
-			return refreshCheckMsg{err: libraryError(err)}
+			return refreshCheckMsg{err: libraryError(err), id: id}
 		}
 		defer db.Close()
 		c := refreshCheck{names: names, all: all, held: map[string]uint64{}, site: map[string]uint64{}}
@@ -348,7 +367,7 @@ func (m Model) checkRefresh(names []string, all bool) tea.Cmd {
 				c.newer = append(c.newer, newerSet{name, f.Files, f.Bytes})
 			}
 		}
-		return refreshCheckMsg{check: c}
+		return refreshCheckMsg{check: c, id: id, stop: parent.Err() != nil}
 	}
 }
 
@@ -357,6 +376,11 @@ func (m Model) checkRefresh(names []string, all bool) tea.Cmd {
 // nothing, a reference replaces only its manifest).
 func (m Model) refreshChecked(msg refreshCheckMsg) (tea.Model, tea.Cmd) {
 	m.busy = false
+	m.tasks.finish(msg.id)
+	if msg.stop {
+		m.status = "refresh cancelled; the index sets are unchanged"
+		return m, nil
+	}
 	if msg.err != nil {
 		m.status = firstLine(msg.err.Error())
 		return m, nil
@@ -394,12 +418,20 @@ func (m Model) refreshChecked(msg refreshCheckMsg) (tea.Model, tea.Cmd) {
 // happened, in counts when there was more than one. Every set is tried; the
 // first failure is named.
 func (m Model) refreshApply(c refreshCheck) tea.Cmd {
-	return m.libraryCmd(func(ctx context.Context, db *corpus.DB) (string, error) {
+	notify := m.notify
+	return m.libraryCmd("refresh", func(ctx context.Context, db *corpus.DB, run *remote.Client, id int) (string, error) {
 		refreshed, current, refused, failed := 0, 0, 0, 0
 		var first, last string
 		for _, name := range c.names {
 			host := hostOf(name)
+			run.Progress = downloadProgress(notify, id, "refreshing", host)
 			rs, err := db.RefreshRemoteSet(ctx, name)
+			if cancelled(ctx, err) {
+				if refreshed == 0 {
+					return "", err
+				}
+				return fmt.Sprintf("refresh cancelled after %d of %d", refreshed, len(c.names)), nil
+			}
 			switch {
 			case errors.Is(err, remote.ErrRollback):
 				refused++
@@ -530,7 +562,9 @@ func (m Model) askReplace() (tea.Model, tea.Cmd) {
 		no:   "not replaced",
 		yes: func(m Model) (tea.Model, tea.Cmd) {
 			m.busy, m.status = true, "replacing "+host+"'s index set"
-			return m, m.libraryCmd(func(ctx context.Context, db *corpus.DB) (string, error) {
+			notify := m.notify
+			return m, m.libraryCmd("replace", func(ctx context.Context, db *corpus.DB, run *remote.Client, id int) (string, error) {
+				run.Progress = downloadProgress(notify, id, "replacing", host)
 				if _, err := db.ReplaceRemoteSet(ctx, key); err != nil {
 					if errors.Is(err, corpus.ErrLocked) {
 						return "", err

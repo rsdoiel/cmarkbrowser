@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/rsdoiel/cmarkbrowser/internal/browse"
+	"github.com/rsdoiel/markdownweb/debuglog"
 	"net/url"
 	"os"
 	"strings"
@@ -360,20 +362,27 @@ func (m Model) serviceCmd(q string, sv opensearch.Service) tea.Cmd {
 	descs, log := m.descs, m.log
 	pageOrigin := m.pageOrigin()
 	anyOrigin := sv.CrossOrigin
-	loadAddr := func(addr string) tea.Msg { return m.load(addr, -1, "search")() }
+	r, width := m.r, m.width()
+	// the page is loaded under this search's context, so one Esc stops both
+	loadAddr := func(parent context.Context, addr string) tea.Msg {
+		ctx, cancel := context.WithTimeout(debuglog.WithContext(parent, log), fetchTimeout)
+		defer cancel()
+		v, err := browse.Open(ctx, addr, r, width)
+		return loadMsg{v: v, err: err, addr: addr, idx: -1}
+	}
 	host := serviceHost(sv)
-	return func() tea.Msg {
+	return m.loadTask(func(parent context.Context) tea.Msg {
 		fail := func(err error) tea.Msg { return loadMsg{err: err, addr: sv.Description, idx: -1} }
 		if sv.Description == "" { // bonbon.json's urlSearch: a template, with no description to fetch
 			addr, err := sv.Url.Expand(q, 0, 0)
 			if err != nil {
 				return fail(fmt.Errorf("search service %s: %v", host, err))
 			}
-			return loadAddr(addr)
+			return loadAddr(parent, addr)
 		}
 		d, ok := descs.get(sv.Description)
 		if !ok {
-			ctx, cancel := context.WithTimeout(context.Background(), fetchTimeout)
+			ctx, cancel := context.WithTimeout(parent, fetchTimeout)
 			defer cancel()
 			f := fetch.New(fetch.Options{UserAgent: "cmarkbrowser/" + cmarkbrowser.Version, SameOrigin: !anyOrigin})
 			var err error
@@ -398,8 +407,8 @@ func (m Model) serviceCmd(q string, sv opensearch.Service) tea.Cmd {
 		if err != nil {
 			return fail(fmt.Errorf("search service %s: %v", host, err))
 		}
-		return loadAddr(addr)
-	}
+		return loadAddr(parent, addr)
+	})
 }
 
 // checkingNote says on the prompt that the site is still being asked what it offers.

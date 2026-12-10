@@ -288,7 +288,7 @@ func searchAddr(scheme, q, origin string) string {
 func (m Model) searchPage(addr string, idx int) tea.Cmd {
 	r, width, log, ic, ps, pub := m.r, m.width(), m.log, m.index(), m.probes, m.published
 	log.Event("load.start", "addr", addr, "idx", idx, "why", "search")
-	return func() tea.Msg {
+	return m.loadTask(func(parent context.Context) tea.Msg {
 		t0 := time.Now()
 		fail := func(err error) tea.Msg { return loadMsg{err: err, addr: addr, idx: idx, took: time.Since(t0)} }
 		site := strings.HasPrefix(addr, siteScheme)
@@ -301,7 +301,7 @@ func (m Model) searchPage(addr string, idx int) tea.Cmd {
 			vals, err = url.ParseQuery(strings.TrimPrefix(addr, corpusScheme[:len("index:search?")]))
 		}
 		q, origin := vals.Get("q"), vals.Get("o")
-		ctx, cancel := context.WithTimeout(debuglog.WithContext(context.Background(), log), searchTimeout)
+		ctx, cancel := context.WithTimeout(debuglog.WithContext(parent, log), searchTimeout)
 		defer cancel()
 		have := ic.IndexFile != "" && fileExists(ic.IndexFile)
 		var pr *probeResult
@@ -348,7 +348,7 @@ func (m Model) searchPage(addr string, idx int) tea.Cmd {
 		}
 		v, err := browse.OpenMarkdown(ctx, addr, results.Page(q, res), r, width)
 		return loadMsg{v: v, err: err, addr: addr, idx: idx, took: time.Since(t0)}
-	}
+	})
 }
 
 func fileExists(p string) bool { _, err := os.Stat(p); return err == nil }

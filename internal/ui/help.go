@@ -51,7 +51,7 @@ var keyHelp = []keyHelpRow{
 	{"Tab, Shift+Tab", "move the focus from link to link (between menus while a menu is open)", []string{"tab", "shift+tab"}},
 	{"Enter", "follow the focused link", []string{"enter"}},
 	{"1 to 9, then Enter", "follow a link by its number; Backspace edits the number", []string{"backspace"}},
-	{"Esc", "undo one thing: a typed number, the focus, or the search matches; close a menu or a view", []string{"esc"}},
+	{"Esc", "undo one thing: a typed number, a page load, the focus, the search matches, or a download or build; close a menu or a view", []string{"esc"}},
 	{"Left, Right", "go back and forward in history, as b and f do", []string{"left", "right"}},
 	{"Up, Down, PgUp, PgDn, Space", "scroll the page", nil},
 	{": or Alt+letter", "open the menu bar (Alt+F, E, V, H, B, S or P opens that menu)", []string{":"}},

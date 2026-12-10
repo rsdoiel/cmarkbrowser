@@ -122,6 +122,8 @@ type fillMsg struct {
 	err   error
 	where string // the site filled, for the status line
 	local bool
+	id    int
+	stop  bool // the reader cancelled it
 }
 
 // startFill builds the index set of the site being read: every page the table
@@ -145,8 +147,10 @@ func (m Model) startFill() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.filling, m.status = true, "building the index set…"
-	return m, func() tea.Msg {
-		ctx, cancel := context.WithTimeout(debuglog.WithContext(context.Background(), log), fillTimeout)
+	parent, id := m.tasks.start(false, "build")
+	tell := buildProgress(m.notify, id, "building")
+	fill := func(ctx context.Context) fillMsg {
+		ctx, cancel := context.WithTimeout(ctx, fillTimeout)
 		defer cancel()
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			return fillMsg{err: err}
@@ -156,6 +160,7 @@ func (m Model) startFill() (tea.Model, tea.Cmd) {
 			return fillMsg{err: err}
 		}
 		defer db.Close()
+		db.SetBuildProgress(tell)
 		if site != nil {
 			rep, err := db.FillLocal(ctx, site.Root, toc.Limits{})
 			return fillMsg{rep: rep, err: err, where: site.Root, local: true}
@@ -171,11 +176,22 @@ func (m Model) startFill() (tea.Model, tea.Cmd) {
 		rep, err := db.FillRemote(ctx, f, res.TOC, toc.Limits{})
 		return fillMsg{rep: rep, err: err, where: res.TOC}
 	}
+	return m, func() tea.Msg {
+		ctx := debuglog.WithContext(parent, log)
+		msg := fill(ctx)
+		msg.id, msg.stop = id, cancelled(ctx, msg.err)
+		return msg
+	}
 }
 
 // fillDone says what a build did.
 func (m Model) fillDone(msg fillMsg) Model {
 	m.filling = false
+	m.tasks.finish(msg.id)
+	if msg.stop {
+		m.status = "build cancelled, nothing written"
+		return m
+	}
 	if msg.rep == nil {
 		m.status = "build: " + msg.err.Error()
 		return m

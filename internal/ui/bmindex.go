@@ -25,6 +25,8 @@ type bookmarksMsg struct {
 	rep  *corpus.FillReport
 	err  error
 	file string
+	id   int
+	stop bool // the reader cancelled it
 }
 
 // bookmarksIndexReason is why Build Bookmarks Index Set does not apply.
@@ -51,8 +53,10 @@ func (m Model) buildBookmarks() (tea.Model, tea.Cmd) {
 	}
 	ix, path, ua, pause, log, file := m.index(), m.corpusPath, m.corpusUA, m.fillPause, m.log, m.bookmarksFile()
 	m.filling, m.status = true, "building the bookmarks index set…"
-	return m, func() tea.Msg {
-		ctx, cancel := context.WithTimeout(debuglog.WithContext(context.Background(), log), fillTimeout)
+	parent, id := m.tasks.start(false, "build")
+	tell := buildProgress(m.notify, id, "building")
+	build := func(ctx context.Context) bookmarksMsg {
+		ctx, cancel := context.WithTimeout(ctx, fillTimeout)
 		defer cancel()
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			return bookmarksMsg{err: err}
@@ -62,15 +66,27 @@ func (m Model) buildBookmarks() (tea.Model, tea.Cmd) {
 			return bookmarksMsg{err: libraryError(err)}
 		}
 		defer db.Close()
+		db.SetBuildProgress(tell)
 		f := fetch.New(fetch.Options{UserAgent: ua, Pause: pause, Robots: true, StrictRobots: true})
 		rep, err := db.FillLinks(ctx, f, bookmarksSet, file, toc.Limits{})
 		return bookmarksMsg{rep: rep, err: err, file: file}
+	}
+	return m, func() tea.Msg {
+		ctx := debuglog.WithContext(parent, log)
+		msg := build(ctx)
+		msg.id, msg.stop = id, cancelled(ctx, msg.err)
+		return msg
 	}
 }
 
 // bookmarksBuilt says what the build did.
 func (m Model) bookmarksBuilt(msg bookmarksMsg) Model {
 	m.filling = false
+	m.tasks.finish(msg.id)
+	if msg.stop {
+		m.status = "build cancelled, nothing written"
+		return m
+	}
 	r := msg.rep
 	why := ""
 	if msg.err != nil {

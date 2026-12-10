@@ -164,7 +164,9 @@ https://rsdoiel.github.io/blog/index.md and https://rsdoiel.github.io/antenna/in
 
 ## Downloads: cancel and progress (2026-12-03)
 
-- [ ] (deferred to the v0.0.5 cycle by the author, 2026-12-04, with the other interface changes) A download, refresh or search that fetches runs under its own cancellable context, with a key that cancels it, and shows how far a download is. Waits on markdownweb v0.0.11 (a cancelled read matches `context.Canceled`) and cmarkfind `remote.Client.Progress`.
+- [x] (2026-12-10, v0.0.8: Esc cancels; downloads say files and bytes, web builds pages) A download, refresh or search that fetches runs under its own cancellable context, with a key that cancels it, and shows how far a download is. Waits on markdownweb v0.0.11 (a cancelled read matches `context.Canceled`) and cmarkfind `remote.Client.Progress`.
+
+- [ ] On macOS, `TestCmarkfindsConfigurationErrorsStopTheRun` (internal/cli) can fail: a `db: off` configuration written by one case of its map is still read by the next. Seen 2026-12-10, on the code before the cancel work too.
 
 ## Menus (v0.0.5)
 

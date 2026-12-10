@@ -44,6 +44,7 @@ type loadMsg struct {
 	addr string
 	idx  int // history index to move to, or -1 to add a new entry
 	took time.Duration
+	id   int // the task it answers, 0 for one that cannot be cancelled
 }
 
 /** Model is the browser. Create it with New and give it to tea.NewProgram.
@@ -114,7 +115,9 @@ type Model struct {
 	ask        askState
 	conf       confState
 	lib        libSnap
-	filling    bool // a fill is running
+	filling    bool          // a fill is running
+	tasks      *tasks        // what is running, which Esc cancels
+	notify     func(tea.Msg) // how a job says how far it is; nil says nothing
 
 	// Sync Bookmarks with BonBon: its file, how BonBon is looked for (nil for
 	// bbsync.Detect), the sync waiting for an answer, and a status to show once
@@ -170,7 +173,7 @@ type Model struct {
  *   m := ui.New("https://x.org/a.md", render.Glamour{Style: "dark"})
  */
 func New(start string, r render.Renderer) Model {
-	return Model{r: r, start: start, idx: -1, w: 80, h: 24, allowed: map[string]bool{}, descs: newDescCache(), probes: newProbes(), published: newPublished(), localOK: map[string]bool{}, rooted: map[string]*local.Site{}, toc: toc.NewFinder(), probe: newProber(), vp: viewport.New(viewport.WithWidth(80), viewport.WithHeight(22))}
+	return Model{tasks: &tasks{}, r: r, start: start, idx: -1, w: 80, h: 24, allowed: map[string]bool{}, descs: newDescCache(), probes: newProbes(), published: newPublished(), localOK: map[string]bool{}, rooted: map[string]*local.Site{}, toc: toc.NewFinder(), probe: newProber(), vp: viewport.New(viewport.WithWidth(80), viewport.WithHeight(22))}
 }
 
 /** WithDebug returns the browser with a debug logger: every key, load, status
@@ -236,9 +239,9 @@ func (m Model) load(addr string, idx int, why string) tea.Cmd {
 		page = m.view.Page.URL
 	}
 	log.Event("load.start", "addr", addr, "idx", idx, "why", why)
-	return func() tea.Msg {
+	return m.loadTask(func(parent context.Context) tea.Msg {
 		t0 := time.Now()
-		ctx, cancel := context.WithTimeout(debuglog.WithContext(context.Background(), log), fetchTimeout)
+		ctx, cancel := context.WithTimeout(debuglog.WithContext(parent, log), fetchTimeout)
 		defer cancel()
 		if finder != nil {
 			for _, mir := range finder.Mirrors(ctx, page) {
@@ -255,7 +258,7 @@ func (m Model) load(addr string, idx int, why string) tea.Cmd {
 		}
 		v, err := browse.Open(ctx, addr, r, width)
 		return loadMsg{v: v, err: err, addr: addr, idx: idx, took: time.Since(t0)}
-	}
+	})
 }
 
 // Update handles keys, resizes and finished loads, and logs what happened.
@@ -296,12 +299,20 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 	case loadMsg:
+		if msg.id != 0 && !m.tasks.finish(msg.id) {
+			return m, nil // cancelled
+		}
 		return m.loaded(msg), nil
+	case progressMsg:
+		return m.progressed(msg), nil
 	case editDoneMsg:
 		return m.editDone(msg)
 	case bmEditedMsg:
 		return m.bookmarksEdited(msg), nil
 	case tocMsg:
+		if msg.id != 0 && !m.tasks.finish(msg.id) {
+			return m, nil
+		}
 		return m.tocAnswered(msg)
 	case fillMsg:
 		return m.fillDone(msg), nil
@@ -449,10 +460,18 @@ func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		// Esc undoes one thing: a typed number, else the focus, else the search.
 		switch {
 		case m.num != "":
+		case m.tasks.any(true):
+			return m.stopLoading(), nil
 		case m.focus != 0:
 			m.setFocus(0)
 		case len(m.matches) > 0:
 			m.clearSearch()
+		default:
+			if what, ok := m.tasks.cancelJob(); ok {
+				m.toc = toc.NewFinder()
+				m.status = "cancelling the " + what + "…"
+				return m, nil
+			}
 		}
 		m.num, m.status = "", ""
 		return m, nil
@@ -748,6 +767,9 @@ func (m Model) View() tea.View {
 	if m.menu.up {
 		title = m.barLine()
 		body = overlay(body, m.dropdown(m.w), m.w)
+	}
+	if m.status != "" && foot == m.status && (m.tasks.any(true) || m.tasks.any(false)) && !strings.HasPrefix(foot, "cancel") && !m.menu.up && !m.info.up {
+		foot += "  Esc cancels"
 	}
 	// the footer can quote a page, a server or a file: nothing in it, or in the
 	// title, may steer the terminal

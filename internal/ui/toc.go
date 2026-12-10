@@ -18,6 +18,7 @@ type tocMsg struct {
 	page  string
 	dir   int
 	res   toc.Result
+	id    int
 	local bool // the answer is for a local page: Prev and Next are paths
 }
 
@@ -38,8 +39,8 @@ func (m Model) canLookUpTOC() bool {
 // and the answer comes back as a tocMsg.
 func (m Model) lookupTOC(dir int) tea.Cmd {
 	page, finder, probe, log, site := m.view.Page.URL, m.toc, m.probe, m.log, m.view.Site
-	return func() tea.Msg {
-		ctx, cancel := context.WithTimeout(debuglog.WithContext(context.Background(), log), tocTimeout)
+	return m.loadTask(func(parent context.Context) tea.Msg {
+		ctx, cancel := context.WithTimeout(debuglog.WithContext(parent, log), tocTimeout)
 		defer cancel()
 		if site != nil {
 			p, _ := local.PathOf(page)
@@ -55,7 +56,7 @@ func (m Model) lookupTOC(dir int) tea.Cmd {
 			}
 		}
 		return tocMsg{page: page, dir: dir, res: res}
-	}
+	})
 }
 
 // tocAnswered acts on a lookup: it opens the neighbouring page as a new visit,

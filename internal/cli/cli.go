@@ -277,7 +277,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 				model = model.WithSite(site)
 			}
 		}
-		if _, err := tea.NewProgram(model).Run(); err != nil {
+		var program *tea.Program
+		model = model.WithNotify(func(msg tea.Msg) { program.Send(msg) })
+		program = tea.NewProgram(model)
+		if _, err := program.Run(); err != nil {
 			code = fail(stderr, err)
 		}
 	}

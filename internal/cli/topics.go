@@ -250,10 +250,15 @@ find QUERY does the search with no browser: it prints the results page's
 Markdown on standard output. Exit 0 with matches, 1 with none, 66 when there is
 no index, 65 when the file is not an index or has a newer schema.
 
-The file is named by -db FILE, else the db key of the configuration file, else
-the CMARKFIND_DB variable, else cmarkfind's own default. -db off, or db: off in
-the configuration file, turns the index off: S's two index set targets, F and the
-Indexer submenu are greyed.
+cmarkfind.yaml names the index file (index_file) and its indexes' directory
+(index_dir). It is the one the cmarkfind program reads, from the directory in
+CMARKFIND_DIR, else .cmarkfind in the working directory, else cmarkfind in your
+data directory; with no file there the index file is index.db in that last
+directory. A directory chosen by CMARKFIND_DIR or .cmarkfind that has no
+cmarkfind.yaml is exit 66, and a file that is wrong is exit 78. db: off in
+cmarkbrowser's configuration file turns the index off, and cmarkfind.yaml is
+then not read: S's two index set targets, F and the Indexer submenu are
+greyed.
 
 Text in an index comes from sites you do not control. A result shows it as text
 only: it can make no link, image or terminal hyperlink of its own.
@@ -265,19 +270,19 @@ cmarkbrowser(1), cmarkbrowser-search(7), cmarkbrowser-config(7), cmarkfind(1), c
 	{"bookmarks", "bookmarks and history", `# DESCRIPTION
 
 m adds the page being shown to a bookmarks file and B opens it. The file is
-ordinary Markdown: the file named by the bookmarks key of the configuration
-file, else bookmarks.md in the working directory when there is one, else
-bookmarks.md in the configuration directory (~/.config/cmarkbrowser on Linux,
-see cmarkbrowser-config(7); it is made when first needed, readable only by
-you). It is a list with a link and the date for each page, created with a
+ordinary Markdown: bookmarks.md in cmarkbrowser's directory (see
+cmarkbrowser-config(7); it is made when first needed, readable only by you), or
+the file the bookmarks key of the configuration file names. When B shows it,
+the status line says why that file: from the bookmarks key, from
+CMARKBROWSER_DIR, from ./.cmarkbrowser or from the default directory.
+It is a list with a link and the date for each page, created with a
 "# Bookmarks" heading when it is missing; m only adds to it, and a page already
 in it is not added twice. Open it with B, or give it as the
 argument, and follow its links like any page; b comes back to it. Edit it by
 hand if you like.
 
-Every page shown is recorded in a history file: the file named by the history
-key of the configuration file, else history.md in the working directory when
-there is one, else history.md in the configuration directory. It is newest
+Every page shown is recorded in a history file: history.md in cmarkbrowser's
+directory, or the file the history key of the configuration file names. It is newest
 first: a list with a link and the date and time, and an address visited again
 moves to the top. The list keeps the 500 latest. H opens it as a page, and with no URL on the command line
 cmarkbrowser starts from it, so you can click to where you left off. The file is
@@ -287,12 +292,17 @@ history: off in the configuration file records nothing; dump never records. The
 session history (b and f) is kept in memory either way.
 Local pages are never recorded and cannot be bookmarked.
 
+A bookmarks.md or history.md in the working directory is not used unless a key
+names it. When one is there, a note says which file is in use instead.
+
 # SYNCHRONIZING WITH BONBON
 
 cmarkbrowser sync-bookmarks keeps the bookmarks file and BonBon's
 bookmarks.opml the same, when you ask. BonBon's file is BonBon/bookmarks.opml
 under the system's configuration directory, or the one the bonbon-bookmarks key
-names; it is never made. A preview names both files and lists every addition,
+names; it is never made. In a workspace (see cmarkbrowser-config(7)) there is no
+default: until the bonbon-bookmarks key names BonBon's file, sync-bookmarks
+stops (exit 78) and the menu row is greyed. A preview names both files and lists every addition,
 new title and deletion, with title, address and folder. One yes applies the
 whole plan; anything else changes nothing. With no terminal the preview is
 printed and nothing is written.
@@ -323,7 +333,7 @@ files are read again before writing, each changed one is backed up and
 replaced, and if BonBon's cannot be written the bookmarks file is put back.
 Writing BonBon's file drops its saved cursor position; if anything else in it
 would be lost, nothing is changed. The memory of each sync and the last 10
-backups of each file are in the sync folder of the configuration directory,
+backups of each file are in the sync folder of cmarkbrowser's directory,
 readable only by you. A bookmarks file emptied since the last sync stops it.
 
 In the browser the File menu's Sync Bookmarks with BonBon does the same: the
@@ -340,7 +350,10 @@ the background, at the pace of F, and only when asked. A host that says to stop
 is asked nothing more while the others are read, and a page that fails is
 missing until a later build. It is built from one file: to use another,
 run cmarkfind indexer delete bookmarks first. The row is greyed when there is
-no bookmarks file or the index file is off.
+no bookmarks file or the index file is off. It is also greyed when cmarkbrowser
+is in a workspace and cmarkfind is not: the index set would replace the one made from
+your own bookmarks. Give the workspace a cmarkfind of its own (cmarkfind init
+in .cmarkfind).
 
 # SEE ALSO
 
@@ -438,10 +451,28 @@ cmarkbrowser(1), cmarkbrowser-exit-status(7)
 `},
 	{"config", "the configuration file", `# DESCRIPTION
 
-If ~/.config/cmarkbrowser/cmarkbrowser.yaml exists ($XDG_CONFIG_HOME is used when
-set; on macOS the folder is ~/Library/Application Support/cmarkbrowser, on
-Windows %AppData%\cmarkbrowser) it is read before anything is fetched. A missing
-file is fine; a file that is there and wrong is an error (exit 78).
+cmarkbrowser keeps everything of yours in one directory: the configuration file
+cmarkbrowser.yaml, the bookmarks, the history and the memory of the last sync.
+It is the first of these that applies:
+
+1. the directory the CMARKBROWSER_DIR variable names
+2. .cmarkbrowser in the working directory (that one only, never a parent's; you
+   make it, cmarkbrowser never does)
+3. cmarkbrowser in your data directory: ~/.local/share/cmarkbrowser
+   ($XDG_DATA_HOME is used when set), on macOS
+   ~/Library/Application Support/cmarkbrowser, on Windows
+   %LocalAppData%\cmarkbrowser
+
+The first two make a workspace, with bookmarks and history of its own: mkdir
+.cmarkbrowser is all it takes. Nothing is layered, so a workspace reads only its
+own configuration file. A .cmarkbrowser that comes with something you cloned
+decides where your bookmarks and history are written when you start there.
+
+By default the configuration file is
+~/.local/share/cmarkbrowser/cmarkbrowser.yaml. It is read before anything is
+fetched. A missing file is fine; a file that
+is there and wrong is an error (exit 78). A relative path in it starts at the
+directory that holds it; ~ and variables are not expanded.
 
 Settings so far:
 
@@ -452,26 +483,24 @@ user-agent
       user-agent: cmarkbrowser/0.0.4 (+https://example.org/about)
 
 db
-: The cmarkfind index file for S, F and find, or off for none. -db FILE
-  overrides it, and CMARKFIND_DB is used when it is not set. Example:
-
-      db: ~/.local/share/cmarkfind/corpus.db
+: off turns the index off. It takes no other value: cmarkfind.yaml names the
+  index file (see cmarkbrowser-db(7)).
 
 bookmarks
-: The Markdown file m adds to and B opens. The default is bookmarks.md in the
-  working directory when there is one, else in the configuration directory.
+: The Markdown file m adds to and B opens. The default is bookmarks.md in
+  cmarkbrowser's directory.
 
 bonbon-bookmarks
 : BonBon's bookmarks file, for sync-bookmarks. The default is
   BonBon/bookmarks.opml under the system's configuration directory
-  (~/.config/BonBon on Linux). Example:
+  (~/.config/BonBon on Linux). A workspace has no default. Example:
 
       bonbon-bookmarks: /home/me/BonBon-data/bookmarks.opml
 
 history
 : The Markdown file visited pages are recorded in, and the start page when no
-  URL is given, or off for none. The default is history.md in the working
-  directory when there is one, else in the configuration directory.
+  URL is given, or off for none. The default is history.md in cmarkbrowser's
+  directory.
 
 style
 : The glamour style: dark (default), light, notty or ascii. dump -style
@@ -509,7 +538,8 @@ cmarkbrowser uses the exit codes of the workspace convention.
 
 66
 : A file sync-bookmarks needs is not there. Or: the page is not there (404 or 410), the path named does not exist, the
-  directory named has no index.md, or find has no index to read.
+  directory named has no index.md, or find has no index to read. A directory
+  chosen for cmarkfind, by CMARKFIND_DIR or .cmarkfind, has no cmarkfind.yaml.
 
 69
 : The server cannot be reached.
@@ -532,7 +562,8 @@ cmarkbrowser uses the exit codes of the workspace convention.
 : The operating system refused access to the path named.
 
 78
-: The configuration file is there and wrong.
+: A configuration file, cmarkbrowser.yaml or cmarkfind.yaml, is there and
+  wrong. For sync-bookmarks: a workspace has no bonbon-bookmarks key.
 
 # SEE ALSO
 

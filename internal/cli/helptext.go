@@ -31,7 +31,7 @@ const HelpText = `%{app_name}(1) user manual | version {version} {release_hash}
 
 {app_name} license
 
-The options -db FILE and -debug FILE go before the verb or after it.
+The option -debug FILE goes before the verb or after it.
 
 # DESCRIPTION
 
@@ -65,9 +65,9 @@ runs from one paragraph into the next. / then Enter on an empty prompt repeats
 the last search. A search belongs to the page it was run on.
 
 m adds the page being shown to a bookmarks file and B opens it. The file is
-ordinary Markdown: the file named by the bookmarks key of the configuration
-file, else bookmarks.md in the working directory when there is one, else
-bookmarks.md in the configuration directory (~/.config/{app_name} on Linux). It
+ordinary Markdown: bookmarks.md in {app_name}'s directory (see
+CONFIGURATION), or the file the bookmarks key of the configuration file names.
+It
 is a list with a link and the date for each page, created with a
 "# Bookmarks" heading when it is missing; m only adds to it, and a page already
 in it is not added twice. The sync-bookmarks verb, or Sync Bookmarks with
@@ -84,10 +84,10 @@ SQLite file, the index file (built, downloaded or referenced); F builds the inde
 set of the site being read from every page of its table of contents (a
 local site whole) each time, and nothing is added unless F is pressed. The Search menu's
 Indexer submenu (Alt+S) downloads, references, refreshes, replaces and deletes a
-site's published index set, each after a question that says what it costs. -db
-FILE names the index file (default: the db key of the configuration file, then
-CMARKFIND_DB, then cmarkfind's own default) and -db off, or db: off in the
-configuration file, turns the index off.
+site's published index set, each after a question that says what it costs. The
+cmarkfind program's configuration file, cmarkfind.yaml, names the index file
+(see {app_name}-db(7)); db: off in {app_name}'s configuration file turns the
+index off.
 
 o asks for an address to open, at the bottom of the screen: type it and press
 Enter (Esc cancels). An address starts with http:// or https://; a bare host
@@ -95,9 +95,8 @@ name such as example.org/a.md gets https://. A file name is refused: typed
 addresses are for the web, and local files are opened only from the command
 line and through B and H. The page joins the session history, so b comes back.
 
-Every page shown is recorded in a history file: the file named by the history
-key of the configuration file, else history.md in the working directory when
-there is one, else history.md in the configuration directory. It is newest
+Every page shown is recorded in a history file: history.md in {app_name}'s
+directory, or the file the history key of the configuration file names. It is newest
 first: a list with a link and the date and time, and an address visited again
 moves to the top. The list keeps the 500 latest. H opens it as a page, and with no URL on the command
 line {app_name} starts from it, so you can click to where you left off. The file
@@ -176,10 +175,6 @@ sync-bookmarks
   first when its file needs a change. With no terminal the preview is printed
   and nothing is written. See {app_name}-bookmarks(7).
 
--db FILE
-: The cmarkfind index file S and F use, and find searches. -db off turns the
-  index off. The default is the db key of the configuration file.
-
 -debug FILE
 : Append a log of the session to FILE, one JSON object per line: every key
   pressed, every address tried (the same address, the page's declared Markdown
@@ -191,10 +186,25 @@ sync-bookmarks
 
 # CONFIGURATION
 
-If ~/.config/cmarkbrowser/cmarkbrowser.yaml exists ($XDG_CONFIG_HOME is used when
-set; on macOS the folder is ~/Library/Application Support/cmarkbrowser, on
-Windows %AppData%\cmarkbrowser) it is read before anything is fetched. A missing
-file is fine; a file that is there and wrong is an error (exit 78). Settings so far:
+{app_name} keeps everything of yours in one directory: the configuration file
+{app_name}.yaml, the bookmarks, the history and the memory of the last sync. It
+is the first of these that applies:
+
+1. the directory the CMARKBROWSER_DIR variable names
+2. .{app_name} in the working directory (that one only, never a parent's; you
+   make it, {app_name} never does)
+3. {app_name} in your data directory: ~/.local/share/{app_name}
+   ($XDG_DATA_HOME is used when set), on macOS
+   ~/Library/Application Support/{app_name}, on Windows %LocalAppData%\{app_name}
+
+The first two make a workspace, with bookmarks and history of its own:
+mkdir .{app_name} is all it takes. Nothing is layered, so a workspace reads
+only its own configuration file.
+
+By default the configuration file is
+~/.local/share/{app_name}/{app_name}.yaml. It is read before anything is
+fetched. A missing file is fine; a file that is there and wrong is an error (exit 78). A relative path in it starts at
+the directory that holds it; ~ and variables are not expanded. Settings so far:
 
 user-agent
 : The User-Agent sent with every request, so a site can tell who is asking.
@@ -203,24 +213,24 @@ user-agent
       user-agent: cmarkbrowser/0.0.2 (+https://example.org/about)
 
 db
-: The cmarkfind index file for S, F and find, or off for none. Example:
-
-      db: ~/.local/share/cmarkfind/corpus.db
+: off turns the index off, so S's index set targets, F, find and the Indexer
+  submenu do nothing. It takes no other value: cmarkfind.yaml names the index
+  file.
 
 bookmarks
-: The Markdown file m adds to and B opens. The default is bookmarks.md in the
-  working directory when there is one, else in the configuration directory.
+: The Markdown file m adds to and B opens. The default is bookmarks.md in
+  {app_name}'s directory.
 
 bonbon-bookmarks
 : BonBon's bookmarks file, for sync-bookmarks. The default is
   BonBon/bookmarks.opml under the system's configuration directory
-  (~/.config/BonBon on Linux).
+  (~/.config/BonBon on Linux). A workspace has no default: it is synchronized
+  only when this is set.
 
 history
 : The Markdown file visited pages are recorded in, newest first, and the
   start page when no URL is given; H opens it. off records nothing. The
-  default is history.md in the working directory when there is one, else in
-  the configuration directory.
+  default is history.md in {app_name}'s directory.
 
 style
 : The glamour style: dark (default), light, notty or ascii.
@@ -249,7 +259,8 @@ The old corpus key is now db; a file that still has corpus is an error.
 
 66
 : A file sync-bookmarks needs is not there. Or: the page is not there (404 or 410), the path named does not exist, the
-  directory named has no index.md, or find has no index to read.
+  directory named has no index.md, or find has no index to read. A directory
+  chosen for cmarkfind, by CMARKFIND_DIR or .cmarkfind, has no cmarkfind.yaml.
 
 69
 : The server cannot be reached.
@@ -272,7 +283,8 @@ The old corpus key is now db; a file that still has corpus is an error.
 : The operating system refused access to the path named.
 
 78
-: The configuration file is there and wrong.
+: A configuration file, {app_name}.yaml or cmarkfind.yaml, is there and wrong.
+  For sync-bookmarks: a workspace has no bonbon-bookmarks key.
 
 # SEE ALSO
 

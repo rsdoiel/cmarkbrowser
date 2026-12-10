@@ -9,19 +9,19 @@ cmarkbrowser-bookmarks — bookmarks and history
 # DESCRIPTION
 
 m adds the page being shown to a bookmarks file and B opens it. The file is
-ordinary Markdown: the file named by the bookmarks key of the configuration
-file, else bookmarks.md in the working directory when there is one, else
-bookmarks.md in the configuration directory (~/.config/cmarkbrowser on Linux,
-see cmarkbrowser-config(7); it is made when first needed, readable only by
-you). It is a list with a link and the date for each page, created with a
+ordinary Markdown: bookmarks.md in cmarkbrowser's directory (see
+cmarkbrowser-config(7); it is made when first needed, readable only by you), or
+the file the bookmarks key of the configuration file names. When B shows it,
+the status line says why that file: from the bookmarks key, from
+CMARKBROWSER_DIR, from ./.cmarkbrowser or from the default directory.
+It is a list with a link and the date for each page, created with a
 "# Bookmarks" heading when it is missing; m only adds to it, and a page already
 in it is not added twice. Open it with B, or give it as the
 argument, and follow its links like any page; b comes back to it. Edit it by
 hand if you like.
 
-Every page shown is recorded in a history file: the file named by the history
-key of the configuration file, else history.md in the working directory when
-there is one, else history.md in the configuration directory. It is newest
+Every page shown is recorded in a history file: history.md in cmarkbrowser's
+directory, or the file the history key of the configuration file names. It is newest
 first: a list with a link and the date and time, and an address visited again
 moves to the top. The list keeps the 500 latest. H opens it as a page, and with no URL on the command line
 cmarkbrowser starts from it, so you can click to where you left off. The file is
@@ -31,12 +31,17 @@ history: off in the configuration file records nothing; dump never records. The
 session history (b and f) is kept in memory either way.
 Local pages are never recorded and cannot be bookmarked.
 
+A bookmarks.md or history.md in the working directory is not used unless a key
+names it. When one is there, a note says which file is in use instead.
+
 # SYNCHRONIZING WITH BONBON
 
 cmarkbrowser sync-bookmarks keeps the bookmarks file and BonBon's
 bookmarks.opml the same, when you ask. BonBon's file is BonBon/bookmarks.opml
 under the system's configuration directory, or the one the bonbon-bookmarks key
-names; it is never made. A preview names both files and lists every addition,
+names; it is never made. In a workspace (see cmarkbrowser-config(7)) there is no
+default: until the bonbon-bookmarks key names BonBon's file, sync-bookmarks
+stops (exit 78) and the menu row is greyed. A preview names both files and lists every addition,
 new title and deletion, with title, address and folder. One yes applies the
 whole plan; anything else changes nothing. With no terminal the preview is
 printed and nothing is written.
@@ -67,7 +72,7 @@ files are read again before writing, each changed one is backed up and
 replaced, and if BonBon's cannot be written the bookmarks file is put back.
 Writing BonBon's file drops its saved cursor position; if anything else in it
 would be lost, nothing is changed. The memory of each sync and the last 10
-backups of each file are in the sync folder of the configuration directory,
+backups of each file are in the sync folder of cmarkbrowser's directory,
 readable only by you. A bookmarks file emptied since the last sync stops it.
 
 In the browser the File menu's Sync Bookmarks with BonBon does the same: the
@@ -84,7 +89,10 @@ the background, at the pace of F, and only when asked. A host that says to stop
 is asked nothing more while the others are read, and a page that fails is
 missing until a later build. It is built from one file: to use another,
 run cmarkfind indexer delete bookmarks first. The row is greyed when there is
-no bookmarks file or the index file is off.
+no bookmarks file or the index file is off. It is also greyed when cmarkbrowser
+is in a workspace and cmarkfind is not: the index set would replace the one made from
+your own bookmarks. Give the workspace a cmarkfind of its own (cmarkfind init
+in .cmarkfind).
 
 # SEE ALSO
 

@@ -122,10 +122,12 @@ which lists them.
   this program reads.
 
 These write the index file you share with the `cmarkfind` program and `cmarkfind
-server`; if another program has it locked you are told to try again. The file is
-named by `-db FILE`, else the `db` key of the configuration file, else
-`CMARKFIND_DB`, else cmarkfind's own default. `-db off`, or `db: off` in the
-configuration file, turns the index off. Build a big site, or keep one up to date,
+server`; if another program has it locked you are told to try again.
+`cmarkfind.yaml`, the `cmarkfind` program's configuration file, names the index
+file and the directory of its indexes. It is read from the directory in
+`CMARKFIND_DIR`, else `.cmarkfind` in the folder you start in, else
+`~/.local/share/cmarkfind`, where the index file is `index.db`. `db: off` in
+cmarkbrowser's configuration file turns the index off. Build a big site, or keep one up to date,
 with the `cmarkfind` program.
 
 ## History and bookmarks
@@ -136,12 +138,13 @@ address and it opens the history. `history: off` in the configuration file
 records nothing, and `history: FILE` uses another file.
 
 Press `m` to add the page you are reading to `bookmarks.md`, and `B` to open it.
+The status line says why that bookmarks file is the one in use.
 
-Each of the two files is the one the configuration file names, else the one in
-the folder you start in, if it is there, else the one in the configuration
-directory (`~/.config/cmarkbrowser` on Linux). Nothing is moved: a folder that
-already has the files keeps using them. Both are plain Markdown that you can
-read, edit and keep under version control.
+Both files are in cmarkbrowser's directory (see Configuration), unless the
+`bookmarks` or `history` key names another. A `bookmarks.md` or `history.md` in
+the folder you start in is no longer picked up by itself; a note says so when
+there is one. Both are plain Markdown that you can read, edit and keep under
+version control.
 
 To keep your bookmarks and BonBon's the same, quit BonBon and run
 `cmarkbrowser sync-bookmarks`. It lists every change to each file and asks once
@@ -201,18 +204,44 @@ cmarkbrowser dump -style notty https://rsdoiel.github.io/blog/index.md | less
 
 ## Configuration
 
-If `~/.config/cmarkbrowser/cmarkbrowser.yaml` exists (`$XDG_CONFIG_HOME` is used
-when set; on macOS the folder is `~/Library/Application Support/cmarkbrowser`, on
-Windows `%AppData%\cmarkbrowser`) cmarkbrowser reads it before it fetches anything. It holds these
-settings, all optional: `user-agent` is the User-Agent sent with every request,
-`cmarkbrowser/VERSION` unless you name another; `db` is the cmarkfind index file
-that `S` and `F` use, or `off`; `bookmarks` and `history` name the Markdown files
-for `m` and `B` and for the history, and `history: off` records nothing; `bonbon-bookmarks` is BonBon's file for `sync-bookmarks`; `style`
-(dark, light, notty or ascii) and `width` are the defaults of `dump`:
+cmarkbrowser keeps everything of yours in one directory: `cmarkbrowser.yaml`,
+`bookmarks.md`, `history.md` and the memory of the last sync. It is the first of
+these that applies:
+
+1. the directory `CMARKBROWSER_DIR` names;
+2. `.cmarkbrowser` in the folder you start in (that folder only);
+3. `~/.local/share/cmarkbrowser` (`$XDG_DATA_HOME` is used when set; on macOS
+   `~/Library/Application Support/cmarkbrowser`, on Windows
+   `%LocalAppData%\cmarkbrowser`).
+
+### A workspace
+
+~~~shell
+mkdir .cmarkbrowser
+~~~
+
+Started in that folder, cmarkbrowser now has bookmarks, history and settings of
+its own and leaves yours alone. Two things are held back there. Synchronizing
+with BonBon needs `bonbon-bookmarks` set in the workspace's
+`cmarkbrowser.yaml`, so research bookmarks do not end up in BonBon by accident.
+**Build Bookmarks Index Set** needs the workspace to have cmarkfind's own too
+(`cmarkfind init` in `.cmarkfind`), or it would replace the index set made from
+your own bookmarks.
+
+### Settings
+
+`cmarkbrowser.yaml` is optional, and cmarkbrowser reads it before it fetches
+anything. All its settings are optional: `user-agent` is the User-Agent sent with
+every request, `cmarkbrowser/VERSION` unless you name another; `db: off` turns
+the index off; `bookmarks` and `history` name the Markdown files for `m` and `B`
+and for the history, and `history: off` records nothing; `bonbon-bookmarks` is
+BonBon's file for `sync-bookmarks`; `style` (dark, light, notty or ascii) and
+`width` are the defaults of `dump`. A relative path starts at the directory
+that holds the file; `~` is not expanded.
 
 ~~~yaml
-user-agent: cmarkbrowser/0.0.4 (+https://example.org/about)
-db: ~/.local/share/cmarkfind/corpus.db
+user-agent: cmarkbrowser/0.0.8 (+https://example.org/about)
+bookmarks: reading-list.md
 ~~~
 
 ## Exit codes
@@ -223,7 +252,7 @@ db: ~/.local/share/cmarkfind/corpus.db
 | 2 | Bad command line. |
 | 1 | `find` found nothing. |
 | 65 | `sync-bookmarks` cannot read a file or change it safely; or the page is not text, or its front matter is not valid; or the index file is not an index file or is newer than this program reads. |
-| 66 | A file `sync-bookmarks` needs is not there; or the page, path or index.md is not there, or `find` has no index to read. |
+| 66 | A file `sync-bookmarks` needs is not there; or the page, path or index.md is not there, or `find` has no index to read; or `CMARKFIND_DIR` or `.cmarkfind` has no `cmarkfind.yaml`. |
 | 69 | The server cannot be reached. |
 | 74 | `sync-bookmarks` could not write. |
 | 75 | `sync-bookmarks` found BonBon running, or a file changed after the preview; or the index file is locked. |

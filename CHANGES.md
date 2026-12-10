@@ -4,6 +4,24 @@ v0.0.0 is the prototype, a proof of concept: it shows that a terminal browser
 can read the Markdown web and preview a Markdown site. From v0.0.1, if the work
 continues, the development status becomes WIP.
 
+## v0.0.8, not released
+
+**Breaking: your files have a new home, and cmarkfind v0.0.5 says where the index is.**
+
+- **One directory** holds `cmarkbrowser.yaml`, `bookmarks.md`, `history.md` and the sync state: the one `CMARKBROWSER_DIR` names, else `.cmarkbrowser` in the working directory, else `~/.local/share/cmarkbrowser` (`$XDG_DATA_HOME` honoured; `~/Library/Application Support/cmarkbrowser` on macOS, `%LocalAppData%\cmarkbrowser` on Windows). The first two make a workspace with its own bookmarks and history.
+- **The index file is named by `cmarkfind.yaml`**, found as cmarkfind finds it. `-db`, a file name in the `db` key (now exit 78) and `CMARKFIND_DB` are gone; `db: off` stays.
+- In a workspace, synchronizing with BonBon needs `bonbon-bookmarks` set, and Build Bookmarks Index Set needs a `.cmarkfind` or `CMARKFIND_DIR` too.
+- `B` says why the bookmarks file it shows is the one in use.
+- Needs cmarkfind v0.0.5.
+
+What to do when upgrading from v0.0.7:
+
+- **If you synchronize with BonBon, run `cmarkbrowser sync-bookmarks` with v0.0.7 first.** A moved bookmarks file syncs as new, so what one side deleted since the last sync would come back.
+- **Move your files.** From `~/.config/cmarkbrowser` (Linux) to `~/.local/share/cmarkbrowser`, move `cmarkbrowser.yaml`, `bookmarks.md` and `history.md`. On Windows, from `%AppData%\cmarkbrowser` to `%LocalAppData%\cmarkbrowser`. On macOS the directory is the same. Old files are not read; a note names them at startup.
+- **A `bookmarks.md` or `history.md` in a working directory** is no longer used by itself. Move it into a `.cmarkbrowser` directory there, or name it with the `bookmarks` or `history` key.
+- **Rename cmarkfind's `corpus.db` to `index.db`** (in `~/.local/share/cmarkfind` on Linux), or write `index_file: corpus.db` in `cmarkfind.yaml`. The old name is not looked for.
+- **Replace `-db FILE`, `CMARKFIND_DB` and `db: FILE`** with `index_file` in `cmarkfind.yaml`.
+
 ## v0.0.7, 2026-12-04
 
 - Two new File menu rows. **Sync Bookmarks with BonBon** shows the preview in place of the page; `y` applies it. **Build Bookmarks Index Set** builds the index set `bookmarks` from the pages the bookmarks file links to, in the background.

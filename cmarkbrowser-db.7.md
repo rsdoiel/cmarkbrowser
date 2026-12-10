@@ -76,10 +76,15 @@ find QUERY does the search with no browser: it prints the results page's
 Markdown on standard output. Exit 0 with matches, 1 with none, 66 when there is
 no index, 65 when the file is not an index or has a newer schema.
 
-The file is named by -db FILE, else the db key of the configuration file, else
-the CMARKFIND_DB variable, else cmarkfind's own default. -db off, or db: off in
-the configuration file, turns the index off: S's two index set targets, F and the
-Indexer submenu are greyed.
+cmarkfind.yaml names the index file (index_file) and its indexes' directory
+(index_dir). It is the one the cmarkfind program reads, from the directory in
+CMARKFIND_DIR, else .cmarkfind in the working directory, else cmarkfind in your
+data directory; with no file there the index file is index.db in that last
+directory. A directory chosen by CMARKFIND_DIR or .cmarkfind that has no
+cmarkfind.yaml is exit 66, and a file that is wrong is exit 78. db: off in
+cmarkbrowser's configuration file turns the index off, and cmarkfind.yaml is
+then not read: S's two index set targets, F and the Indexer submenu are
+greyed.
 
 Text in an index comes from sites you do not control. A result shows it as text
 only: it can make no link, image or terminal hyperlink of its own.

@@ -52,7 +52,7 @@ func TestTheHistoryKeyComesBeforeTheDirectorysFile(t *testing.T) {
 func TestHelpSaysWhereTheBookmarksAndHistoryFilesAre(t *testing.T) {
 	for _, args := range [][]string{{"-h"}, {"help", "bookmarks"}, {"help", "config"}} {
 		_, out, _ := run(args...)
-		if flat := strings.Join(strings.Fields(out), " "); !strings.Contains(flat, "in the working directory") || !strings.Contains(flat, "in the configuration directory") {
+		if flat := strings.Join(strings.Fields(out), " "); !strings.Contains(flat, "cmarkbrowser's directory") && !strings.Contains(flat, "CMARKBROWSER_DIR") {
 			t.Errorf("%v does not say where the files are", args)
 		}
 	}

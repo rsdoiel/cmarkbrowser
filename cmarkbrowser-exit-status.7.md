@@ -29,7 +29,8 @@ cmarkbrowser uses the exit codes of the workspace convention.
 
 66
 : A file sync-bookmarks needs is not there. Or: the page is not there (404 or 410), the path named does not exist, the
-  directory named has no index.md, or find has no index to read.
+  directory named has no index.md, or find has no index to read. A directory
+  chosen for cmarkfind, by CMARKFIND_DIR or .cmarkfind, has no cmarkfind.yaml.
 
 69
 : The server cannot be reached.
@@ -52,7 +53,8 @@ cmarkbrowser uses the exit codes of the workspace convention.
 : The operating system refused access to the path named.
 
 78
-: The configuration file is there and wrong.
+: A configuration file, cmarkbrowser.yaml or cmarkfind.yaml, is there and
+  wrong. For sync-bookmarks: a workspace has no bonbon-bookmarks key.
 
 # SEE ALSO
 

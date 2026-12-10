@@ -521,7 +521,7 @@ func TestWrongConfigurationFileExits78BeforeFetching(t *testing.T) {
 
 func TestHelpDocumentsTheConfigurationFileAndExit78(t *testing.T) {
 	_, out, _ := run("-h")
-	for _, want := range []string{"~/.config/cmarkbrowser/cmarkbrowser.yaml", "~/Library/Application Support/cmarkbrowser", "user-agent", "78"} {
+	for _, want := range []string{"~/.local/share/cmarkbrowser/cmarkbrowser.yaml", "~/Library/Application Support/cmarkbrowser", "user-agent", "78"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("help lacks %q", want)
 		}

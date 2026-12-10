@@ -10,6 +10,8 @@ workspace.
   Follow what cmarkfind built for issue #13 (`corpus.Locate`; cmarkfind `-dir`, `CMARKFIND_DIR` and `.cmarkfind/`): first that applies wins: an option naming the file (`-bookmarks` or the existing setting) then one naming the directory (`-dir DIR`), then the variable for the file, then `CMARKBROWSER_DIR`, then a `.cmarkbrowser/` directory in the working directory (that one only, never a parent's, only when it exists, never created implicitly), then `~/.local/share/cmarkbrowser`. The view that says which bookmarks file is open should say why (`from ./.cmarkbrowser`). Decide before building: whether `bookmarks.md` in the working directory (today's behaviour) keeps winning over the data directory, with a note, so that nothing a person has stops working; whether the existing bookmarks in `~/.config/cmarkbrowser` are moved or only read once with a message; and whether history lives in the same directory. The cmarkfind index file cmarkbrowser opens should follow cmarkfind's own order (`corpus.PathFromEnv` already does), so a workspace with a `.cmarkfind/` and a `.cmarkbrowser/` has both its own.
 
 - [ ] Say how cmarkbrowser is pointed at a cmarkfind service on another machine (2026-12-09). `cmarkfind server` can now listen on a network address (`server set address`, `server set hosts`), so a service on harvey can be searched from other machines. cmarkfind advertises `/opensearch.xml` and a `Link: rel=search` header on every response, so cmarkbrowser can be given only the service's address and find the Markdown search from the description. Not decided: the setting's name and place in the configuration file, whether it replaces or adds to the local index file for `/` search, and what to show when the service is unreachable or answers 403 (its `hosts` setting lacks the name used). The service has no login and no TLS, so the address is plain http inside a trusted network.
+- [ ] A workspace `cmarkfind.yaml` that points `index_file` at the personal index is not caught by the index-set guard (2026-12-10).
+- [ ] The one data directory has run on Linux only; try it, and BonBon sync, on Windows (2026-12-10).
 
 ## Edit menu (wanted later, 2026-11-28)
 
@@ -174,9 +176,20 @@ https://rsdoiel.github.io/blog/index.md and https://rsdoiel.github.io/antenna/in
 - [ ] (v0.0.5 cycle; 2026-12-04) A dialog box that edits the label or the URL of one selected bookmark, beside Edit Bookmarks for the whole file. A new URL syncs as a deletion and an addition. Its fields must take a paste.
 - [x] (2026-12-10) (v0.0.5 cycle; bug, reported 2026-12-04) Pasting into a prompt does nothing, in every terminal (reproduced on Linux with a bracketed paste into the open prompt): `tea.PasteMsg` is not handled. Proposed fix: a paste goes into the open text prompt with line breaks and control characters removed, and does nothing with no prompt open. Test first.
 - [x] (2026-12-10) (v0.0.5 cycle; 2026-12-04, GitHub issue #6) Only `:` is shown as the way to the menus (Alt with a menu's letter also opens one). Make it more obvious; the issue suggests the space bar, keeping `:`. Answered by the footer `menu ":"` (DR-0009 item 12).
+- [ ] At 40 columns the Search, Indexer submenu cuts long labels and hides their keys (2026-12-10).
 
 ## GitHub
 
+- [ ] issue #10 Explore glamour image support in v2.1.0 release
+      The CMarkBrowser might be able to support images in some fashion with the latest Glamour module improvements.
+      Findings from the upgrade (2026-12-10, glamour v2.1.0):
+      - Off by default and left off. `WithImageProtocol` chooses Kitty, Sixel or Kitty Unicode placeholders; the last is the one glamour documents for cell-based interfaces like ours, with the image commands (`GraphicsCommands`) written to the terminal separately. Which terminals to support, and what the others show, is open.
+      - Remote images are a second switch (`WithRemoteImages`), also off. Fetching one tells its host the reader's address. A test with a Kitty-style terminal made no requests.
+      - A security point before turning it on: glamour opens an image whose address is a plain path or `file:` as a local file. A page, local or remote, could name any file on the reader's machine, so those need the same rule as links (nothing from a web page, only inside the site root from a local one).
+      - Pages name SVG and raster data to be decoded, so set `WithMaxImagePixels` and `WithMaxImageSize` deliberately.
+      - Our code would need changes: `render.Prepare` turns a picture into the link `[image: alt]` before glamour sees it, and `safe.Rendered` passes only SGR and OSC 8, so graphics sequences are stripped.
+      - Cost already paid: the SVG and image libraries are compiled in even though unused; the binary on linux/arm64 grew from 30.0 MB to 32.5 MB.
+      - See also "Images can be turned into links" under Someday, Maybe, a simpler route that needs no graphics protocol.
 - [ ] issue #1 Fuller integration with CMarkFind
       Sort of running or launching a local CMarkFind as a service it would be nice to be able to add indexing for remote site so it becomes searchable from CMarkBrowser
 - [ ] issue #2 Book marking should fold a bookmark's page into a searchable index

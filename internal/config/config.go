@@ -44,8 +44,8 @@ var Styles = []string{"dark", "light", "notty", "ascii"}
  *     system's configuration directory
  *   History (string) — the file visited pages are recorded in (key history), or
  *     "off" for none; empty means history.md in the directory Dir chooses
- *   DB (string) — the cmarkfind index file S, F and find use (key db), or "off"
- *     for none; empty means CMARKFIND_DB, else cmarkfind's default
+ *   DB (string) — "off" turns S, F and find off (key db); empty otherwise, and
+ *     the index is where cmarkfind.yaml says
  *   Style (string) — the glamour style (key style): dark, light, notty or ascii;
  *     empty means dark
  *   Width (int) — the columns dump wraps to (key width); 0 means 80
@@ -118,6 +118,9 @@ func Load() (Config, error) {
 	}
 	if c.Corpus != "" {
 		return Config{}, fmt.Errorf("%w: %s: the corpus key is now db", ErrConfig, p)
+	}
+	if c.DB != "" && c.DB != Off {
+		return Config{}, fmt.Errorf("%w: %s: db takes only off; cmarkfind.yaml names the index file (index_file)", ErrConfig, p)
 	}
 	if c.Style != "" && !slices.Contains(Styles, c.Style) {
 		return Config{}, fmt.Errorf("%w: %s: style %q is not one of %s", ErrConfig, p, c.Style, strings.Join(Styles, ", "))

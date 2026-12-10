@@ -231,7 +231,7 @@ func (m Model) libraryHolds(name string) bool {
 	if !m.libraryAvailable() {
 		return false
 	}
-	db, err := corpus.Open(m.corpusPath)
+	db, err := corpus.OpenConfig(m.index())
 	if err != nil {
 		return false
 	}
@@ -286,7 +286,7 @@ func searchAddr(scheme, q, origin string) string {
 // or site search) and shows the results as a page. Going back to a results page
 // runs it again.
 func (m Model) searchPage(addr string, idx int) tea.Cmd {
-	r, width, log, path, ps, pub := m.r, m.width(), m.log, m.corpusPath, m.probes, m.published
+	r, width, log, ic, ps, pub := m.r, m.width(), m.log, m.index(), m.probes, m.published
 	log.Event("load.start", "addr", addr, "idx", idx, "why", "search")
 	return func() tea.Msg {
 		t0 := time.Now()
@@ -303,7 +303,7 @@ func (m Model) searchPage(addr string, idx int) tea.Cmd {
 		q, origin := vals.Get("q"), vals.Get("o")
 		ctx, cancel := context.WithTimeout(debuglog.WithContext(context.Background(), log), searchTimeout)
 		defer cancel()
-		have := path != "" && fileExists(path)
+		have := ic.IndexFile != "" && fileExists(ic.IndexFile)
 		var pr *probeResult
 		if origin != "" {
 			pr = ps.result(origin)
@@ -331,9 +331,9 @@ func (m Model) searchPage(addr string, idx int) tea.Cmd {
 		var res *corpus.Results
 		switch {
 		case site:
-			res, err = siteResults(ctx, run, path, have, key, getIx, q)
+			res, err = siteResults(ctx, run, ic, have, key, getIx, q)
 		case have:
-			res, err = libraryResults(ctx, run, path, key, origin != "", getIx, q)
+			res, err = libraryResults(ctx, run, ic, key, origin != "", getIx, q)
 		case origin != "":
 			sx, ierr := getIx()
 			if ierr != nil {
@@ -341,7 +341,7 @@ func (m Model) searchPage(addr string, idx int) tea.Cmd {
 			}
 			res, err = corpus.SearchIndex(ctx, sx, key, q, corpus.SearchOptions{Limit: maxHits})
 		default:
-			return fail(fmt.Errorf("no index sets at %s", path))
+			return fail(fmt.Errorf("no index sets at %s", ic.IndexFile))
 		}
 		if err != nil {
 			return fail(err)
@@ -369,8 +369,8 @@ func heldSet(ctx context.Context, db *corpus.DB, name string) bool {
 
 // libraryResults searches every stored set, and the site's published index too
 // when it has one and the Library does not hold it already.
-func libraryResults(ctx context.Context, run *remote.Client, path, key string, site bool, getIx func() (*index.Index, error), q string) (*corpus.Results, error) {
-	db, err := corpus.Open(path)
+func libraryResults(ctx context.Context, run *remote.Client, ic corpus.Config, key string, site bool, getIx func() (*index.Index, error), q string) (*corpus.Results, error) {
+	db, err := corpus.OpenConfig(ic)
 	if err != nil {
 		return nil, err
 	}
@@ -388,9 +388,9 @@ func libraryResults(ctx context.Context, run *remote.Client, path, key string, s
 // siteResults searches one site's index: the Library's set when it holds one
 // (nothing is fetched), else the published index, with the corpus when there is
 // one and by itself when there is not.
-func siteResults(ctx context.Context, run *remote.Client, path string, have bool, key string, getIx func() (*index.Index, error), q string) (*corpus.Results, error) {
+func siteResults(ctx context.Context, run *remote.Client, ic corpus.Config, have bool, key string, getIx func() (*index.Index, error), q string) (*corpus.Results, error) {
 	if have {
-		db, err := corpus.Open(path)
+		db, err := corpus.OpenConfig(ic)
 		if err != nil {
 			return nil, err
 		}

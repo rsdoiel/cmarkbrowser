@@ -9,14 +9,13 @@ import (
 	"testing"
 
 	cmarkbrowser "github.com/rsdoiel/cmarkbrowser"
-	"github.com/rsdoiel/cmarkbrowser/internal/config"
 )
 
 // writeConfig writes cmarkbrowser.yaml in a fresh configuration directory.
 func writeConfig(t *testing.T, text string) string {
 	t.Helper()
 	p := configHome(t)
-	t.Setenv("CMARKFIND_DB", "")
+	t.Setenv("CMARKFIND_DIR", "")
 	os.MkdirAll(filepath.Dir(p), 0o755)
 	if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
 		t.Fatal(err)
@@ -49,6 +48,7 @@ func TestTheOldModeAndSettingFlagsNameTheirReplacement(t *testing.T) {
 		"-dump":       "dump",
 		"-find":       "find",
 		"-corpus":     "db",
+		"-db":         "cmarkfind.yaml",
 		"-no-corpus":  "db",
 		"-history":    "history",
 		"-no-history": "history",
@@ -114,35 +114,21 @@ func TestHelpVersionAndLicenseVerbs(t *testing.T) {
 	}
 }
 
-func TestFindVerbWithTheDBOption(t *testing.T) {
+func TestTheWordsAfterFindAreOneQuery(t *testing.T) {
 	noConfig(t)
-	db := makeCorpus(t, "badgers")
-	for _, args := range [][]string{
-		{"find", "-db", db, "badgers"},
-		{"-db", db, "find", "badgers"},
-	} {
-		code, out, errs := run(args...)
-		if code != 0 || errs != "" || !strings.Contains(out, "# Search: badgers") {
-			t.Errorf("%v: code %d, out %q, err %q", args, code, out, errs)
-		}
-	}
-	// the words after find are one query
-	if code, out, _ := run("find", "-db", db, "title", "about"); code != 0 || !strings.Contains(out, "# Search: title about") {
-		t.Errorf("several words: %d %q", code, out)
-	}
-	if code, _, _ := run("find", "-db", db, "zebra"); code != 1 {
-		t.Errorf("no match: exit %d", code)
+	useIndex(t, makeCorpus(t, "badgers"))
+	if code, out, errs := run("find", "title", "about"); code != 0 || errs != "" || !strings.Contains(out, "# Search: title about") {
+		t.Errorf("%d %q %q", code, out, errs)
 	}
 }
 
 func TestFindUsageErrors(t *testing.T) {
 	noConfig(t)
-	db := makeCorpus(t, "badgers")
+	useIndex(t, makeCorpus(t, "badgers"))
 	for name, args := range map[string][]string{
-		"no query":      {"-db", db, "find"},
-		"blank query":   {"-db", db, "find", " "},
-		"db off":        {"-db", "off", "find", "x"},
-		"dump's option": {"-db", db, "find", "-style", "dark", "x"},
+		"no query":      {"find"},
+		"blank query":   {"find", " "},
+		"dump's option": {"find", "-style", "dark", "x"},
 	} {
 		if code, _, errs := run(args...); code != ExitUsage {
 			t.Errorf("%s: exit %d (%s)", name, code, errs)
@@ -150,47 +136,10 @@ func TestFindUsageErrors(t *testing.T) {
 	}
 }
 
-func TestDBOffInTheFileTurnsSearchOffAndTheOptionTurnsItBackOn(t *testing.T) {
+func TestDBOffInTheFileTurnsSearchOff(t *testing.T) {
 	writeConfig(t, "db: off\n")
-	db := makeCorpus(t, "badgers")
 	if code, _, errs := run("find", "badgers"); code != ExitUsage || !strings.Contains(errs, "off") {
 		t.Errorf("exit %d (%s)", code, errs)
-	}
-	if code, _, _ := run("-db", db, "find", "badgers"); code != 0 {
-		t.Errorf("-db beats db: off: exit %d", code)
-	}
-}
-
-func TestDBFromTheFileBeatsTheEnvironmentAndTheOptionBeatsTheFile(t *testing.T) {
-	p := writeConfig(t, "")
-	env, yamlDB, optDB := makeCorpus(t, "fromenv"), makeCorpus(t, "fromyaml"), makeCorpus(t, "fromopt")
-	t.Setenv("CMARKFIND_DB", env)
-	found := func(word string, opts ...string) bool {
-		code, _, _ := run(append(opts, "find", word)...)
-		return code == 0
-	}
-	if !found("fromenv") {
-		t.Error("CMARKFIND_DB when nothing else names a file")
-	}
-	os.WriteFile(p, []byte("db: "+yamlDB+"\n"), 0o644)
-	if !found("fromyaml") || found("fromenv") {
-		t.Error("the file beats CMARKFIND_DB")
-	}
-	if !found("fromopt", "-db", optDB) || found("fromyaml", "-db", optDB) {
-		t.Error("-db beats the file")
-	}
-}
-
-func TestDBPathHelper(t *testing.T) {
-	t.Setenv("CMARKFIND_DB", "")
-	if got := dbPath("x.db", config.Config{DB: "other.db"}); got != "x.db" {
-		t.Errorf("option: %q", got)
-	}
-	if got := dbPath("off", config.Config{DB: "other.db"}); got != "" {
-		t.Errorf("option off: %q", got)
-	}
-	if got := dbPath("", config.Config{DB: "off"}); got != "" {
-		t.Errorf("file off: %q", got)
 	}
 }
 

@@ -45,7 +45,7 @@ func (m Model) buildBookmarks() (tea.Model, tea.Cmd) {
 		m.status = "a build is already running"
 		return m, nil
 	}
-	path, ua, pause, log, file := m.corpusPath, m.corpusUA, m.fillPause, m.log, m.bookmarksFile()
+	ix, path, ua, pause, log, file := m.index(), m.corpusPath, m.corpusUA, m.fillPause, m.log, m.bookmarksFile()
 	m.filling, m.status = true, "building the bookmarks index set…"
 	return m, func() tea.Msg {
 		ctx, cancel := context.WithTimeout(debuglog.WithContext(context.Background(), log), fillTimeout)
@@ -53,7 +53,7 @@ func (m Model) buildBookmarks() (tea.Model, tea.Cmd) {
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			return bookmarksMsg{err: err}
 		}
-		db, err := corpus.Open(path)
+		db, err := corpus.OpenConfig(ix)
 		if err != nil {
 			return bookmarksMsg{err: libraryError(err)}
 		}

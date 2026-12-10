@@ -32,17 +32,19 @@ func isCorpusAddr(addr string) bool { return strings.HasPrefix(addr, "index:") }
  * Without it both keys say search is off.
  *
  * Parameters:
- *   path (string)      — the corpus file (cmarkfind's); a search never creates it, a fill does
+ *   index (corpus.Config) — cmarkfind's index file and index directory; a
+ *     search never creates the file, a fill does
  *   userAgent (string) — the User-Agent a fill sends
  *
  * Returns:
  *   Model — the browser
  *
  * Example:
- *   m := ui.New(start, r).WithCorpus(corpus.PathFromEnv(), "cmarkbrowser/0.0.4")
+ *   index, err := corpus.LoadConfig()
+ *   m := ui.New(start, r).WithCorpus(index, "cmarkbrowser/0.0.8")
  */
-func (m Model) WithCorpus(path, userAgent string) Model {
-	m.corpusPath, m.corpusUA = path, userAgent
+func (m Model) WithCorpus(index corpus.Config, userAgent string) Model {
+	m.corpusPath, m.corpusDir, m.corpusUA = index.IndexFile, index.IndexDir, userAgent
 	m.fillPause = time.Second
 	return m
 }
@@ -135,7 +137,7 @@ func (m Model) startFill() (tea.Model, tea.Cmd) {
 		m.status = "no page to build from"
 		return m, nil
 	}
-	path, ua, pause, log := m.corpusPath, m.corpusUA, m.fillPause, m.log
+	ix, path, ua, pause, log := m.index(), m.corpusPath, m.corpusUA, m.fillPause, m.log
 	addr, finder, site := m.view.Page.URL, m.toc, m.view.Site
 	if site == nil && (isFileAddr(addr) || isCorpusAddr(addr)) {
 		m.status = "nothing to build from this page"
@@ -148,7 +150,7 @@ func (m Model) startFill() (tea.Model, tea.Cmd) {
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			return fillMsg{err: err}
 		}
-		db, err := corpus.Open(path)
+		db, err := corpus.OpenConfig(ix)
 		if err != nil {
 			return fillMsg{err: err}
 		}
@@ -196,4 +198,10 @@ func (m Model) fillDone(msg fillMsg) Model {
 	}
 	m.status = s
 	return m
+}
+
+// index is what opens the index file: the file, and the directory of its
+// indexes, which cmarkfind.yaml may keep apart.
+func (m Model) index() corpus.Config {
+	return corpus.Config{IndexFile: m.corpusPath, IndexDir: m.corpusDir}
 }

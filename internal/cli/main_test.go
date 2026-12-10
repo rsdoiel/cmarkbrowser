@@ -16,6 +16,7 @@ func TestMain(m *testing.M) {
 	os.Setenv("HOME", dir)
 	os.Setenv("XDG_DATA_HOME", filepath.Join(dir, "data"))
 	os.Unsetenv("CMARKBROWSER_DIR")
+	os.Unsetenv("CMARKFIND_DIR")
 	code := m.Run()
 	os.RemoveAll(dir)
 	os.Exit(code)

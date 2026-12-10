@@ -61,14 +61,14 @@ func ExitCode(err error) int {
 		return ExitNoPermission
 	case errors.Is(err, ErrCantCreate):
 		return ExitCantCreate
-	case errors.Is(err, config.ErrConfig):
+	case errors.Is(err, config.ErrConfig), errors.Is(err, corpus.ErrConfig):
 		return ExitConfig
 	case errors.Is(err, page.ErrData), errors.Is(err, corpus.ErrSchema),
 		errors.Is(err, bbsync.ErrData), errors.Is(err, bookmarks.ErrOutline), errors.Is(err, bookmarks.ErrEdit):
 		return ExitData
 	case errors.Is(err, corpus.ErrLocked), errors.Is(err, bbsync.ErrChanged), errors.Is(err, bbsync.ErrRunning):
 		return ExitTempFail
-	case errors.Is(err, page.ErrNoInput), errors.Is(err, bbsync.ErrMissing):
+	case errors.Is(err, page.ErrNoInput), errors.Is(err, bbsync.ErrMissing), errors.Is(err, corpus.ErrNoConfig):
 		return ExitNoInput
 	case errors.Is(err, page.ErrUnavailable):
 		return ExitUnavailable

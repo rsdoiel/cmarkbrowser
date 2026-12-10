@@ -40,12 +40,13 @@ var verbs = []string{"open", "dump", "find", "sync-bookmarks", "help", "version"
 var removedOptions = map[string]string{
 	"dump":       "-dump is now the dump verb (cmarkbrowser dump URL|PATH)",
 	"find":       "-find is now the find verb (cmarkbrowser find QUERY)",
-	"corpus":     "-corpus is now -db FILE, or the db key of the configuration file",
-	"no-corpus":  "-no-corpus is now -db off, or db: off in the configuration file",
+	"corpus":     "-corpus is gone: cmarkfind.yaml names the index file, and db: off turns it off",
+	"no-corpus":  "-no-corpus is now db: off in the configuration file",
 	"history":    "-history is now the history key of the configuration file",
 	"no-history": "-no-history is now history: off in the configuration file",
 	"bookmarks":  "-bookmarks is now the bookmarks key of the configuration file",
 	"style":      "-style is now the style key of the configuration file, or an option of dump",
+	"db":         "-db is gone: cmarkfind.yaml names the index file, and db: off in the configuration file turns it off",
 	"width":      "-width is now the width key of the configuration file, or an option of dump",
 }
 
@@ -63,7 +64,7 @@ func usageError(err error) error {
 
 /** Run parses the command line and runs the program. It never calls os.Exit.
  *
- * The command line is [-db FILE|off] [-debug FILE] [VERB] [OPTIONS] [ARGUMENT],
+ * The command line is [-debug FILE] [VERB] [OPTIONS] [ARGUMENT],
  * where VERB is open (the default), dump, find, sync-bookmarks, help, version or
  * license. The
  * per-user choices (bookmarks, history, db, style, width) are keys of the
@@ -83,7 +84,7 @@ func usageError(err error) error {
  */
 func Run(args []string, stdout, stderr io.Writer) int {
 	var showHelp, showLicense, showVersion bool
-	var debugPath, dbOpt, styleOpt string
+	var debugPath, styleOpt string
 	var widthOpt int
 	global := flag.NewFlagSet(appName, flag.ContinueOnError)
 	global.SetOutput(io.Discard)
@@ -93,7 +94,6 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	global.BoolVar(&showLicense, "license", false, "show the license")
 	global.BoolVar(&showVersion, "v", false, "show the version")
 	global.BoolVar(&showVersion, "version", false, "show the version")
-	global.StringVar(&dbOpt, "db", "", "the cmarkfind index file S, F and find use, or off")
 	global.StringVar(&debugPath, "debug", "", "write a JSON-lines log of the session to this file")
 	if err := global.Parse(args); err != nil {
 		return fail(stderr, usageError(err))
@@ -109,10 +109,9 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	case len(rest) > 0 && slices.Contains(verbs, rest[0]):
 		verb, rest = rest[0], rest[1:]
 	}
-	// The same two options are accepted after the verb; dump adds its own.
+	// -debug is accepted after the verb too; dump adds its own.
 	vfs := flag.NewFlagSet(appName+" "+verb, flag.ContinueOnError)
 	vfs.SetOutput(io.Discard)
-	vfs.StringVar(&dbOpt, "db", dbOpt, "the cmarkfind index file, or off")
 	vfs.StringVar(&debugPath, "debug", debugPath, "write a JSON-lines log of the session to this file")
 	if verb == "dump" {
 		vfs.StringVar(&styleOpt, "style", "", "glamour style: dark, light, notty, ascii")
@@ -177,12 +176,19 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if verb == "sync-bookmarks" {
 		return runSync(cfg, stdout, stderr)
 	}
-	if findGiven {
-		path := dbPath(dbOpt, cfg)
-		if path == "" {
-			return fail(stderr, fmt.Errorf("%w: find needs an index, and the index is off (-db off or db: off)", ErrUsage))
+	// cmarkfind.yaml says where the index is, for the verbs that use it; one
+	// that cannot be used stops the run, as it does cmarkfind (DR-0010 item 11).
+	var index corpus.Config // the zero value is no index
+	if (findGiven || verb == "open") && cfg.DB != config.Off {
+		if index, err = corpus.LoadConfig(); err != nil {
+			return fail(stderr, err)
 		}
-		return runFind(context.Background(), path, find, stdout, stderr)
+	}
+	if findGiven {
+		if index.IndexFile == "" {
+			return fail(stderr, fmt.Errorf("%w: find needs an index, and the index is off (db: off)", ErrUsage))
+		}
+		return runFind(context.Background(), index, find, stdout, stderr)
 	}
 	// History is on by default; the file is where the bookmarks file is
 	// (DR-0010), and the history key can say off. dump never
@@ -270,8 +276,8 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		code = runDump(ctx, start, site, render.Glamour{Style: style}, width, stdout, stderr)
 	} else {
 		model := ui.New(start, render.Glamour{Style: style}).WithDebug(log).WithBookmarks(bookmarksPath).WithBonBon(cfg.BonBon).WithHistory(historyPath)
-		if cp := dbPath(dbOpt, cfg); cp != "" {
-			model = model.WithCorpus(cp, userAgent)
+		if index.IndexFile != "" {
+			model = model.WithCorpus(index, userAgent)
 		}
 		if isPath {
 			model = model.WithLocalStart()
@@ -340,40 +346,13 @@ func fail(stderr io.Writer, err error) int {
 	return ExitCode(err)
 }
 
-/** dbPath says which index file the browser uses: the -db option, else the
- * configuration file's db key, else CMARKFIND_DB, else cmarkfind's default;
- * "" when -db off or db: off turns it off.
- *
- * Parameters:
- *   opt (string) — the -db option
- *   cfg (config.Config) — the configuration file
- *
- * Returns:
- *   string — the file, or "" for none
- *
- * Example:
- *   p := dbPath("", config.Config{}) // cmarkfind's default
- */
-func dbPath(opt string, cfg config.Config) string {
-	for _, v := range []string{opt, cfg.DB} {
-		switch v {
-		case "":
-			continue
-		case config.Off:
-			return ""
-		}
-		return v
-	}
-	return corpus.PathFromEnv()
-}
-
 // runFind prints the results page of a corpus search (cmarkbrowser DR-0003 6):
 // exit 0 with hits, 1 with none.
-func runFind(ctx context.Context, path, query string, stdout, stderr io.Writer) int {
-	if _, err := os.Stat(path); err != nil {
-		return fail(stderr, fmt.Errorf("%w: no index at %s (cmarkfind indexer build makes one)", page.ErrNoInput, path))
+func runFind(ctx context.Context, index corpus.Config, query string, stdout, stderr io.Writer) int {
+	if _, err := os.Stat(index.IndexFile); err != nil {
+		return fail(stderr, fmt.Errorf("%w: no index at %s (cmarkfind indexer build makes one)", page.ErrNoInput, index.IndexFile))
 	}
-	db, err := corpus.Open(path)
+	db, err := corpus.OpenConfig(index)
 	if err != nil {
 		return fail(stderr, err)
 	}

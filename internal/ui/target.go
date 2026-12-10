@@ -205,7 +205,7 @@ func (m Model) librarySets() int {
 		}
 		return 0
 	}
-	db, err := corpus.Open(m.corpusPath)
+	db, err := corpus.OpenConfig(m.index())
 	if err != nil {
 		return 0
 	}

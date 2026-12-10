@@ -130,9 +130,9 @@ func TestUnreadableFileIsErrConfig(t *testing.T) {
 }
 
 func TestReadsTheFiveSettings(t *testing.T) {
-	write(t, home(t), "bookmarks: /d/b.md\nhistory: /d/h.md\ndb: /d/c.db\nstyle: light\nwidth: 100\n")
+	write(t, home(t), "bookmarks: /d/b.md\nhistory: /d/h.md\ndb: off\nstyle: light\nwidth: 100\n")
 	c, err := Load()
-	if err != nil || c.Bookmarks != "/d/b.md" || c.History != "/d/h.md" || c.DB != "/d/c.db" || c.Style != "light" || c.Width != 100 {
+	if err != nil || c.Bookmarks != "/d/b.md" || c.History != "/d/h.md" || c.DB != Off || c.Style != "light" || c.Width != 100 {
 		t.Errorf("%+v %v", c, err)
 	}
 }
@@ -162,5 +162,13 @@ func TestBadStyleOrWidthIsErrConfig(t *testing.T) {
 		if _, err := Load(); !errors.Is(err, ErrConfig) {
 			t.Errorf("%q: err %v", text, err)
 		}
+	}
+}
+
+func TestDBTakesOnlyOff(t *testing.T) {
+	p := home(t)
+	write(t, p, "db: /data/c.db\n")
+	if _, err := Load(); !errors.Is(err, ErrConfig) || !strings.Contains(err.Error(), "cmarkfind.yaml") || !strings.Contains(err.Error(), p) {
+		t.Errorf("err %v", err)
 	}
 }

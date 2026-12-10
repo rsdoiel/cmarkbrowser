@@ -52,7 +52,7 @@ func (m Model) snapLibrary() libSnap {
 	if !m.libraryAvailable() {
 		return snap
 	}
-	db, err := corpus.Open(m.corpusPath)
+	db, err := corpus.OpenConfig(m.index())
 	if err != nil {
 		return snap
 	}
@@ -256,11 +256,11 @@ type libMsg struct {
 // change with cmarkfind's own call and closes it. A corpus another program
 // holds is "busy", and a failed change leaves the Library as it was.
 func (m Model) libraryCmd(do func(context.Context, *corpus.DB) (string, error)) tea.Cmd {
-	path, log, pub := m.corpusPath, m.log, m.published
+	ix, log, pub := m.index(), m.log, m.published
 	return func() tea.Msg {
 		ctx, cancel := context.WithTimeout(debuglog.WithContext(context.Background(), log), fillTimeout) // a download is a file a second
 		defer cancel()
-		db, err := corpus.Open(path)
+		db, err := corpus.OpenConfig(ix)
 		if err != nil {
 			return libMsg{err: libraryError(err)}
 		}
@@ -322,11 +322,11 @@ type refreshCheckMsg struct {
 // checkRefresh reads the manifest of each set (cheap: no shard is fetched) and
 // says which downloaded ones have a newer generation to download.
 func (m Model) checkRefresh(names []string, all bool) tea.Cmd {
-	path, log, pub := m.corpusPath, m.log, m.published
+	ix, log, pub := m.index(), m.log, m.published
 	return func() tea.Msg {
 		ctx, cancel := context.WithTimeout(debuglog.WithContext(context.Background(), log), 5*time.Minute)
 		defer cancel()
-		db, err := corpus.Open(path)
+		db, err := corpus.OpenConfig(ix)
 		if err != nil {
 			return refreshCheckMsg{err: libraryError(err)}
 		}
@@ -474,7 +474,7 @@ func (m Model) libraryMarkdown() string {
 		b.WriteString("There are no index sets yet.\n")
 		return b.String()
 	}
-	db, err := corpus.Open(m.corpusPath)
+	db, err := corpus.OpenConfig(m.index())
 	if err != nil {
 		return b.String() + "The index sets could not be read: " + mdText(libraryError(err).Error()) + "\n"
 	}

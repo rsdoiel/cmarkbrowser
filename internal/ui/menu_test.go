@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"github.com/rsdoiel/cmarkfind/corpus"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -440,7 +441,7 @@ func TestRowsBecomeAvailableWhenTheirReasonGoes(t *testing.T) {
 		t.Errorf("Forward is greyed with a history ahead: %q", r)
 	}
 	m, _ = pk(t, m, "esc")
-	m = m.WithCorpus(filepath.Join(t.TempDir(), "c.db"), "t")
+	m = m.WithCorpus(corpus.Config{IndexFile: filepath.Join(t.TempDir(), "c.db")}, "t")
 	m, _ = pk(t, m, "alt+f")
 	if r := rowOf(m, "Build Index Set"); strings.Contains(r, "no corpus") {
 		t.Errorf("Fill is greyed with a corpus: %q", r)

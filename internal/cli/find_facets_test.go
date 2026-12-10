@@ -49,7 +49,8 @@ func facetedCorpusFile(t *testing.T) string {
 func TestFindPrintsTheFacetsAndExitsZeroWithHitsAndOneWithNone(t *testing.T) {
 	noConfig(t)
 	db := facetedCorpusFile(t)
-	code, out, errs := run("-db", db, "find", "compilers")
+	useIndex(t, db)
+	code, out, errs := run("find", "compilers")
 	if code != 0 || errs != "" {
 		t.Fatalf("code %d err %q", code, errs)
 	}
@@ -58,7 +59,7 @@ func TestFindPrintsTheFacetsAndExitsZeroWithHitsAndOneWithNone(t *testing.T) {
 			t.Errorf("missing %q:\n%s", want, out)
 		}
 	}
-	code, out, _ = run("-db", db, "find", "zebra")
+	code, out, _ = run("find", "zebra")
 	if code != 1 || !strings.Contains(out, "no matches") {
 		t.Errorf("no hits: code %d\n%s", code, out)
 	}

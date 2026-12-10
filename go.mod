@@ -6,7 +6,7 @@ require (
 	charm.land/bubbles/v2 v2.2.1
 	charm.land/bubbletea/v2 v2.1.1
 	charm.land/glamour/v2 v2.0.1
-	github.com/rsdoiel/cmarkfind v0.0.4
+	github.com/rsdoiel/cmarkfind v0.0.5
 	github.com/rsdoiel/frontmatter v0.0.1
 	github.com/rsdoiel/markdownweb v0.0.12
 	github.com/rsdoiel/opml v0.0.12

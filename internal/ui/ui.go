@@ -84,6 +84,7 @@ type Model struct {
 
 	// the corpus (cmarkbrowser DR-0003): search with S, fill with F
 	corpusPath string         // "" when search is off (db: off)
+	corpusDir  string         // its indexes; "" is the folder beside the file
 	corpusUA   string         // the User-Agent a fill sends
 	fillPause  time.Duration  // between requests of a fill
 	published  *remote.Client // reads published indexes, at one pace for the run

@@ -173,7 +173,7 @@ func withBoth(t *testing.T, s *svc) Model {
 	t.Helper()
 	m, db := fillAll(t)
 	m = narrow(m, 100, 30)
-	m = m.WithCorpus(db, "test")
+	m = m.WithCorpus(corpus.Config{IndexFile: db}, "test")
 	m.fillPause = 0
 	next := m.load(s.URL+"/", -1, "start")
 	return drive(t, m, next)

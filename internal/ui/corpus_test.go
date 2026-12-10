@@ -26,7 +26,7 @@ func corpusFile(t *testing.T) string { return filepath.Join(t.TempDir(), "corpus
 
 // withCorpus gives the model a corpus and makes fills quick (no pause).
 func withCorpus(m Model, path string) Model {
-	m = m.WithCorpus(path, "cmarkbrowser-test")
+	m = m.WithCorpus(corpus.Config{IndexFile: path}, "cmarkbrowser-test")
 	m.fillPause = 0
 	return m
 }
@@ -241,3 +241,32 @@ func TestAResultsPageIsNotRecordedInHistory(t *testing.T) {
 }
 
 func winSize() tea.WindowSizeMsg { return tea.WindowSizeMsg{Width: 100, Height: 24} }
+
+// cmarkfind.yaml may keep the indexes apart from the index file: F writes
+// them there and a search reads them there.
+func TestTheIndexDirectoryIsTheConfigurationsOwn(t *testing.T) {
+	srv, _ := tocUISite(t)
+	dir := t.TempDir()
+	cfg := corpus.Config{IndexFile: filepath.Join(dir, "index.db"), IndexDir: filepath.Join(dir, "apart")}
+	m := withCorpus(openTOC(t, srv, "/p/b.md"), cfg.IndexFile)
+	m = m.WithCorpus(cfg, "cmarkbrowser-test")
+	m.fillPause = 0
+	m = press(t, m, "F")
+	if !strings.Contains(m.status, "built 7 pages") {
+		t.Fatalf("status %q", m.status)
+	}
+	if _, err := os.Stat(cfg.IndexDir); err != nil {
+		t.Errorf("no indexes in %s: %v", cfg.IndexDir, err)
+	}
+	if _, err := os.Stat(corpus.DefaultIndexDir(cfg.IndexFile)); err == nil {
+		t.Error("indexes were made beside the file")
+	}
+	db, err := corpus.OpenConfig(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if r, err := db.Search(context.Background(), "post", 50); err != nil || len(r.Hits) != 3 {
+		t.Errorf("%v %v", r, err)
+	}
+}

@@ -75,14 +75,14 @@ would be lost, nothing is changed. The memory of each sync and the last 10
 backups of each file are in the sync folder of cmarkbrowser's directory,
 readable only by you. A bookmarks file emptied since the last sync stops it.
 
-In the browser the File menu's Sync Bookmarks with BonBon does the same: the
-preview takes the page's place, y applies it, n or Esc closes it with nothing
+In the browser the Bookmarks menu's Sync with BonBon does the same: the
+preview takes the page's place, y applies it, n, q or Esc closes it with nothing
 changed, and after a save over the last sync r restores and d deletes. A
 bookmarks page on screen is read again afterwards.
 
 # BOOKMARKS INDEX SET
 
-The File menu's Build Bookmarks Index Set makes the index set named bookmarks
+The Bookmarks menu's Build Bookmarks Index Set makes the index set named bookmarks
 from every web link in the bookmarks file, links in notes included, so that a
 search finds the text of the pages. Only the linked page is read. It runs in
 the background, at the pace of F, and only when asked. A host that says to stop

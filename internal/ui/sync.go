@@ -119,7 +119,7 @@ func (m Model) syncKey(key string) (_ tea.Model, _ tea.Cmd, ok bool) {
 		return m, nil, true
 	}
 	switch {
-	case key == "esc", key == "n", key == "N":
+	case key == "esc", key == "n", key == "N", key == "q":
 		return closed("nothing was changed")
 	case s.overwrite && (key == "r" || key == "d"):
 		if key == "r" {

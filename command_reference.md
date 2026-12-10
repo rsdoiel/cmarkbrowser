@@ -32,7 +32,7 @@ its links. It is modelled on Dave Winer's BonBon: HTML in a page is stripped,
 a page cannot carry its own styling, and a site's table of contents is read
 from /.well-known/toc.opml.
 
-Press : (or Alt with F, E, S, G or H) for the menus and ? for the keys; see
+Press : (or Alt with F, E, V, H, B, S or P) for the menus and ? for the keys; see
 cmarkbrowser-menus(7). In the browser, Tab and Shift-Tab move between links (the focused link's
 address is shown at the bottom) and Enter follows it. Or type a link's number
 and press Enter. b and f go back and forward; ] and [ open the next and
@@ -43,7 +43,8 @@ first time one of these keys needs it, and remembered). As in BonBon the
 outline is one list: ] is the line below the page, [ the line above, the ends
 wrap, and a site the outline includes is a list of its own; Esc
 clears a typed number, then the focus, then a search; arrows, PgUp, PgDn, space,
-g and G scroll; q quits.
+g and G scroll; q quits, except on the bookmarks and history pages, where it
+goes back when there is a page to go back to.
 
 / searches the page. Type a Go regular expression (the RE2 syntax of the
 regexp package) and press Enter: the page scrolls to the first match at or
@@ -62,9 +63,9 @@ CONFIGURATION), or the file the bookmarks key of the configuration file names.
 It
 is a list with a link and the date for each page, created with a
 "# Bookmarks" heading when it is missing; m only adds to it, and a page already
-in it is not added twice. The sync-bookmarks verb, or Sync Bookmarks with
-BonBon in the File menu, keeps it and BonBon's bookmarks the same; the File
-menu's Build Bookmarks Index Set makes the pages it links to searchable. Open it with B, or give it as the
+in it is not added twice. The sync-bookmarks verb, or Sync with BonBon in
+the Bookmarks menu, keeps it and BonBon's bookmarks the same; that menu's Build
+Bookmarks Index Set makes the pages it links to searchable. Open it with B, or give it as the
 argument, and follow its links like any page; b comes back to it. Edit it by
 hand if you like.
 

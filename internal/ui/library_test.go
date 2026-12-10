@@ -148,7 +148,7 @@ func TestTheSearchMenuHoldsTheRefreshRowsAndALibrarySubmenuWithItsFourRows(t *te
 	s := newPubSiteIndexed(t, nil, false)
 	m, _ := libraryAt(t, s)
 	m, _ = pk(t, m, "alt+s")
-	for _, want := range []string{"Search…", "Find in This Page…", "Next Match", "Previous Match", "Indexer"} {
+	for _, want := range []string{"Search…", "Indexer"} {
 		if rowOf(m, want) == "" {
 			t.Errorf("the Search menu lacks %q", want)
 		}

@@ -8,39 +8,50 @@ cmarkbrowser-menus — the menu bar and its keys
 
 # DESCRIPTION
 
-The footer reads ": menu  ? help  q quit". : opens the menu bar, and Alt with a
-letter opens one menu: Alt+F File, Alt+E Edit, Alt+S Search, Alt+G Go, Alt+H
-Help. Left and Right (or Tab and Shift+Tab) move between menus, Up and Down
-move between rows, Enter runs the row and Esc closes the menu. Each row has a
-mnemonic letter: press it to run the row. Right
-opens a submenu and Left closes it. A row runs the key it shows, so a menu is
-only another way to press it.
+The footer reads: menu ":"  help "?"  quit "q". : opens the menu bar, and Alt
+with a letter opens one menu: Alt+F File, Alt+E Edit, Alt+V View, Alt+H
+History, Alt+B Bookmarks, Alt+S Search, Alt+P Help. Left and Right (or Tab and
+Shift+Tab) move between menus, Up and Down move between rows, Enter runs the row
+and Esc closes the menu. Each row has a mnemonic letter: press it to run the
+row. Right opens a submenu and Left closes it. A row runs the key it shows, so a
+menu is only another way to press it. A window too narrow for every name shows
+those around the open menu, with … where some are left out.
+
+q closes a submenu or a menu, and in the File menu quits. In help, About,
+License and Index Sets it closes the view, and in the sync preview it cancels.
+On the bookmarks and history pages it goes back, and quits when there is nowhere
+to go back to; the footer then says back "q". In a prompt it is a letter.
+Ctrl+C always quits.
 
 A row that does not apply is greyed, with the reason beside it: no previous
 page, no search yet, the index file is off, this site publishes no index, and so on.
 
 File
-: Open Address (o), Bookmark This Page (m), Sync Bookmarks with BonBon, Build
-  Index Set from This Site (F), Build Bookmarks Index Set, Quit (q). See
-  cmarkbrowser-bookmarks(7) for the two bookmarks rows.
+: Open URL (o) and Quit (q).
 
 Edit
-: Edit This Page (e). Select, Copy and Copy as Link are planned.
+: Edit This Page (e), Find in This Page (/), Next Match (n) and Previous Match
+  (N). Select, Copy and Copy as Link are planned.
+
+View
+: Reload and View Source, which are not built yet.
+
+History
+: Back (b), Forward (f), Previous Page ([), Next Page (]) and Full History (H).
+
+Bookmarks
+: Add Bookmark (m), Show Bookmarks (B), Sync with BonBon and Build Bookmarks
+  Index Set. See cmarkbrowser-bookmarks(7).
 
 Search
-: Search (S), Find in This Page (/), Next Match (n), Previous Match (N), and
-  the Indexer submenu: Download Index Set, Reference Index Set, Refresh Index Set,
-  Refresh All Index Sets, Replace Index Set, Delete Index Set and Index Sets. See
+: Search (S) and the Indexer submenu: Build Index Set from This Site (F),
+  Download Index Set, Reference Index Set, Refresh Index Set, Refresh All Index
+  Sets, Replace Index Set, Delete Index Set and Index Sets. See
   cmarkbrowser-search(7) and cmarkbrowser-db(7).
-
-Go
-: Back (b), Forward (f), Previous Page ([), Next Page (]), Bookmarks (B) and
-  History (H).
 
 Help
 : Keys (?), License and About cmarkbrowser. Keys lists every menu and the keys
-  that are not in a menu; License and About are shown in place of the page and
-  Esc returns to it.
+  that are not in a menu; License and About are shown in place of the page.
 
 # SEE ALSO
 

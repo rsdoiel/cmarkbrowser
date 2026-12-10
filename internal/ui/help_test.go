@@ -18,7 +18,7 @@ import (
 // showing), keyHelp (the keys outside the menus, each with the key names
 // `key` tests for in Literals), and cmarkbrowser.AboutText.
 
-const footBase = ": menu  ? help  q quit"
+const footBase = `menu ":"  help "?"  quit "q"`
 
 func footerOf(m Model) string { return lines(m)[len(lines(m))-1] }
 
@@ -170,17 +170,17 @@ func TestQuestionMarkTwiceStaysOpenAndFromAMenuClosesTheMenu(t *testing.T) {
 	if m.infoOpen() {
 		t.Error("Esc once should close it")
 	}
-	m, _ = pk(t, m, "alt+g", "?")
+	m, _ = pk(t, m, "alt+h", "?")
 	if m.menuOpen() || !m.infoOpen() {
 		t.Errorf("? in a menu: menu=%v help=%v", m.menuOpen(), m.infoOpen())
 	}
 }
 
-func TestQAndCtrlCQuitFromTheHelp(t *testing.T) {
+func TestQClosesTheHelpAndCtrlCQuitsFromIt(t *testing.T) {
 	m := narrow(midHistory(t), 100, 30)
-	_, quit := pk(t, m, "?", "q")
-	if !quit {
-		t.Error("q did not quit from the help")
+	o, quit := pk(t, m, "?", "q")
+	if quit || o.infoOpen() {
+		t.Errorf("q in the help: quit=%v open=%v", quit, o.infoOpen())
 	}
 	_, quit = pk(t, m, "?", "ctrl+c")
 	if !quit {
@@ -191,7 +191,7 @@ func TestQAndCtrlCQuitFromTheHelp(t *testing.T) {
 func TestTheHelpFooterSaysHowToLeave(t *testing.T) {
 	m, _ := pk(t, narrow(midHistory(t), 80, 24), "?")
 	f := footerOf(m)
-	if !strings.Contains(f, "Esc close") || !strings.Contains(f, "q quit") {
+	if !strings.Contains(f, "q or Esc close") {
 		t.Errorf("footer %q", f)
 	}
 }
@@ -205,8 +205,8 @@ func TestTheHelpMenuHoldsKeysLicenseAndAbout(t *testing.T) {
 			help = &defaultMenus()[i]
 		}
 	}
-	if help == nil || help.Mnemonic != 'h' {
-		t.Fatalf("no Help menu with Alt+H: %+v", help)
+	if help == nil || help.Mnemonic != 'p' {
+		t.Fatalf("no Help menu with Alt+P: %+v", help)
 	}
 	got := map[string]rune{}
 	for _, it := range help.Items {
@@ -216,11 +216,11 @@ func TestTheHelpMenuHoldsKeysLicenseAndAbout(t *testing.T) {
 		t.Errorf("Help rows and mnemonics: %v", got)
 	}
 	m := narrow(midHistory(t), 100, 30)
-	m, _ = pk(t, m, "alt+h")
+	m, _ = pk(t, m, "alt+p")
 	if !strings.Contains(bar(m), "[Help]") || !strings.Contains(strings.Join(lines(m), "\n"), "About cmarkbrowser") {
-		t.Errorf("Alt+H: bar %q", bar(m))
+		t.Errorf("Alt+P: bar %q", bar(m))
 	}
-	if !strings.Contains(bar(m), "Go") || strings.Index(bar(m), "Go") > strings.Index(bar(m), "Help") {
+	if !strings.Contains(bar(m), "Search") || strings.Index(bar(m), "Search") > strings.Index(bar(m), "Help") {
 		t.Errorf("Help should be last: %q", bar(m))
 	}
 }
@@ -232,7 +232,7 @@ func TestKeysLicenseAndAboutOpenFromTheMenu(t *testing.T) {
 		"a": cmarkbrowser.Version,
 	} {
 		m := narrow(midHistory(t), 100, 200)
-		m, _ = pk(t, m, "alt+h", letter)
+		m, _ = pk(t, m, "alt+p", letter)
 		if !m.infoOpen() || m.menuOpen() {
 			t.Errorf("%s: info=%v menu=%v", letter, m.infoOpen(), m.menuOpen())
 			continue
@@ -249,7 +249,7 @@ func TestKeysLicenseAndAboutOpenFromTheMenu(t *testing.T) {
 
 func TestAboutShowsTheProgramsOwnAboutPage(t *testing.T) {
 	m := narrow(midHistory(t), 100, 200)
-	m, _ = pk(t, m, "alt+h", "a")
+	m, _ = pk(t, m, "alt+p", "a")
 	out := plain(m.View().Content)
 	for _, want := range []string{"cmarkbrowser", cmarkbrowser.Version, "Authors", "Doiel"} {
 		if !strings.Contains(out, want) {
@@ -263,7 +263,7 @@ func TestAboutShowsTheProgramsOwnAboutPage(t *testing.T) {
 
 func TestLicenseShowsTheWholeLicenseScrollable(t *testing.T) {
 	m := narrow(midHistory(t), 80, 10)
-	m, _ = pk(t, m, "alt+h", "l")
+	m, _ = pk(t, m, "alt+p", "l")
 	top := plain(m.View().Content)
 	if !strings.Contains(top, "GNU AFFERO GENERAL PUBLIC LICENSE") {
 		t.Fatalf("not the license:\n%s", top)
@@ -322,6 +322,9 @@ func TestEveryKeyTheBrowserHandlesIsInTheMenuOrTheHelp(t *testing.T) {
 			if it.Key != "" {
 				known[it.Key] = true
 			}
+			for _, s := range it.Sub {
+				known[s.Key] = true
+			}
 		}
 	}
 	for _, kh := range keyHelp {
@@ -353,7 +356,7 @@ func TestAResizeRedrawsAnOpenHelpAtTheNewWidth(t *testing.T) {
 			t.Errorf("line %d is %d wide after the resize: %q", i, n, l)
 		}
 	}
-	if !strings.Contains(plain(m.View().Content), "Open Address") {
+	if !strings.Contains(plain(m.View().Content), "Open URL") {
 		t.Error("the help lost its content on resize")
 	}
 }

@@ -23,7 +23,7 @@ func workspaceBrowser(t *testing.T, with func(Model) Model) Model {
 
 func TestInAWorkspaceSyncSaysItNeedsBonBonsFileNamed(t *testing.T) {
 	m := workspaceBrowser(t, same)
-	m, _ = pk(t, m, ":", "c")
+	m, _ = pk(t, m, "alt+b", "c")
 	wantScreen(t, m, "bonbon-bookmarks")
 	if m.bs != nil {
 		t.Error("a sync was started")
@@ -36,7 +36,7 @@ func TestInAWorkspaceSyncRunsWhenBonBonsFileIsNamed(t *testing.T) {
 	m := workspaceBrowser(t, func(m Model) Model {
 		return m.WithBonBon(bb).withDetect(func() bbsync.State { return bbsync.NotRunning })
 	})
-	m, _ = pk(t, m, ":", "c")
+	m, _ = pk(t, m, "alt+b", "c")
 	wantScreen(t, m, "apply these changes? (y/n)")
 }
 

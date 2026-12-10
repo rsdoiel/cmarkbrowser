@@ -13,6 +13,8 @@ continues, the development status becomes WIP.
 - In a workspace, synchronizing with BonBon needs `bonbon-bookmarks` set, and Build Bookmarks Index Set needs a `.cmarkfind` or `CMARKFIND_DIR` too.
 - `B` says why the bookmarks file it shows is the one in use.
 - Text can be pasted into a prompt (an address, a search). Control characters are dropped; line breaks are removed from an address and become spaces in a search.
+- **New menus:** File, Edit, View, History, Bookmarks, Search and Help (Alt with F, E, V, H, B, S or P). Go is now History; Find and the match rows are in Edit; the bookmark rows are in Bookmarks; Build Index Set from This Site is in Search, Indexer. Open Address is now Open URL. View's rows are not built yet.
+- `q` closes a menu or a view, and goes back from the bookmarks and history pages, where before it quit. The footer says which.
 - Needs cmarkfind v0.0.5.
 
 What to do when upgrading from v0.0.7:

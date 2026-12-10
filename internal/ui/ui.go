@@ -405,6 +405,8 @@ func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	}
 	s := msg.String()
 	switch {
+	case s == "q" && m.num == "" && m.qGoesBack():
+		return m.step(-1)
 	case s == "ctrl+c" || (s == "q" && m.num == ""):
 		m.log.Event("quit", "key", s)
 		return m, tea.Quit
@@ -663,7 +665,7 @@ func (m Model) View() tea.View {
 			title += "  [file, not downloaded]"
 		}
 	}
-	foot := footerLeft
+	foot := m.footerLeft()
 	if m.view != nil {
 		foot += fmt.Sprintf("  %3.0f%%", m.vp.ScrollPercent()*100)
 	}
@@ -673,7 +675,7 @@ func (m Model) View() tea.View {
 	if m.focus != 0 && m.view != nil {
 		for _, l := range m.view.Links {
 			if l.N == m.focus {
-				foot = footerLeft + "  → " + shown(l.URL)
+				foot = m.footerLeft() + "  → " + shown(l.URL)
 			}
 		}
 	}
@@ -691,7 +693,7 @@ func (m Model) View() tea.View {
 	case m.status != "":
 		foot = m.status
 	case m.info.up:
-		foot = "Esc close  Up/Down scroll  q quit"
+		foot = "q or Esc close  Up/Down scroll"
 	case m.menu.up:
 		foot = m.menuFooter()
 	case m.num != "":

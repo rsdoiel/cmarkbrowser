@@ -25,7 +25,7 @@ import (
 // nil Run replaces by pressing Key).
 //
 // What View draws, which the tests rely on: the title line becomes the bar,
-// "File  Edit  Search  Go" with the open menu in square brackets; the open
+// "File  Edit  View  History ..." with the open menu in square brackets; the open
 // menu's rows follow, one per line; the active row starts with "› ", the parent
 // row of an open submenu with "» "; a row is its label, then its key, then,
 // when it is greyed, its reason; a separator is a line of "─".
@@ -188,14 +188,15 @@ func TestColonOpensTheBarOnFileAndEscClosesItLeavingThePageAsItWas(t *testing.T)
 	if !m.menuOpen() || !strings.Contains(bar(m), "[File]") {
 		t.Fatalf("not open on File: open=%v bar=%q", m.menuOpen(), bar(m))
 	}
-	for _, name := range []string{"File", "Edit", "Search", "Go"} {
+	for _, name := range []string{"File", "Edit", "View", "History", "Bookmarks", "Search", "Help"} {
 		if !strings.Contains(bar(m), name) {
 			t.Errorf("the bar lacks %s: %q", name, bar(m))
 		}
 	}
 	if !(strings.Index(bar(m), "File") < strings.Index(bar(m), "Edit") &&
-		strings.Index(bar(m), "Edit") < strings.Index(bar(m), "Search") &&
-		strings.Index(bar(m), "Search") < strings.Index(bar(m), "Go")) {
+		strings.Index(bar(m), "Edit") < strings.Index(bar(m), "View") &&
+		strings.Index(bar(m), "History") < strings.Index(bar(m), "Bookmarks") &&
+		strings.Index(bar(m), "Search") < strings.Index(bar(m), "Help")) {
 		t.Errorf("the menus are out of order: %q", bar(m))
 	}
 	m, _ = pk(t, m, "esc")
@@ -211,7 +212,7 @@ func TestColonOpensTheBarOnFileAndEscClosesItLeavingThePageAsItWas(t *testing.T)
 }
 
 func TestAltLetterOpensThatMenu(t *testing.T) {
-	for letter, name := range map[string]string{"f": "File", "e": "Edit", "s": "Search", "g": "Go"} {
+	for letter, name := range map[string]string{"f": "File", "e": "Edit", "v": "View", "h": "History", "b": "Bookmarks", "s": "Search", "p": "Help"} {
 		m := midHistory(t)
 		m, _ = pk(t, m, "alt+"+letter)
 		if !m.menuOpen() || !strings.Contains(bar(m), "["+name+"]") {
@@ -263,9 +264,9 @@ func TestWithAMenuOpenTabMovesBetweenMenusAndNotTheLinks(t *testing.T) {
 // ---- moving ----
 
 func TestUpAndDownMoveTheSelectionAndWrapAndSkipGreyedRowsAndSeparators(t *testing.T) {
-	m := midHistory(t) // no corpus: Fill is greyed
-	m, _ = pk(t, m, ":")
-	if a := active(m); a != "Open Address…" {
+	m := midHistory(t) // no corpus and no bookmarks file: Build is greyed
+	m, _ = pk(t, m, "alt+b")
+	if a := active(m); a != "Add Bookmark" {
 		t.Fatalf("first row %q", a)
 	}
 	var seen []string
@@ -274,22 +275,24 @@ func TestUpAndDownMoveTheSelectionAndWrapAndSkipGreyedRowsAndSeparators(t *testi
 		seen = append(seen, active(m))
 	}
 	joined := strings.Join(seen, "|")
-	if strings.Contains(joined, "Fill") {
+	if strings.Contains(joined, "Build") {
 		t.Errorf("the selection landed on a greyed row: %s", joined)
 	}
-	if !strings.Contains(joined, "Bookmark This Page") || !strings.Contains(joined, "Quit") || !strings.Contains(joined, "Open Address…") {
-		t.Errorf("did not visit and wrap: %s", joined)
+	for _, want := range []string{"Show Bookmarks", "Sync with BonBon", "Add Bookmark"} {
+		if !strings.Contains(joined, want) {
+			t.Errorf("did not visit and wrap: %s", joined)
+		}
 	}
 	m, _ = pk(t, m, "home")
-	if active(m) != "Open Address…" {
+	if active(m) != "Add Bookmark" {
 		t.Errorf("home: %q", active(m))
 	}
 	m, _ = pk(t, m, "up")
-	if active(m) != "Quit" {
+	if active(m) != "Sync with BonBon" {
 		t.Errorf("up from the first row should wrap to the last enabled row, got %q", active(m))
 	}
 	m, _ = pk(t, m, "end")
-	if active(m) != "Quit" {
+	if active(m) != "Sync with BonBon" {
 		t.Errorf("end: %q", active(m))
 	}
 }
@@ -297,30 +300,17 @@ func TestUpAndDownMoveTheSelectionAndWrapAndSkipGreyedRowsAndSeparators(t *testi
 func TestTabShiftTabLeftAndRightMoveBetweenMenusAndWrap(t *testing.T) {
 	m := midHistory(t)
 	m, _ = pk(t, m, ":")
-	want := func(name string) {
-		t.Helper()
-		if !strings.Contains(bar(m), "["+name+"]") {
-			t.Fatalf("expected [%s], bar %q", name, bar(m))
+	for _, step := range []struct{ key, name string }{
+		{"tab", "Edit"}, {"tab", "View"}, {"right", "History"}, {"tab", "Bookmarks"}, {"tab", "Search"},
+		{"tab", "Help"}, {"tab", "File"}, // wraps
+		{"shift+tab", "Help"}, // wraps back
+		{"left", "Search"}, {"shift+tab", "Bookmarks"},
+	} {
+		m, _ = pk(t, m, step.key)
+		if !strings.Contains(bar(m), "["+step.name+"]") {
+			t.Fatalf("%s: expected [%s], bar %q", step.key, step.name, bar(m))
 		}
 	}
-	m, _ = pk(t, m, "tab")
-	want("Edit")
-	m, _ = pk(t, m, "tab")
-	want("Search")
-	m, _ = pk(t, m, "right")
-	want("Go")
-	m, _ = pk(t, m, "tab")
-	want("Help")
-	m, _ = pk(t, m, "tab")
-	want("File") // wraps
-	m, _ = pk(t, m, "shift+tab")
-	want("Help") // wraps back
-	m, _ = pk(t, m, "left")
-	want("Go")
-	m, _ = pk(t, m, "shift+tab")
-	want("Search")
-	m, _ = pk(t, m, "shift+tab")
-	want("Edit")
 }
 
 func TestEnterRunsTheSelectedItemAndClosesTheMenu(t *testing.T) {
@@ -397,14 +387,14 @@ func TestGreyedRowsShowTheirReasonAndDoNothing(t *testing.T) {
 		why   string
 		keys  string // the mnemonic that must do nothing but say why
 	}{
-		{"back at the start", func() Model { return openAt(t, site(t).URL+"/a.md") }, "alt+g", "Back", "nothing to go back to", "b"},
-		{"forward at the end", func() Model { return openAt(t, site(t).URL+"/a.md") }, "alt+g", "Forward", "nothing to go forward to", "f"},
-		{"previous in a local file", func() Model { return localPage(t) }, "alt+g", "Previous Page", "no previous page", "p"},
-		{"next in a local file", func() Model { return localPage(t) }, "alt+g", "Next Page", "no next page", "n"},
-		{"next match before a search", func() Model { return midHistory(t) }, "alt+s", "Next Match", "no search yet", "n"},
-		{"fill with no corpus", func() Model { return midHistory(t) }, "alt+f", "Build Index Set", "no index sets", "f"},
-		{"history turned off", func() Model { return midHistory(t) }, "alt+g", "History", "history is off", "h"},
-		{"bookmark a local file", func() Model { return localPage(t) }, "alt+f", "Bookmark This Page", "a local file is not bookmarked", "b"},
+		{"back at the start", func() Model { return openAt(t, site(t).URL+"/a.md") }, "alt+h", "Back", "nothing to go back to", "b"},
+		{"forward at the end", func() Model { return openAt(t, site(t).URL+"/a.md") }, "alt+h", "Forward", "nothing to go forward to", "f"},
+		{"previous in a local file", func() Model { return localPage(t) }, "alt+h", "Previous Page", "no previous page", "p"},
+		{"next in a local file", func() Model { return localPage(t) }, "alt+h", "Next Page", "no next page", "n"},
+		{"next match before a search", func() Model { return midHistory(t) }, "alt+e", "Next Match", "no search yet", "n"},
+		{"index sets with no corpus", func() Model { return midHistory(t) }, "alt+s", "Indexer", "no index sets", "i"},
+		{"history turned off", func() Model { return midHistory(t) }, "alt+h", "Full History", "history is off", "h"},
+		{"bookmark a local file", func() Model { return localPage(t) }, "alt+b", "Add Bookmark", "a local file is not bookmarked", "a"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -433,7 +423,7 @@ func TestGreyedRowsShowTheirReasonAndDoNothing(t *testing.T) {
 
 func TestRowsBecomeAvailableWhenTheirReasonGoes(t *testing.T) {
 	m := midHistory(t)
-	m, _ = pk(t, m, "alt+g")
+	m, _ = pk(t, m, "alt+h")
 	if r := rowOf(m, "Back"); strings.Contains(r, "nothing to go back to") {
 		t.Errorf("Back is greyed with a history behind it: %q", r)
 	}
@@ -442,7 +432,7 @@ func TestRowsBecomeAvailableWhenTheirReasonGoes(t *testing.T) {
 	}
 	m, _ = pk(t, m, "esc")
 	m = m.WithCorpus(corpus.Config{IndexFile: filepath.Join(t.TempDir(), "c.db")}, "t")
-	m, _ = pk(t, m, "alt+f")
+	m, _ = pk(t, m, "alt+s", "i")
 	if r := rowOf(m, "Build Index Set"); strings.Contains(r, "no corpus") {
 		t.Errorf("Fill is greyed with a corpus: %q", r)
 	}
@@ -477,7 +467,8 @@ func TestMnemonicsAreUniqueInEachMenuAndAMenusLetterIsItsFirst(t *testing.T) {
 	}
 	letters := map[rune]string{}
 	for _, md := range defaultMenus() {
-		if string(unicode.ToLower(md.Mnemonic)) != strings.ToLower(md.Name[:1]) {
+		// Help gives H to History, which takes Go's place (DR-0009 item 1)
+		if md.Name != "Help" && string(unicode.ToLower(md.Mnemonic)) != strings.ToLower(md.Name[:1]) {
 			t.Errorf("the menu %s has the letter %q, not its first", md.Name, string(md.Mnemonic))
 		}
 		if prev, dup := letters[unicode.ToLower(md.Mnemonic)]; dup {
@@ -522,9 +513,9 @@ func TestQRunsQuitOnlyInFile(t *testing.T) {
 	if quit {
 		t.Error("q quit from the Edit menu")
 	}
-	_, quit = pk(t, midHistory(t), "alt+g", "q")
+	_, quit = pk(t, midHistory(t), "alt+h", "q")
 	if quit {
-		t.Error("q quit from the Go menu")
+		t.Error("q quit from the History menu")
 	}
 }
 
@@ -532,10 +523,10 @@ func TestQRunsQuitOnlyInFile(t *testing.T) {
 
 func TestTheOpenMenuShowsLabelsKeysAndSeparators(t *testing.T) {
 	m := midHistory(t)
-	m, _ = pk(t, m, "alt+g")
-	for _, want := range []string{"Back", "Forward", "Previous Page", "Next Page", "Bookmarks", "History"} {
+	m, _ = pk(t, m, "alt+h")
+	for _, want := range []string{"Back", "Forward", "Previous Page", "Next Page", "Full History"} {
 		if rowOf(m, want) == "" {
-			t.Errorf("Go lacks %q", want)
+			t.Errorf("History lacks %q", want)
 		}
 	}
 	back := rowOf(m, "Back")
@@ -549,11 +540,11 @@ func TestTheOpenMenuShowsLabelsKeysAndSeparators(t *testing.T) {
 		}
 	}
 	if sep < 1 {
-		t.Error("no separator between the groups of Go")
+		t.Error("no separator between the groups of History")
 	}
-	m, _ = pk(t, m, "tab", "tab") // Go -> File ... wraps; File has the ellipsis items
+	m, _ = pk(t, m, "tab", "tab") // to another menu; File has the ellipsis items
 	m, _ = pk(t, m, "alt+f")
-	if r := rowOf(m, "Open Address"); !strings.Contains(r, "Open Address…") {
+	if r := rowOf(m, "Open URL"); !strings.Contains(r, "Open URL…") {
 		t.Errorf("an item that opens a prompt ends in an ellipsis: %q", r)
 	}
 }
@@ -561,7 +552,7 @@ func TestTheOpenMenuShowsLabelsKeysAndSeparators(t *testing.T) {
 func TestMenuLinesNeverExceedTheWidth(t *testing.T) {
 	for _, w := range []int{40, 60, 80} {
 		m := narrow(midHistory(t), w, 24)
-		for _, open := range []string{"alt+f", "alt+e", "alt+s", "alt+g"} {
+		for _, open := range []string{"alt+f", "alt+e", "alt+v", "alt+h", "alt+b", "alt+s", "alt+p"} {
 			mm, _ := pk(t, m, open)
 			for i, l := range lines(mm) {
 				if n := len([]rune(l)); n > w {
@@ -701,16 +692,16 @@ func TestMenusOpenOnTheirFirstEnabledRow(t *testing.T) {
 // DR-0006 item 5 and the mnemonics paragraph: a greyed row is dimmed, the active
 // row is reversed, and each row's mnemonic is underlined.
 func TestGreyedRowsAreDimmedTheActiveRowReversedAndMnemonicsUnderlined(t *testing.T) {
-	m, _ := pk(t, midHistory(t), "alt+f") // no corpus: Fill is greyed
+	m, _ := pk(t, midHistory(t), "alt+h") // history is off: Full History is greyed
 	raw := strings.Split(m.View().Content, "\n")
 	var fill, openAddr, quit string
 	for _, l := range raw {
 		switch {
-		case strings.Contains(plain(l), "Build Index Set"):
+		case strings.Contains(plain(l), "Full History"):
 			fill = l
-		case strings.Contains(plain(l), "Open Address"):
+		case strings.Contains(plain(l), "Back"):
 			openAddr = l
-		case strings.Contains(plain(l), "Quit"):
+		case strings.Contains(plain(l), "Forward"):
 			quit = l
 		}
 	}
@@ -720,14 +711,14 @@ func TestGreyedRowsAreDimmedTheActiveRowReversedAndMnemonicsUnderlined(t *testin
 	if !strings.Contains(openAddr, "\x1b[7m") {
 		t.Errorf("the active row is not reversed: %q", openAddr)
 	}
-	if !strings.Contains(quit, "\x1b[4mQ") {
-		t.Errorf("the mnemonic of Quit is not underlined: %q", quit)
+	if !strings.Contains(quit, "\x1b[4mF") {
+		t.Errorf("the mnemonic of Forward is not underlined: %q", quit)
 	}
-	if !strings.Contains(openAddr, "\x1b[4mO") {
-		t.Errorf("the mnemonic of Open Address is not underlined: %q", openAddr)
+	if !strings.Contains(openAddr, "\x1b[4mB") {
+		t.Errorf("the mnemonic of Back is not underlined: %q", openAddr)
 	}
 	// styled or not, the text is the same
-	if !strings.Contains(plain(quit), "Quit") {
+	if !strings.Contains(plain(quit), "Forward") {
 		t.Errorf("plain text lost: %q", plain(quit))
 	}
 }

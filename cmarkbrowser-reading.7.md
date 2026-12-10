@@ -16,7 +16,9 @@ page cannot carry its own styling, and a site's table of contents is read from
 Tab and Shift-Tab move between links (the focused link's address is shown at
 the bottom) and Enter follows it. Or type a link's number and press Enter. b and
 f go back and forward. Esc clears a typed number, then the focus, then a search.
-The arrows, PgUp, PgDn, space, g and G scroll. q quits.
+The arrows, PgUp, PgDn, space, g and G scroll. q quits, except on the bookmarks
+and history pages, where it goes back when there is a page to go back to.
+Ctrl+C always quits.
 
 o asks for an address to open, at the bottom of the screen: type it and press
 Enter (Esc cancels). An address starts with http:// or https://; a bare host

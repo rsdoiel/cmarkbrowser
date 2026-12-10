@@ -29,25 +29,21 @@ func menuLabels(items []menuItem, prefix string, out *[]string) {
 	}
 }
 
-func TestTheSearchAndFileMenusUseTheIndexSetVocabulary(t *testing.T) {
+func TestTheSearchAndBookmarksMenusUseTheIndexSetVocabulary(t *testing.T) {
 	var got []string
 	for _, md := range defaultMenus() {
-		if md.Name == "File" || md.Name == "Search" {
+		if md.Name == "Bookmarks" || md.Name == "Search" {
 			menuLabels(md.Items, md.Name+" ▸ ", &got)
 		}
 	}
 	want := []string{
-		"File ▸ Open Address…",
-		"File ▸ Bookmark This Page",
-		"File ▸ Sync Bookmarks with BonBon",
-		"File ▸ Build Index Set from This Site",
-		"File ▸ Build Bookmarks Index Set",
-		"File ▸ Quit",
+		"Bookmarks ▸ Add Bookmark",
+		"Bookmarks ▸ Show Bookmarks",
+		"Bookmarks ▸ Sync with BonBon",
+		"Bookmarks ▸ Build Bookmarks Index Set",
 		"Search ▸ Search…",
-		"Search ▸ Find in This Page…",
-		"Search ▸ Next Match",
-		"Search ▸ Previous Match",
 		"Search ▸ Indexer",
+		"Search ▸ Indexer ▸ Build Index Set from This Site",
 		"Search ▸ Indexer ▸ Download Index Set…",
 		"Search ▸ Indexer ▸ Reference Index Set…",
 		"Search ▸ Indexer ▸ Refresh Index Set",
@@ -58,16 +54,6 @@ func TestTheSearchAndFileMenusUseTheIndexSetVocabulary(t *testing.T) {
 	}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("menu rows:\n got %q\nwant %q", got, want)
-	}
-}
-
-func TestTheKeyOfTheBuildRowIsStillF(t *testing.T) {
-	for _, md := range defaultMenus() {
-		for _, it := range md.Items {
-			if it.Label == "Build Index Set from This Site" && it.Key != "F" {
-				t.Errorf("the key is %q, want F until phase 2", it.Key)
-			}
-		}
 	}
 }
 

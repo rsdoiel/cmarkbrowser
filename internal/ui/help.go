@@ -11,10 +11,22 @@ import (
 	"github.com/rsdoiel/cmarkbrowser/internal/browse"
 )
 
-// footerLeft is the left end of the footer in every ordinary state (DR-0006 item 7):
-// how to reach the menu and the help, and how to quit, which a clipped footer
-// never loses.
-const footerLeft = ": menu  ? help  q quit"
+// footerLeft is the left end of the footer in every ordinary state (DR-0006 item
+// 7, DR-0009 item 13): how to reach the menu and the help, and what q does,
+// which a clipped footer never loses.
+func (m Model) footerLeft() string {
+	does := "quit"
+	if m.qGoesBack() {
+		does = "back"
+	}
+	return `menu ":"  help "?"  ` + does + ` "q"`
+}
+
+// qGoesBack reports whether q leaves this page for the one before it rather than
+// quitting: on the bookmarks and history pages, when there is one.
+func (m Model) qGoesBack() bool {
+	return m.idx > 0 && (m.showsFile(m.bookmarksFile()) || m.histPath != "" && m.showsFile(m.histPath))
+}
 
 /** keyHelpRow is a key, or a group of keys, that does something outside the menus.
  *
@@ -42,7 +54,7 @@ var keyHelp = []keyHelpRow{
 	{"Esc", "undo one thing: a typed number, the focus, or the search matches; close a menu or a view", []string{"esc"}},
 	{"Left, Right", "go back and forward in history, as b and f do", []string{"left", "right"}},
 	{"Up, Down, PgUp, PgDn, Space", "scroll the page", nil},
-	{": or Alt+letter", "open the menu bar (Alt+F, E, S, G or H opens that menu)", []string{":"}},
+	{": or Alt+letter", "open the menu bar (Alt+F, E, V, H, B, S or P opens that menu)", []string{":"}},
 	{"Ctrl+C", "quit from anywhere", []string{"ctrl+c"}},
 }
 
@@ -71,7 +83,7 @@ type infoState struct {
 func (m Model) helpMarkdown() string {
 	var b strings.Builder
 	b.WriteString("# cmarkbrowser keys\n\n")
-	b.WriteString("Press `:` for the menus, `?` for this help, `Esc` to close either, `q` to quit.\n")
+	b.WriteString("Press `:` for the menus, `?` for this help, `Esc` to close either. `q` closes a menu or a view, goes back from the bookmarks and history pages, and else quits.\n")
 	for _, md := range m.menuList() {
 		fmt.Fprintf(&b, "\n## %s  (Alt+%s)\n\n", md.Name, strings.ToUpper(string(md.Mnemonic)))
 		for _, it := range md.Items {
@@ -147,8 +159,8 @@ func (m Model) reflowInfo() Model {
 	return m
 }
 
-// infoKey handles a key while the help, About or License is showing: Esc
-// closes it, q and ctrl+c quit, the scroll keys scroll it, and nothing reaches
+// infoKey handles a key while the help, About or License is showing: Esc and q
+// close it, ctrl+c quits, the scroll keys scroll it, and nothing reaches
 // the page.
 func (m Model) infoKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	if m.info.kind == infoSync && m.bs != nil {
@@ -157,10 +169,10 @@ func (m Model) infoKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 	}
 	switch s := msg.String(); s {
-	case "ctrl+c", "q":
+	case "ctrl+c":
 		m.log.Event("quit", "key", s)
 		return m, tea.Quit
-	case "esc":
+	case "esc", "q":
 		m.info = infoState{}
 	case "home":
 		m.info.vp.GotoTop()

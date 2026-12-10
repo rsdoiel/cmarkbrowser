@@ -60,12 +60,17 @@ press. A site with no table of contents says so in the status line.
 
 ## Menus
 
-The footer reads `: menu  ? help  q quit`. `:` opens the menu bar (File, Edit,
-Search, Go, Help), and `Alt` with `F`, `E`, `S`, `G` or `H` opens one menu. Arrow
-keys or `Tab` move, `Enter` runs a row, a row's mnemonic letter runs it at once and
-`Esc` closes the menu. Every row shows the key that does the same thing, and a row
-that does not apply is greyed with the reason. `?` opens the keys; Help also has
-License and About.
+The footer reads `menu ":"  help "?"  quit "q"`. `:` opens the menu bar (File,
+Edit, View, History, Bookmarks, Search, Help), and `Alt` with `F`, `E`, `V`,
+`H`, `B`, `S` or `P` opens one menu. Arrow keys or `Tab` move, `Enter` runs a
+row, a row's mnemonic letter runs it at once and `Esc` closes the menu. Every row
+that has a key shows it, and a row that does not apply is greyed with the
+reason. `?` opens the keys; Help also has License and About. View's rows, Reload
+and View Source, are not built yet.
+
+`q` closes a menu, a submenu or a view, and cancels the sync preview. In the File
+menu it quits. On the bookmarks and history pages it goes back, and quits when
+there is nowhere to go back to; anywhere else it quits. `Ctrl+C` always quits.
 
 ## Searching
 
@@ -151,8 +156,8 @@ version control.
 To keep your bookmarks and BonBon's the same, quit BonBon and run
 `cmarkbrowser sync-bookmarks`. It lists every change to each file and asks once
 before writing; both files are backed up. `cmarkbrowser help bookmarks` says
-how the two are compared. In the browser, **Sync Bookmarks with BonBon** in the
-File menu does the same, and **Build Bookmarks Index Set** beside it makes the
+how the two are compared. In the browser, **Sync with BonBon** in the
+Bookmarks menu does the same, and **Build Bookmarks Index Set** beside it makes the
 text of your bookmarked pages searchable.
 
 ## Links that are not pages

@@ -56,8 +56,8 @@ type menuDef struct {
 	Items    []menuItem
 }
 
-/** defaultMenus is the table of the menu bar: File, Edit, Search, Go. The Help
- * menu and the Library submenu are added with the views they open.
+/** defaultMenus is the table of the menu bar (cmarkbrowser DR-0009): File,
+ * Edit, View, History, Bookmarks, Search and Help.
  *
  * Returns:
  *   []menuDef — the menus in the order of the bar
@@ -86,38 +86,17 @@ func defaultMenus() []menuDef {
 			return none
 		}
 	}
-	noCorpus := func(m Model) string {
-		if m.corpusPath == "" {
-			return "no index sets"
-		}
-		return ""
-	}
 	noMatches := func(m Model) string {
 		if len(m.matches) == 0 {
 			return "no search yet"
 		}
 		return ""
 	}
+	// View's rows are built in the next phase of the plan.
+	notYet := func(Model) string { return "not built yet" }
 	return []menuDef{
 		{Name: "File", Mnemonic: 'f', Items: []menuItem{
-			{Label: "Open Address…", Mnemonic: 'o', Key: "o"},
-			{Label: "Bookmark This Page", Mnemonic: 'b', Key: "m", Enabled: func(m Model) string {
-				if r := pageNeeded(m); r != "" {
-					return r
-				}
-				if isFileAddr(m.view.Page.URL) {
-					return "a local file is not bookmarked"
-				}
-				return ""
-			}},
-			{Label: "Sync Bookmarks with BonBon", Mnemonic: 'c', Enabled: func(m Model) string {
-				if m.bonbonPath == "" && config.InWorkspace() {
-					return "no bonbon-bookmarks here"
-				}
-				return ""
-			}, Run: func(m Model) (tea.Model, tea.Cmd) { return m.openSync() }},
-			{Label: "Build Index Set from This Site", Mnemonic: 'f', Key: "F", Enabled: noCorpus},
-			{Label: "Build Bookmarks Index Set", Mnemonic: 'i', Enabled: func(m Model) string { return m.bookmarksIndexReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.buildBookmarks() }},
+			{Label: "Open URL…", Mnemonic: 'o', Key: "o"},
 			{Label: "Quit", Mnemonic: 'q', Key: "q"},
 		}},
 		{Name: "Edit", Mnemonic: 'e', Items: []menuItem{
@@ -130,14 +109,65 @@ func defaultMenus() []menuDef {
 				}
 				return ""
 			}},
-		}},
-		{Name: "Search", Mnemonic: 's', Items: []menuItem{
-			{Label: "Search…", Mnemonic: 's', Key: "S"},
 			{Label: "Find in This Page…", Mnemonic: 'f', Key: "/"},
 			{Label: "Next Match", Mnemonic: 'n', Key: "n", Enabled: noMatches},
 			{Label: "Previous Match", Mnemonic: 'p', Key: "N", Enabled: noMatches},
+		}},
+		{Name: "View", Mnemonic: 'v', Items: []menuItem{
+			{Label: "Reload", Mnemonic: 'r', Enabled: notYet},
+			{Label: "View Source", Mnemonic: 's', Enabled: notYet},
+		}},
+		{Name: "History", Mnemonic: 'h', Items: []menuItem{
+			{Label: "Back", Mnemonic: 'b', Key: "b", Enabled: func(m Model) string {
+				if m.idx <= 0 {
+					return "nothing to go back to"
+				}
+				return ""
+			}},
+			{Label: "Forward", Mnemonic: 'f', Key: "f", Enabled: func(m Model) string {
+				if m.idx >= len(m.hist)-1 {
+					return "nothing to go forward to"
+				}
+				return ""
+			}},
+			{Label: "Previous Page", Mnemonic: 'p', Key: "[", Enabled: neighbour("urlPrev", "no previous page")},
+			{Label: "Next Page", Mnemonic: 'n', Key: "]", Enabled: neighbour("urlNext", "no next page")},
 			{Sep: true},
+			{Label: "Full History", Mnemonic: 'h', Key: "H", Enabled: func(m Model) string {
+				if m.histPath == "" {
+					return "history is off"
+				}
+				if _, err := os.Stat(m.histPath); err != nil {
+					return "no history yet"
+				}
+				return ""
+			}},
+		}},
+		{Name: "Bookmarks", Mnemonic: 'b', Items: []menuItem{
+			{Label: "Add Bookmark", Mnemonic: 'a', Key: "m", Enabled: func(m Model) string {
+				if r := pageNeeded(m); r != "" {
+					return r
+				}
+				if isFileAddr(m.view.Page.URL) {
+					return "a local file is not bookmarked"
+				}
+				return ""
+			}},
+			{Label: "Show Bookmarks", Mnemonic: 's', Key: "B"},
+			{Sep: true},
+			{Label: "Sync with BonBon", Mnemonic: 'c', Enabled: func(m Model) string {
+				if m.bonbonPath == "" && config.InWorkspace() {
+					return "no bonbon-bookmarks here"
+				}
+				return ""
+			}, Run: func(m Model) (tea.Model, tea.Cmd) { return m.openSync() }},
+			{Label: "Build Bookmarks Index Set", Mnemonic: 'i', Enabled: func(m Model) string { return m.bookmarksIndexReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.buildBookmarks() }},
+		}},
+		{Name: "Search", Mnemonic: 's', Items: []menuItem{
+			{Label: "Search…", Mnemonic: 's', Key: "S"},
 			{Label: "Indexer", Mnemonic: 'i', Enabled: func(m Model) string { return m.noCorpus() }, Sub: []menuItem{
+				{Label: "Build Index Set from This Site", Mnemonic: 'b', Key: "F"},
+				{Sep: true},
 				{Label: "Download Index Set…", Mnemonic: 'd', Enabled: func(m Model) string { return m.siteIndexReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.askDownload() }},
 				{Label: "Reference Index Set…", Mnemonic: 'r', Enabled: func(m Model) string { return m.siteIndexReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.askReference() }},
 				{Label: "Refresh Index Set", Mnemonic: 'e', Enabled: func(m Model) string { return m.refreshSiteReason() }, Run: func(m Model) (tea.Model, tea.Cmd) {
@@ -156,34 +186,7 @@ func defaultMenus() []menuDef {
 				{Label: "Index Sets", Mnemonic: 'i', Run: func(m Model) (tea.Model, tea.Cmd) { return m.openInfo(infoLibrary), nil }},
 			}},
 		}},
-		{Name: "Go", Mnemonic: 'g', Items: []menuItem{
-			{Label: "Back", Mnemonic: 'b', Key: "b", Enabled: func(m Model) string {
-				if m.idx <= 0 {
-					return "nothing to go back to"
-				}
-				return ""
-			}},
-			{Label: "Forward", Mnemonic: 'f', Key: "f", Enabled: func(m Model) string {
-				if m.idx >= len(m.hist)-1 {
-					return "nothing to go forward to"
-				}
-				return ""
-			}},
-			{Label: "Previous Page", Mnemonic: 'p', Key: "[", Enabled: neighbour("urlPrev", "no previous page")},
-			{Label: "Next Page", Mnemonic: 'n', Key: "]", Enabled: neighbour("urlNext", "no next page")},
-			{Sep: true},
-			{Label: "Bookmarks", Mnemonic: 'k', Key: "B"},
-			{Label: "History", Mnemonic: 'h', Key: "H", Enabled: func(m Model) string {
-				if m.histPath == "" {
-					return "history is off"
-				}
-				if _, err := os.Stat(m.histPath); err != nil {
-					return "no history yet"
-				}
-				return ""
-			}},
-		}},
-		{Name: "Help", Mnemonic: 'h', Items: []menuItem{
+		{Name: "Help", Mnemonic: 'p', Items: []menuItem{
 			{Label: "Keys", Mnemonic: 'k', Key: "?"},
 			{Label: "License", Mnemonic: 'l', Run: func(m Model) (tea.Model, tea.Cmd) { return m.openInfo(infoLicense), nil }},
 			{Label: "About cmarkbrowser", Mnemonic: 'a', Run: func(m Model) (tea.Model, tea.Cmd) { return m.openInfo(infoAbout), nil }},
@@ -421,6 +424,12 @@ func (m Model) menuKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			}
 		}
 		return m, nil
+	case s == "q" && m.menu.subUp:
+		m.menu.subUp = false
+		return m, nil
+	case s == "q" && m.menuName() != "File": // in File q is the letter of Quit
+		m.menu = menuState{}
+		return m, nil
 	case s == "?":
 		return m.openInfo(infoKeys), nil
 	case s == "tab":
@@ -494,18 +503,41 @@ const (
 	reset     = "\x1b[0m"
 )
 
-// barLine is the title line while the menu is open: the menus, the open one in brackets.
+// barLine is the title line while the menu is open: the menus, the open one in
+// brackets. In a window too narrow for all of them it starts late enough to show
+// the open one, with … where menus are left out.
 func (m Model) barLine() string {
-	var b strings.Builder
+	var names []string
 	for i, md := range m.menuList() {
 		if i == m.menu.cur {
-			b.WriteString("[" + md.Name + "]")
+			names = append(names, "["+md.Name+"]")
 		} else {
-			b.WriteString(" " + md.Name + " ")
+			names = append(names, " "+md.Name+" ")
 		}
-		b.WriteString(" ")
 	}
-	return b.String()
+	from := 0
+	line := func() string {
+		s := strings.Join(names[from:], " ")
+		if from > 0 {
+			s = "…" + s
+		}
+		return s
+	}
+	// the open menu ends within the width, with room for the … that follows it
+	through := func() int {
+		n := len([]rune(strings.Join(names[from:m.menu.cur+1], " ")))
+		if from > 0 {
+			n++
+		}
+		if m.menu.cur < len(names)-1 {
+			n++
+		}
+		return n
+	}
+	for from < m.menu.cur && m.w > 0 && through() > m.w {
+		from++
+	}
+	return strings.TrimRight(line(), " ")
 }
 
 // styledRow is a row as plain text and as the same text with the terminal's
@@ -660,8 +692,11 @@ func overlay(view string, drop []string, width int) string {
 
 // menuFooter says what the keys do while the menu is open.
 func (m Model) menuFooter() string {
-	if m.menu.subUp {
-		return "Up/Down select  Left back  Enter run  Esc close"
+	switch {
+	case m.menu.subUp:
+		return "Up/Down select  Enter run  Left or q back  Esc close"
+	case m.menuName() == "File":
+		return "Up/Down select  Tab menu  Enter run  q quit  Esc close"
 	}
-	return "Up/Down select  Tab menu  Enter run  Esc close"
+	return "Up/Down select  Tab menu  Enter run  q or Esc close"
 }

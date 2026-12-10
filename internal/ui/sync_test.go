@@ -60,7 +60,7 @@ func notWritten(t *testing.T, md, bb string) {
 func TestSyncShowsThePreviewAndYAppliesIt(t *testing.T) {
 	m, md, bb := syncing(t, bbsync.NotRunning)
 	hist := len(m.hist)
-	m, _ = pk(t, m, ":", "c")
+	m, _ = pk(t, m, "alt+b", "c")
 	wantScreen(t, m, "Sync Bookmarks", "From BonBon", "https://a.example/", "apply these changes? (y/n)")
 	notWritten(t, md, bb)
 	m, _ = pk(t, m, "j", "m", "y")
@@ -71,38 +71,38 @@ func TestSyncShowsThePreviewAndYAppliesIt(t *testing.T) {
 	if len(m.hist) != hist {
 		t.Errorf("the preview joined the history: %v", m.hist)
 	}
-	m, _ = pk(t, m, ":", "c")
+	m, _ = pk(t, m, "alt+b", "c")
 	wantScreen(t, m, "nothing to do", "Good")
 }
 
 func TestSyncCancelled(t *testing.T) {
-	for _, k := range []string{"n", "esc"} {
+	for _, k := range []string{"n", "esc", "q"} {
 		m, md, bb := syncing(t, bbsync.NotRunning)
-		m, _ = pk(t, m, ":", "c", k)
+		m, _ = pk(t, m, "alt+b", "c", k)
 		notWritten(t, md, bb)
 		wantScreen(t, m, "nothing was changed", "Good")
 	}
 	m, md, bb := syncing(t, bbsync.NotRunning)
-	if _, quit := pk(t, m, ":", "c", "q"); !quit {
-		t.Error("q does not quit")
+	if _, quit := pk(t, m, "alt+b", "c", "q"); quit {
+		t.Error("q quit: in the preview it cancels (DR-0009 item 13)")
 	}
 	notWritten(t, md, bb)
 }
 
 func TestSyncWithBonBonRunningOrUnknown(t *testing.T) {
 	m, md, bb := syncing(t, bbsync.Running)
-	m, _ = pk(t, m, ":", "c")
+	m, _ = pk(t, m, "alt+b", "c")
 	wantScreen(t, m, "quit BonBon", "From BonBon")
 	m, _ = pk(t, m, "y")
 	notWritten(t, md, bb)
 	// only the bookmarks file needs a change
 	os.WriteFile(md, []byte("# Bookmarks\n"), 0o644)
-	m, _ = pk(t, m, "esc", ":", "c", "y")
+	m, _ = pk(t, m, "esc", "alt+b", "c", "y")
 	if !strings.Contains(text(md), "b.example") || text(bb) != bonbonB {
 		t.Errorf("%s\n%s", text(md), screen(m))
 	}
 	u, _, _ := syncing(t, bbsync.Unknown)
-	u, _ = pk(t, u, ":", "c")
+	u, _ = pk(t, u, "alt+b", "c")
 	wantScreen(t, u, "is BonBon closed?")
 }
 
@@ -110,7 +110,7 @@ func TestSyncReloadsTheBookmarksPage(t *testing.T) {
 	m, _, _ := syncing(t, bbsync.NotRunning)
 	m, _ = pk(t, m, "B")
 	hist := len(m.hist)
-	m, _ = pk(t, m, ":", "c", "y")
+	m, _ = pk(t, m, "alt+b", "c", "y")
 	wantScreen(t, m, "From BonBon", "synchronized")
 	if len(m.hist) != hist {
 		t.Errorf("history grew: %v", m.hist)
@@ -130,9 +130,9 @@ func TestSyncAfterBonBonSavedOverInTheBrowser(t *testing.T) {
 		},
 	} {
 		m, md, bb := syncing(t, bbsync.NotRunning)
-		m, _ = pk(t, m, ":", "c", "y")
+		m, _ = pk(t, m, "alt+b", "c", "y")
 		os.WriteFile(bb, []byte(bonbonB), 0o600)
-		m, _ = pk(t, m, ":", "c")
+		m, _ = pk(t, m, "alt+b", "c")
 		wantScreen(t, m, "saved over", "r restore", "Gone from BonBon", "https://a.example/")
 		if strings.Contains(screen(m), "Changes to") {
 			t.Errorf("changes listed before the answer:\n%s", screen(m))
@@ -155,11 +155,11 @@ func TestSyncAfterBonBonSavedOverInTheBrowser(t *testing.T) {
 func TestSyncSaysWhatStopsItAndStaysOnThePage(t *testing.T) {
 	m, _, bb := syncing(t, bbsync.NotRunning)
 	os.Remove(bb)
-	m, _ = pk(t, m, ":", "c")
+	m, _ = pk(t, m, "alt+b", "c")
 	wantScreen(t, m, "sync: BonBon's bookmarks file", "Good")
 	// a file changed after the preview
 	m, md, bb := syncing(t, bbsync.NotRunning)
-	m, _ = pk(t, m, ":", "c")
+	m, _ = pk(t, m, "alt+b", "c")
 	os.WriteFile(md, []byte(mineA+"typed\n"), 0o644)
 	m, _ = pk(t, m, "y")
 	wantScreen(t, m, "changed since the preview", "Good")
@@ -170,7 +170,7 @@ func TestSyncSaysWhatStopsItAndStaysOnThePage(t *testing.T) {
 
 func TestTheSyncPreviewWrapsAndSurvivesAResize(t *testing.T) {
 	m, _, _ := syncing(t, bbsync.NotRunning)
-	m, _ = pk(t, m, ":", "c")
+	m, _ = pk(t, m, "alt+b", "c")
 	m = narrow(m, 30, 40)
 	wantScreen(t, m, "From BonBon")
 	if !strings.Contains(strings.ReplaceAll(screen(m), "\n", ""), "apply these changes?") {
@@ -188,7 +188,7 @@ func TestTheBonBonFileCanBeNamed(t *testing.T) {
 	other := filepath.Join(t.TempDir(), "other.opml")
 	os.Rename(bb, other)
 	m = m.WithBonBon(other)
-	m, _ = pk(t, m, ":", "c", "y")
+	m, _ = pk(t, m, "alt+b", "c", "y")
 	if !strings.Contains(text(md), "b.example") || !strings.Contains(text(other), "a.example") {
 		t.Errorf("%s", screen(m))
 	}
@@ -218,7 +218,7 @@ func bookmarked(t *testing.T) (m Model, db, md string) {
 
 func TestBuildBookmarksIndexSet(t *testing.T) {
 	m, db, _ := bookmarked(t)
-	m, _ = pk(t, m, ":", "i")
+	m, _ = pk(t, m, "alt+b", "i")
 	wantScreen(t, m, "built 2 pages into the bookmarks index set", "1 missing")
 	res := searchCorpus(t, db, "otters")
 	if len(res.Hits) != 1 {
@@ -228,11 +228,11 @@ func TestBuildBookmarksIndexSet(t *testing.T) {
 
 func TestABookmarksIndexSetFromAnotherFileSaysWhy(t *testing.T) {
 	m, _, md := bookmarked(t)
-	m, _ = pk(t, m, ":", "i")
+	m, _ = pk(t, m, "alt+b", "i")
 	other := filepath.Join(t.TempDir(), "other.md")
 	os.WriteFile(other, []byte(text(md)), 0o644)
 	m = m.WithBookmarks(other)
-	m, _ = pk(t, m, ":", "i")
+	m, _ = pk(t, m, "alt+b", "i")
 	if !strings.Contains(m.status, "not built") || !strings.Contains(m.status, "cmarkfind indexer delete bookmarks") {
 		t.Errorf("%q", m.status)
 	}
@@ -241,7 +241,7 @@ func TestABookmarksIndexSetFromAnotherFileSaysWhy(t *testing.T) {
 func TestBuildBookmarksIndexSetIsGreyedWithAReason(t *testing.T) {
 	m, db, md := bookmarked(t)
 	item := func() menuItem {
-		for _, it := range defaultMenus()[0].Items {
+		for _, it := range defaultMenus()[4].Items {
 			if it.Label == "Build Bookmarks Index Set" {
 				return it
 			}
@@ -271,14 +271,14 @@ func TestBuildBookmarksIndexSetIsGreyedWithAReason(t *testing.T) {
 
 func TestABuildThatReadsNothingSaysSo(t *testing.T) {
 	m, _, md := bookmarked(t)
-	m, _ = pk(t, m, ":", "i")
+	m, _ = pk(t, m, "alt+b", "i")
 	os.WriteFile(md, []byte("- [gone](http://127.0.0.1:1/x.md)\n"), 0o644)
-	m, _ = pk(t, m, ":", "i")
+	m, _ = pk(t, m, "alt+b", "i")
 	if !strings.Contains(m.status, "not built") || !strings.Contains(m.status, "kept") {
 		t.Errorf("%q", m.status)
 	}
 	os.WriteFile(md, []byte("# nothing\n"), 0o644)
-	m, _ = pk(t, m, ":", "i")
+	m, _ = pk(t, m, "alt+b", "i")
 	if !strings.Contains(m.status, "no web links") || !strings.Contains(m.status, "removed") {
 		t.Errorf("%q", m.status)
 	}

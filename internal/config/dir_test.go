@@ -147,3 +147,23 @@ func TestAWorkspaceSaysNothingOfOldFiles(t *testing.T) {
 		t.Errorf("%q", got)
 	}
 }
+
+func TestInWorkspaceMeansADirectoryThatIsNotTheDefault(t *testing.T) {
+	def := filepath.Dir(home(t))
+	if InWorkspace() {
+		t.Error("the default")
+	}
+	t.Setenv("CMARKBROWSER_DIR", def)
+	if InWorkspace() {
+		t.Error("CMARKBROWSER_DIR naming the default")
+	}
+	t.Setenv("CMARKBROWSER_DIR", t.TempDir())
+	if !InWorkspace() {
+		t.Error("another directory")
+	}
+	t.Setenv("CMARKBROWSER_DIR", "")
+	os.Mkdir(".cmarkbrowser", 0o755)
+	if !InWorkspace() {
+		t.Error("./.cmarkbrowser")
+	}
+}

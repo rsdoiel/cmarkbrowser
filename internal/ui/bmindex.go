@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/rsdoiel/cmarkbrowser/internal/config"
 	"github.com/rsdoiel/cmarkfind/corpus"
 	"github.com/rsdoiel/markdownweb/debuglog"
 	"github.com/rsdoiel/markdownweb/fetch"
@@ -30,6 +31,9 @@ type bookmarksMsg struct {
 func (m Model) bookmarksIndexReason() string {
 	if r := m.noCorpus(); r != "" {
 		return r
+	}
+	if m.corpusPersonal && config.InWorkspace() {
+		return "needs its own .cmarkfind" // it would replace the personal set (DR-0010, item 10)
 	}
 	if _, err := os.Stat(m.bookmarksFile()); err != nil {
 		return "no bookmarks file"

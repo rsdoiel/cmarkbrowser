@@ -274,3 +274,22 @@ func TestAMovedBookmarksFileSyncsAsANewPair(t *testing.T) {
 		t.Errorf("code %d %q\n%s", code, errs, content(bb))
 	}
 }
+
+func TestAWorkspaceSyncsOnlyWhenItsFileNamesBonBons(t *testing.T) {
+	_, bb := syncHome(t, "y\n", bbsync.NotRunning)
+	os.Mkdir(".cmarkbrowser", 0o755)
+	md := filepath.Join(".cmarkbrowser", "bookmarks.md")
+	os.WriteFile(md, []byte(syncMD), 0o644)
+	code, out, errs := run("sync-bookmarks")
+	if code != ExitConfig || out != "" || !strings.Contains(errs, "bonbon-bookmarks") || !strings.Contains(errs, "./.cmarkbrowser") {
+		t.Errorf("exit %d out %q err %q", code, out, errs)
+	}
+	if content(md) != syncMD || content(bb) != syncBB {
+		t.Error("something was written")
+	}
+	os.WriteFile(filepath.Join(".cmarkbrowser", config.FileName), []byte("bonbon-bookmarks: "+bb+"\n"), 0o644)
+	terminal(t, "y\n", true)
+	if code, out, errs := run("sync-bookmarks"); code != 0 || !strings.Contains(content(md), "b.example") {
+		t.Errorf("named: %d %q %q", code, out, errs)
+	}
+}

@@ -8,6 +8,8 @@ import (
 	"unicode"
 
 	tea "charm.land/bubbletea/v2"
+
+	"github.com/rsdoiel/cmarkbrowser/internal/config"
 )
 
 // The menu bar (cmarkbrowser DR-0006): a second way to every command. An item
@@ -108,7 +110,12 @@ func defaultMenus() []menuDef {
 				}
 				return ""
 			}},
-			{Label: "Sync Bookmarks with BonBon", Mnemonic: 'c', Run: func(m Model) (tea.Model, tea.Cmd) { return m.openSync() }},
+			{Label: "Sync Bookmarks with BonBon", Mnemonic: 'c', Enabled: func(m Model) string {
+				if m.bonbonPath == "" && config.InWorkspace() {
+					return "no bonbon-bookmarks here"
+				}
+				return ""
+			}, Run: func(m Model) (tea.Model, tea.Cmd) { return m.openSync() }},
 			{Label: "Build Index Set from This Site", Mnemonic: 'f', Key: "F", Enabled: noCorpus},
 			{Label: "Build Bookmarks Index Set", Mnemonic: 'i', Enabled: func(m Model) string { return m.bookmarksIndexReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.buildBookmarks() }},
 			{Label: "Quit", Mnemonic: 'q', Key: "q"},

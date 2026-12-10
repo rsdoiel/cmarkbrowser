@@ -75,3 +75,21 @@ func dataDir() (string, error) {
 	}
 	return filepath.Join(home, ".local", "share"), nil
 }
+
+/** InWorkspace says whether Dir has chosen a directory other than the user's
+ * default one, by either the variable or ./.cmarkbrowser.
+ *
+ * Returns:
+ *   bool — the files in use are a workspace's own
+ *
+ * Example:
+ *   if config.InWorkspace() && c.BonBon == "" { ... } // no sync here
+ */
+func InWorkspace() bool {
+	dir, from := Dir()
+	if from == FromDefault {
+		return false
+	}
+	base, err := dataDir()
+	return err != nil || filepath.Clean(dir) != filepath.Join(base, "cmarkbrowser")
+}

@@ -46,6 +46,7 @@ func isCorpusAddr(addr string) bool { return strings.HasPrefix(addr, "index:") }
 func (m Model) WithCorpus(index corpus.Config, userAgent string) Model {
 	m.corpusPath, m.corpusDir, m.corpusUA = index.IndexFile, index.IndexDir, userAgent
 	m.fillPause = time.Second
+	m.corpusPersonal = index.File != "" && filepath.Dir(index.File) == filepath.Dir(corpus.DefaultPath())
 	return m
 }
 

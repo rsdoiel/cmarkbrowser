@@ -111,6 +111,17 @@ func (m Model) openFileAddr(addr string, idx int, why string) tea.Cmd {
 	return m.loadFile(u.Path, idx, why)
 }
 
+// bookmarksOrigin says why the bookmarks file is the one it is (DR-0010, item 8).
+func (m Model) bookmarksOrigin() string {
+	if m.bmPath != "" {
+		return "from the bookmarks key"
+	}
+	if _, from := config.Dir(); from != config.FromDefault {
+		return "from " + from
+	}
+	return "from the default directory"
+}
+
 // openBookmarks shows the bookmarks file as a page.
 func (m Model) openBookmarks() (tea.Model, tea.Cmd) {
 	if _, err := os.Stat(m.bookmarksFile()); err != nil {
@@ -118,6 +129,7 @@ func (m Model) openBookmarks() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.busy, m.status = true, "loading "+m.bookmarksFile()
+	m.after = "bookmarks " + m.bookmarksOrigin()
 	return m, m.loadFile(m.bookmarksFile(), -1, "bookmarks")
 }
 

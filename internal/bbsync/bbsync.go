@@ -55,14 +55,17 @@ type Pair struct {
 	StateDir string
 }
 
-/** PairFor says which files a sync works on (DR-0008, items 1, 5 and 23).
+/** PairFor says which files a sync works on (DR-0008, items 1, 5 and 23). In a
+ * workspace BonBon's file must be named, so that the workspace's bookmarks and
+ * the person's own are not copied into each other (DR-0010, item 5).
  *
  * Parameters:
  *   c (config.Config) — the configuration file's settings
  *
  * Returns:
  *   Pair — the files
- *   error — the configuration directory cannot be found
+ *   error — wraps config.ErrConfig: no home directory, or a workspace that
+ *     does not name BonBon's file
  *
  * Example:
  *   p, err := bbsync.PairFor(c)
@@ -73,6 +76,10 @@ func PairFor(c config.Config) (Pair, error) {
 		return Pair{}, fmt.Errorf("%w: there is no directory for the files: %s", config.ErrConfig, err)
 	}
 	dir := filepath.Dir(conf)
+	if c.BonBon == "" && config.InWorkspace() {
+		_, from := config.Dir()
+		return Pair{}, fmt.Errorf("%w: this is a workspace (%s); to sync it, set bonbon-bookmarks in %s", config.ErrConfig, from, conf)
+	}
 	p := Pair{Markdown: config.File(c.Bookmarks, "bookmarks.md"), BonBon: c.BonBon, StateDir: filepath.Join(dir, "sync")}
 	p.Default = c.Bookmarks == "" && p.Markdown == filepath.Join(dir, "bookmarks.md")
 	if p.BonBon == "" {

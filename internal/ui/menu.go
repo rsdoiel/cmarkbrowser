@@ -26,6 +26,7 @@ import (
  *   Sub      ([]menuItem) — the rows of a submenu this row opens; a submenu has none of its own
  *   Enabled  (func(Model) string) — why the row does not apply, "" when it does; nil means always
  *   Run      (func(Model) (tea.Model, tea.Cmd)) — what the row does; nil means press Key
+ *   KeepsSource (bool)  — the row runs with the source view still up; any other closes it first
  *
  * Example:
  *   it := menuItem{Label: "Open Address…", Mnemonic: 'o', Key: "o"}
@@ -38,6 +39,8 @@ type menuItem struct {
 	Sub      []menuItem
 	Enabled  func(Model) string
 	Run      func(Model) (tea.Model, tea.Cmd)
+
+	KeepsSource bool
 }
 
 /** menuDef is one menu of the bar.
@@ -92,8 +95,6 @@ func defaultMenus() []menuDef {
 		}
 		return ""
 	}
-	// View's rows are built in the next phase of the plan.
-	notYet := func(Model) string { return "not built yet" }
 	return []menuDef{
 		{Name: "File", Mnemonic: 'f', Items: []menuItem{
 			{Label: "Open URL…", Mnemonic: 'o', Key: "o"},
@@ -114,8 +115,8 @@ func defaultMenus() []menuDef {
 			{Label: "Previous Match", Mnemonic: 'p', Key: "N", Enabled: noMatches},
 		}},
 		{Name: "View", Mnemonic: 'v', Items: []menuItem{
-			{Label: "Reload", Mnemonic: 'r', Enabled: notYet},
-			{Label: "View Source", Mnemonic: 's', Enabled: notYet},
+			{Label: "Reload", Mnemonic: 'r', Enabled: func(m Model) string { return m.reloadReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.reload() }},
+			{Label: "View Source", Mnemonic: 's', KeepsSource: true, Enabled: func(m Model) string { return m.sourceReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.toggleSource() }},
 		}},
 		{Name: "History", Mnemonic: 'h', Items: []menuItem{
 			{Label: "Back", Mnemonic: 'b', Key: "b", Enabled: func(m Model) string {
@@ -371,6 +372,9 @@ func (m Model) openSub() Model {
 // key it shows is pressed, so the menu and the key cannot differ.
 func (m Model) runItem(it menuItem) (tea.Model, tea.Cmd) {
 	m.menu = menuState{}
+	if m.sourceOpen() && !it.KeepsSource {
+		m.info = infoState{} // the row acts on the page
+	}
 	if it.Run != nil {
 		return it.Run(m)
 	}

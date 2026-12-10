@@ -37,6 +37,8 @@ func plain(s string) string { return ansi.ReplaceAllString(s, "") }
 // keyOf builds a real key message from the name tests use.
 func keyOf(s string) tea.KeyPressMsg {
 	switch s {
+	case "pgdown":
+		return tea.KeyPressMsg{Code: tea.KeyPgDown}
 	case "up":
 		return tea.KeyPressMsg{Code: tea.KeyUp}
 	case "down":

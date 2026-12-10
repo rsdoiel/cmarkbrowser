@@ -65,6 +65,7 @@ const (
 	infoLicense = "license"
 	infoLibrary = "library"
 	infoSync    = "sync"
+	infoSource  = "source"
 )
 
 // infoOpen reports whether the help, About or License is showing.
@@ -118,6 +119,8 @@ func keyOrNothing(k string) string {
 // infoText is the text of a view, ready to show at the current width.
 func (m Model) infoText(kind string) (title, text string) {
 	switch kind {
+	case infoSource:
+		return "Source: " + shown(m.view.Page.URL), visible(m.view.Page.Raw)
 	case infoSync:
 		return "Sync Bookmarks with BonBon", m.syncText()
 	case infoLibrary:
@@ -144,6 +147,7 @@ func (m Model) renderInfo(addr, src string) string {
 func (m Model) openInfo(kind string) Model {
 	title, text := m.infoText(kind)
 	vp := viewport.New(viewport.WithWidth(m.w), viewport.WithHeight(max(m.h-2, 1)))
+	vp.SoftWrap = kind == infoSource // source lines are as long as they were written
 	vp.SetContent(text)
 	m.info = infoState{up: true, kind: kind, title: title, vp: vp}
 	m.menu = menuState{}
@@ -166,6 +170,15 @@ func (m Model) infoKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	if m.info.kind == infoSync && m.bs != nil {
 		if next, cmd, ok := m.syncKey(msg.String()); ok {
 			return next, cmd
+		}
+	}
+	if s := msg.String(); m.info.kind == infoSource {
+		// the menus open over the source, so View Source can be run again
+		if s == ":" {
+			return m.openMenu(0), nil
+		}
+		if nm, ok := m.altMenu(s); ok {
+			return nm, nil
 		}
 	}
 	switch s := msg.String(); s {

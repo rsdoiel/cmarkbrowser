@@ -65,8 +65,12 @@ Edit, View, History, Bookmarks, Search, Help), and `Alt` with `F`, `E`, `V`,
 `H`, `B`, `S` or `P` opens one menu. Arrow keys or `Tab` move, `Enter` runs a
 row, a row's mnemonic letter runs it at once and `Esc` closes the menu. Every row
 that has a key shows it, and a row that does not apply is greyed with the
-reason. `?` opens the keys; Help also has License and About. View's rows, Reload
-and View Source, are not built yet.
+reason. `?` opens the keys; Help also has License and About.
+
+**View, Reload** fetches the page again and keeps your place; if that fails, the
+page you have stays. **View, View Source** shows the page's Markdown, front matter
+included, with control characters written as `^X`. `q`, `Esc` or View Source
+again goes back to the page.
 
 `q` closes a menu, a submenu or a view, and cancels the sync preview. In the File
 menu it quits. On the bookmarks and history pages it goes back, and quits when

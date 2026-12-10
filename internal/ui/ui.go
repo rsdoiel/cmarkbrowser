@@ -334,6 +334,9 @@ func (m Model) loaded(msg loadMsg) Model {
 		m.offs[m.idx] = m.vp.YOffset()
 	}
 	m.view = msg.v
+	if m.sourceOpen() { // another page arrived: this source is no longer its
+		m.info = infoState{}
+	}
 	if !isCorpusAddr(msg.v.Page.URL) { // a results page made here belongs to the site it was made for
 		m.services = servicesOf(msg.v.Page)
 		m.ctxOrigin = ""
@@ -376,11 +379,11 @@ func (m Model) loaded(msg loadMsg) Model {
 
 // key handles one key press.
 func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	if m.menu.up { // over a page, or over its source
+		return m.menuKey(msg)
+	}
 	if m.info.up {
 		return m.infoKey(msg)
-	}
-	if m.menu.up {
-		return m.menuKey(msg)
 	}
 	if m.conf.up {
 		return m.confKey(msg)
@@ -692,10 +695,12 @@ func (m Model) View() tea.View {
 		foot = m.bs.question
 	case m.status != "":
 		foot = m.status
-	case m.info.up:
-		foot = "q or Esc close  Up/Down scroll"
 	case m.menu.up:
 		foot = m.menuFooter()
+	case m.sourceOpen():
+		foot = "q or Esc close  Up/Down scroll  : menu"
+	case m.info.up:
+		foot = "q or Esc close  Up/Down scroll"
 	case m.num != "":
 		foot = "link " + m.num + "  (Enter to follow, Esc to cancel)"
 	}

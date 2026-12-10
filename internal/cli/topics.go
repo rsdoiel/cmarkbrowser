@@ -93,7 +93,10 @@ Edit
   (N). Select, Copy and Copy as Link are planned.
 
 View
-: Reload and View Source, which are not built yet.
+: Reload fetches the page again, at the same place and in the same history
+  entry; if that fails the page stays. View Source shows its Markdown, front
+  matter included, with control characters written as ^X; q, Esc or the same row
+  shows the page again. It is not in the history, and a reader view has none.
 
 History
 : Back (b), Forward (f), Previous Page ([), Next Page (]) and Full History (H).

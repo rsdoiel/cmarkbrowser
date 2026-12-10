@@ -30,16 +30,16 @@ func TestWithNoURLTheBrowserStartsFromTheHistoryInTheConfigurationDirectory(t *t
 	}
 }
 
-func TestAHistoryInTheWorkingDirectoryIsTheStartPage(t *testing.T) {
+func TestALooseHistoryIsNotTheStartPage(t *testing.T) {
 	configHome(t)
 	t.Chdir(t.TempDir())
 	os.WriteFile("history.md", []byte(oneVisit), 0o644)
-	if code, _, errs := run(); code != ExitUsage || !strings.Contains(errs, "terminal") {
+	if code, _, errs := run(); code != ExitUsage || !strings.Contains(errs, "no history yet") || !strings.Contains(errs, "note:") {
 		t.Errorf("exit %d (%s)", code, errs)
 	}
 }
 
-func TestTheHistoryKeyComesBeforeBothFiles(t *testing.T) {
+func TestTheHistoryKeyComesBeforeTheDirectorysFile(t *testing.T) {
 	missing := filepath.Join(t.TempDir(), "mine.md")
 	writeConfig(t, "history: "+missing+"\n")
 	t.Chdir(t.TempDir())

@@ -15,39 +15,24 @@ func configDir(t *testing.T) string {
 
 func TestTheConfiguredFileComesFirst(t *testing.T) {
 	configDir(t)
-	t.Chdir(t.TempDir())
-	os.WriteFile("bookmarks.md", nil, 0o644)
 	if got := File("/elsewhere/mine.md", "bookmarks.md"); got != "/elsewhere/mine.md" {
 		t.Errorf("got %q", got)
 	}
 }
 
-func TestAFileInTheWorkingDirectoryComesNext(t *testing.T) {
-	configDir(t)
-	t.Chdir(t.TempDir())
+func TestALooseFileInTheWorkingDirectoryNoLongerWins(t *testing.T) {
+	dir := configDir(t)
 	os.WriteFile("history.md", nil, 0o644)
-	if got := File("", "history.md"); got != "history.md" {
-		t.Errorf("got %q", got)
+	if got, want := File("", "history.md"), filepath.Join(dir, "history.md"); got != want {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
-func TestOtherwiseTheFileIsInTheConfigurationDirectoryAndNothingIsMade(t *testing.T) {
+func TestAskingWhereAFileIsMakesNothing(t *testing.T) {
 	dir := configDir(t)
-	t.Chdir(t.TempDir())
-	if got, want := File("", "bookmarks.md"), filepath.Join(dir, "bookmarks.md"); got != want {
-		t.Errorf("got %q, want %q", got, want)
-	}
+	File("", "bookmarks.md")
 	if _, err := os.Stat(dir); err == nil {
 		t.Error("asking where the file is made the directory")
-	}
-}
-
-func TestADirectoryNamedLikeTheFileIsNotTheFile(t *testing.T) {
-	dir := configDir(t)
-	t.Chdir(t.TempDir())
-	os.Mkdir("bookmarks.md", 0o755)
-	if got, want := File("", "bookmarks.md"), filepath.Join(dir, "bookmarks.md"); got != want {
-		t.Errorf("got %q, want %q", got, want)
 	}
 }
 

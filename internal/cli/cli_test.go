@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	cmarkbrowser "github.com/rsdoiel/cmarkbrowser"
+	"github.com/rsdoiel/cmarkbrowser/internal/config"
 )
 
 func run(args ...string) (int, string, string) {
@@ -322,14 +323,14 @@ func TestDumpRefusesAFileAddress(t *testing.T) {
 
 // Not a terminal in these tests, so a run that gets as far as starting the
 // browser stops with "needs a terminal"; that is how they tell a start page was found.
-func TestWithNoURLTheBrowserStartsFromHistoryMdInTheWorkingDirectory(t *testing.T) {
+func TestWithNoURLTheBrowserStartsFromTheDirectorysHistory(t *testing.T) {
 	configHome(t)
-	dir := t.TempDir()
-	t.Chdir(dir)
+	t.Chdir(t.TempDir())
 	if code, _, errs := run(); code != ExitUsage || !strings.Contains(errs, "history.md") || !strings.Contains(errs, "no history yet") {
 		t.Errorf("no history.md: exit %d (%s)", code, errs)
 	}
-	os.WriteFile("history.md", []byte("# History\n\n- [A](https://x.org/a) (2026-11-20 14:03)\n"), 0o644)
+	os.Mkdir(".cmarkbrowser", 0o755)
+	os.WriteFile(".cmarkbrowser/history.md", []byte("# History\n\n- [A](https://x.org/a) (2026-11-20 14:03)\n"), 0o644)
 	if code, _, errs := run(); code != ExitUsage || !strings.Contains(errs, "terminal") {
 		t.Errorf("with history.md: exit %d (%s), want a start page and then the terminal check", code, errs)
 	}
@@ -428,12 +429,15 @@ func configHome(t *testing.T) string {
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", dir)
 	t.Setenv("HOME", dir)
+	t.Setenv("XDG_DATA_HOME", filepath.Join(dir, "data"))
+	t.Setenv("LocalAppData", filepath.Join(dir, "data"))
+	t.Setenv("CMARKBROWSER_DIR", "")
 	t.Setenv("AppData", dir)
-	base, err := os.UserConfigDir() // under dir; where depends on the system
+	p, err := config.Path() // under dir; where depends on the system
 	if err != nil {
 		t.Fatal(err)
 	}
-	return filepath.Join(base, "cmarkbrowser", "cmarkbrowser.yaml")
+	return p
 }
 
 // userAgentSite serves a Markdown page and records the User-Agent of each request.

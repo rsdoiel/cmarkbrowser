@@ -22,8 +22,8 @@ const defaultBookmarks = "bookmarks.md"
 /** WithBookmarks sets the Markdown file that m adds to and B opens.
  *
  * Parameters:
- *   path (string) — the bookmarks file; "" means bookmarks.md in the working
- *     directory when there is one, else in the configuration directory
+ *   path (string) — the bookmarks file; "" means bookmarks.md in the directory
+ *     config.Dir chooses
  *
  * Returns:
  *   Model — the same browser with the file set

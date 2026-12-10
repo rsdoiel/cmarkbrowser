@@ -37,6 +37,8 @@ func makeCorpus(t *testing.T, word string) string {
 func noConfig(t *testing.T) {
 	t.Helper()
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	t.Setenv("CMARKBROWSER_DIR", "")
 	t.Setenv("CMARKFIND_DB", "")
 }
 

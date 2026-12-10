@@ -169,6 +169,11 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return fail(stderr, err)
 	}
+	if verb == "open" || verb == "sync-bookmarks" {
+		for _, n := range config.Notes(cfg) {
+			fmt.Fprintf(stderr, "%s: note: %s\n", appName, n)
+		}
+	}
 	if verb == "sync-bookmarks" {
 		return runSync(cfg, stdout, stderr)
 	}
@@ -179,8 +184,8 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		}
 		return runFind(context.Background(), path, find, stdout, stderr)
 	}
-	// History is on by default; where the file is follows the same order as the
-	// bookmarks file (DR-0008), and the history key can say off. dump never
+	// History is on by default; the file is where the bookmarks file is
+	// (DR-0010), and the history key can say off. dump never
 	// records.
 	historyPath := ""
 	if !dump && cfg.History != config.Off {

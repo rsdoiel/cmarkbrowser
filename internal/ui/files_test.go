@@ -19,6 +19,9 @@ func cleanHome(t *testing.T) string {
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", dir)
 	t.Setenv("HOME", dir)
+	t.Setenv("XDG_DATA_HOME", filepath.Join(dir, "data"))
+	t.Setenv("LocalAppData", filepath.Join(dir, "data"))
+	t.Setenv("CMARKBROWSER_DIR", "")
 	t.Setenv("AppData", dir)
 	t.Chdir(t.TempDir())
 	p, err := config.Path()
@@ -62,20 +65,30 @@ func TestMWithNoFileMakesOneInTheConfigurationDirectory(t *testing.T) {
 	}
 }
 
-func TestMAndBUseABookmarksFileInTheWorkingDirectory(t *testing.T) {
+func TestMAndBLeaveALooseBookmarksFileAlone(t *testing.T) {
 	dir := cleanHome(t)
 	os.WriteFile("bookmarks.md", []byte("# Local list\n"), 0o644)
 	srv := bookmarkSite(t, "")
 	m := openDefault(t, srv.URL+"/page.md", same)
 	m = press(t, m, "m")
-	if got := mustRead(t, "bookmarks.md"); !strings.Contains(got, "/page.md)") {
-		t.Errorf("local file %q", got)
+	if got := mustRead(t, "bookmarks.md"); got != "# Local list\n" {
+		t.Errorf("loose file written: %q", got)
 	}
-	if _, err := os.Stat(dir); err == nil {
-		t.Error("the configuration directory was made")
+	if got := mustRead(t, filepath.Join(dir, "bookmarks.md")); !strings.Contains(got, "/page.md)") {
+		t.Errorf("the directory's file: %q", got)
 	}
-	m = press(t, m, "B")
-	if !strings.Contains(m.View().Content, "Local list") {
+}
+
+func TestMAndBUseTheWorkspaceDirectory(t *testing.T) {
+	cleanHome(t)
+	os.Mkdir(".cmarkbrowser", 0o755)
+	srv := bookmarkSite(t, "")
+	m := openDefault(t, srv.URL+"/page.md", same)
+	m = press(t, m, "m")
+	if got := mustRead(t, filepath.Join(".cmarkbrowser", "bookmarks.md")); !strings.Contains(got, "/page.md)") {
+		t.Errorf("workspace file: %q", got)
+	}
+	if m = press(t, m, "B"); !strings.Contains(m.View().Content, "A Good Page") {
 		t.Errorf("view:\n%s", m.View().Content)
 	}
 }

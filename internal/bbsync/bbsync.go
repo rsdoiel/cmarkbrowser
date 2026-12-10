@@ -40,7 +40,7 @@ const keep = 10
  *
  * Fields:
  *   Markdown (string) — the bookmarks file
- *   Default (bool) — Markdown is the file in the configuration directory, which
+ *   Default (bool) — Markdown is the file in cmarkbrowser's directory, which
  *     a first sync may make
  *   BonBon (string) — BonBon's bookmarks.opml, which is never made
  *   StateDir (string) — where snapshots and backups are
@@ -70,13 +70,17 @@ type Pair struct {
 func PairFor(c config.Config) (Pair, error) {
 	conf, err := config.Path()
 	if err != nil {
-		return Pair{}, fmt.Errorf("%w: there is no configuration directory: %s", config.ErrConfig, err)
+		return Pair{}, fmt.Errorf("%w: there is no directory for the files: %s", config.ErrConfig, err)
 	}
 	dir := filepath.Dir(conf)
 	p := Pair{Markdown: config.File(c.Bookmarks, "bookmarks.md"), BonBon: c.BonBon, StateDir: filepath.Join(dir, "sync")}
 	p.Default = c.Bookmarks == "" && p.Markdown == filepath.Join(dir, "bookmarks.md")
 	if p.BonBon == "" {
-		p.BonBon = filepath.Join(filepath.Dir(dir), "BonBon", "bookmarks.opml")
+		base, err := os.UserConfigDir() // where BonBon keeps its own
+		if err != nil {
+			return Pair{}, fmt.Errorf("%w: bonbon-bookmarks is not set: %s", config.ErrConfig, err)
+		}
+		p.BonBon = filepath.Join(base, "BonBon", "bookmarks.opml")
 	}
 	return p, nil
 }

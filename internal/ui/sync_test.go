@@ -19,15 +19,19 @@ const mineA = "# Bookmarks\n\n- [From here](https://a.example/)\n"
 // syncing opens a page with a bookmarks file and a BonBon file in a clean home.
 func syncing(t *testing.T, state bbsync.State) (m Model, md, bb string) {
 	t.Helper()
-	dir := cleanHome(t)
-	bb = filepath.Join(filepath.Dir(dir), "BonBon", "bookmarks.opml")
+	cleanHome(t)
+	base, err := os.UserConfigDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	bb = filepath.Join(base, "BonBon", "bookmarks.opml")
 	os.MkdirAll(filepath.Dir(bb), 0o700)
 	os.WriteFile(bb, []byte(bonbonB), 0o600)
 	md = "bookmarks.md"
 	os.WriteFile(md, []byte(mineA), 0o644)
 	srv := bookmarkSite(t, "")
 	m = openDefault(t, srv.URL+"/page.md", func(m Model) Model {
-		return m.withDetect(func() bbsync.State { return state })
+		return m.WithBookmarks(md).withDetect(func() bbsync.State { return state })
 	})
 	return m, md, bb
 }
@@ -208,7 +212,7 @@ func bookmarked(t *testing.T) (m Model, db, md string) {
 	md = "bookmarks.md"
 	os.WriteFile(md, []byte("- [One]("+srv.URL+"/one.md)\n- [Two]("+srv.URL+"/two.md)\n- [Gone]("+srv.URL+"/no.md)\n"), 0o644)
 	db = corpusFile(t)
-	m = openDefault(t, srv.URL+"/one.md", func(m Model) Model { return withCorpus(m, db) })
+	m = openDefault(t, srv.URL+"/one.md", func(m Model) Model { return withCorpus(m.WithBookmarks(md), db) })
 	return m, db, md
 }
 
@@ -284,13 +288,13 @@ func TestAPageWithNoTitleIsBookmarkedByItsFirstHeading(t *testing.T) {
 	cleanHome(t)
 	srv := bookmarkSite(t, "")
 	os.WriteFile("bookmarks.md", []byte("# Bookmarks\n"), 0o644)
-	m := openDefault(t, srv.URL+"/other.md", func(m Model) Model { return m })
+	m := openDefault(t, srv.URL+"/other.md", func(m Model) Model { return m.WithBookmarks("bookmarks.md") })
 	m, _ = pk(t, m, "m")
 	if got := text("bookmarks.md"); !strings.Contains(got, "- [Other page]("+srv.URL+"/other.md)") {
 		t.Errorf("%s\n%s", got, m.status)
 	}
 	// front matter still wins
-	g := openDefault(t, srv.URL+"/page.md", func(m Model) Model { return m })
+	g := openDefault(t, srv.URL+"/page.md", func(m Model) Model { return m.WithBookmarks("bookmarks.md") })
 	pk(t, g, "m")
 	if got := text("bookmarks.md"); !strings.Contains(got, "- [A Good Page](") {
 		t.Errorf("%s", got)

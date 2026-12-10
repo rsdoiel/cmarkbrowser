@@ -4,23 +4,34 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
 
-// home points the configuration directory at a fresh temporary directory and
-// returns the path of the file Load reads.
-func home(t *testing.T) string {
+// isolate gives the test its own home, data, configuration and working
+// directories, and returns the home.
+func isolate(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
-	t.Setenv("XDG_CONFIG_HOME", dir)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(dir, "config"))
+	t.Setenv("XDG_DATA_HOME", filepath.Join(dir, "data"))
 	t.Setenv("HOME", dir)
-	t.Setenv("AppData", dir)
-	base, err := os.UserConfigDir() // under dir; where depends on the system
-	if err != nil {
-		t.Fatal(err)
+	t.Setenv("AppData", filepath.Join(dir, "config"))
+	t.Setenv("LocalAppData", filepath.Join(dir, "data"))
+	t.Setenv("CMARKBROWSER_DIR", "")
+	t.Chdir(t.TempDir())
+	return dir
+}
+
+// home returns the path of the file Load reads in the default directory.
+func home(t *testing.T) string {
+	t.Helper()
+	dir := isolate(t)
+	if runtime.GOOS == "darwin" {
+		return filepath.Join(dir, "Library", "Application Support", "cmarkbrowser", "cmarkbrowser.yaml")
 	}
-	return filepath.Join(base, "cmarkbrowser", "cmarkbrowser.yaml")
+	return filepath.Join(dir, "data", "cmarkbrowser", "cmarkbrowser.yaml")
 }
 
 func write(t *testing.T, path, text string) {
@@ -41,7 +52,7 @@ func TestMissingFileIsNotAnError(t *testing.T) {
 	}
 }
 
-func TestPathIsInTheUserConfigurationDirectory(t *testing.T) {
+func TestPathIsInTheUserDataDirectory(t *testing.T) {
 	want := home(t)
 	got, err := Path()
 	if err != nil || got != want {

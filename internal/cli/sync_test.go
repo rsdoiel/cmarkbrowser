@@ -20,13 +20,22 @@ const syncBB = `<?xml version="1.0"?>
 // BonBon in the given state.
 func syncHome(t *testing.T, input string, state bbsync.State) (md, bb string) {
 	t.Helper()
-	dir := filepath.Dir(filepath.Dir(configHome(t)))
+	conf := configHome(t)
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		t.Fatal(err)
+	}
 	bb = filepath.Join(dir, "BonBon", "bookmarks.opml")
 	os.MkdirAll(filepath.Dir(bb), 0o700)
 	os.WriteFile(bb, []byte(syncBB), 0o600)
 	t.Chdir(t.TempDir())
 	md = "bookmarks.md"
 	os.WriteFile(md, []byte(syncMD), 0o644)
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeAt(t, conf, "bookmarks: "+filepath.Join(wd, md)+"\n")
 	terminal(t, input, true)
 	was := bonbonState
 	bonbonState = func() bbsync.State { return state }
@@ -216,5 +225,52 @@ func writeAt(t *testing.T, path, text string) {
 	os.MkdirAll(filepath.Dir(path), 0o700)
 	if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestTheBonBonFileIsFoundWhereTheSystemKeepsIt(t *testing.T) {
+	configHome(t)
+	base, err := os.UserConfigDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := bbsync.PairFor(config.Config{})
+	if want := filepath.Join(base, "BonBon", "bookmarks.opml"); err != nil || p.BonBon != want {
+		t.Errorf("%q %v, want %q", p.BonBon, err, want)
+	}
+	if want := filepath.Join(filepath.Dir(mustConfig(t)), "sync"); p.StateDir != want || !p.Default {
+		t.Errorf("state %q default %v, want %q", p.StateDir, p.Default, want)
+	}
+}
+
+func TestVerbsThatUseThePersonsFilesSayWhatWasLeftBehind(t *testing.T) {
+	for _, args := range [][]string{{"open"}, {"sync-bookmarks"}} {
+		configHome(t)
+		t.Chdir(t.TempDir())
+		os.WriteFile("bookmarks.md", nil, 0o644)
+		if _, _, errs := run(args...); !strings.Contains(errs, "note:") || !strings.Contains(errs, "bookmarks.md") {
+			t.Errorf("%v: %q", args, errs)
+		}
+	}
+	configHome(t)
+	os.WriteFile("bookmarks.md", nil, 0o644)
+	srv := pageSite(t, "# Hi\n")
+	if _, _, errs := run("dump", srv.URL+"/p.md"); errs != "" {
+		t.Errorf("dump uses no such file: %q", errs)
+	}
+}
+
+// A moved bookmarks file is a new pair: what was deleted on one side only comes
+// back, so the old files' note has to say to sync before moving.
+func TestAMovedBookmarksFileSyncsAsANewPair(t *testing.T) {
+	md, bb := syncHome(t, "y\n", bbsync.NotRunning)
+	run("sync-bookmarks")
+	os.WriteFile(bb, []byte(syncBB), 0o600) // A is gone from BonBon again
+	moved := filepath.Join(t.TempDir(), "bookmarks.md")
+	os.Rename(md, moved)
+	writeAt(t, mustConfig(t), "bookmarks: "+moved+"\n")
+	terminal(t, "y\n", true)
+	if code, _, errs := run("sync-bookmarks"); code != 0 || !strings.Contains(content(bb), "a.example") {
+		t.Errorf("code %d %q\n%s", code, errs, content(bb))
 	}
 }

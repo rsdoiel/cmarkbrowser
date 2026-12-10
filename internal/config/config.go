@@ -1,8 +1,7 @@
-// Package config reads cmarkbrowser's configuration file: cmarkbrowser.yaml in
-// the user's configuration directory (~/.config/cmarkbrowser on Linux, with
-// $XDG_CONFIG_HOME honoured; ~/Library/Application Support/cmarkbrowser on
-// macOS; %AppData%\cmarkbrowser on Windows). A missing file is fine; a present but wrong one
-// is ErrConfig (exit 78, workspace DR-0003).
+// Package config says where cmarkbrowser's files are and reads its
+// configuration file, cmarkbrowser.yaml, in the one directory Dir chooses
+// (cmarkbrowser DR-0010). A missing file is fine; a present but wrong one is
+// ErrConfig (exit 78, workspace DR-0003).
 package config
 
 import (
@@ -39,12 +38,12 @@ var Styles = []string{"dark", "light", "notty", "ascii"}
  *   UserAgent (string) — the User-Agent sent with every request (key user-agent);
  *     empty means cmarkbrowser/VERSION
  *   Bookmarks (string) — the Markdown file m adds to and B opens (key bookmarks);
- *     empty means bookmarks.md as File finds it
+ *     empty means bookmarks.md in the directory Dir chooses
  *   BonBon (string) — BonBon's bookmarks file, which sync-bookmarks works with
  *     (key bonbon-bookmarks); empty means BonBon/bookmarks.opml under the
  *     system's configuration directory
  *   History (string) — the file visited pages are recorded in (key history), or
- *     "off" for none; empty means history.md as File finds it
+ *     "off" for none; empty means history.md in the directory Dir chooses
  *   DB (string) — the cmarkfind index file S, F and find use (key db), or "off"
  *     for none; empty means CMARKFIND_DB, else cmarkfind's default
  *   Style (string) — the glamour style (key style): dark, light, notty or ascii;
@@ -70,19 +69,18 @@ type Config struct {
 /** Path returns where the configuration file is, whether or not it exists.
  *
  * Returns:
- *   string — the file's path, under os.UserConfigDir ($XDG_CONFIG_HOME, else ~/.config, on Linux;
- *     ~/Library/Application Support on macOS; %AppData% on Windows)
- *   error  — the configuration directory cannot be found
+ *   string — the file's path, in the directory Dir chooses
+ *   error  — there is no home directory to find it in
  *
  * Example:
- *   p, _ := config.Path() // "/home/me/.config/cmarkbrowser/cmarkbrowser.yaml"
+ *   p, _ := config.Path() // "/home/me/.local/share/cmarkbrowser/cmarkbrowser.yaml"
  */
 func Path() (string, error) {
-	dir, err := os.UserConfigDir()
-	if err != nil {
-		return "", err
+	dir, _ := Dir()
+	if dir == "" {
+		return "", errors.New("there is no home directory")
 	}
-	return filepath.Join(dir, "cmarkbrowser", FileName), nil
+	return filepath.Join(dir, FileName), nil
 }
 
 /** Load reads the configuration file.
@@ -90,7 +88,9 @@ func Path() (string, error) {
  * Returns:
  *   Config — the settings; the zero value when there is no file
  *   error  — wraps ErrConfig when the file is unreadable, not a YAML mapping,
- *     has a value of the wrong type, or a User-Agent with a control character
+ *     has a value of the wrong type, or a User-Agent with a control character;
+ *     relative bookmarks, history and bonbon-bookmarks paths are returned
+ *     joined to the file's directory
  *
  * Example:
  *   c, err := config.Load()
@@ -124,6 +124,11 @@ func Load() (Config, error) {
 	}
 	if c.Width < 0 {
 		return Config{}, fmt.Errorf("%w: %s: width %d is negative", ErrConfig, p, c.Width)
+	}
+	for _, path := range []*string{&c.Bookmarks, &c.History, &c.BonBon} {
+		if *path != "" && *path != Off && !filepath.IsAbs(*path) {
+			*path = filepath.Join(filepath.Dir(p), *path)
+		}
 	}
 	return c, nil
 }

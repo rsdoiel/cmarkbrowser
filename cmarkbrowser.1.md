@@ -181,7 +181,7 @@ cmarkbrowser keeps everything of yours in one directory: the configuration file
 cmarkbrowser.yaml, the bookmarks, the history and the memory of the last sync. It
 is the first of these that applies:
 
-1. the directory the CMARKBROWSER_DIR variable names
+1. the directory the CMARKBROWSER_DIR variable names (made when first needed)
 2. .cmarkbrowser in the working directory (that one only, never a parent's; you
    make it, cmarkbrowser never does)
 3. cmarkbrowser in your data directory: ~/.local/share/cmarkbrowser

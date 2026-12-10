@@ -190,7 +190,7 @@ sync-bookmarks
 {app_name}.yaml, the bookmarks, the history and the memory of the last sync. It
 is the first of these that applies:
 
-1. the directory the CMARKBROWSER_DIR variable names
+1. the directory the CMARKBROWSER_DIR variable names (made when first needed)
 2. .{app_name} in the working directory (that one only, never a parent's; you
    make it, {app_name} never does)
 3. {app_name} in your data directory: ~/.local/share/{app_name}

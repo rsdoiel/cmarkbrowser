@@ -12,6 +12,7 @@ continues, the development status becomes WIP.
 - **The index file is named by `cmarkfind.yaml`**, found as cmarkfind finds it. `-db`, a file name in the `db` key (now exit 78) and `CMARKFIND_DB` are gone; `db: off` stays.
 - In a workspace, synchronizing with BonBon needs `bonbon-bookmarks` set, and Build Bookmarks Index Set needs a `.cmarkfind` or `CMARKFIND_DIR` too.
 - `B` says why the bookmarks file it shows is the one in use.
+- Text can be pasted into a prompt (an address, a search). Line breaks and control characters are dropped.
 - Needs cmarkfind v0.0.5.
 
 What to do when upgrading from v0.0.7:

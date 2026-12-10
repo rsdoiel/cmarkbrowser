@@ -300,6 +300,8 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.refreshChecked(msg)
 	case tea.KeyPressMsg:
 		return m.key(msg)
+	case tea.PasteMsg:
+		return m.pasted(msg.Content), nil
 	}
 	return m, nil
 }

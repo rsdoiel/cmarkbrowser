@@ -39,7 +39,8 @@ it as text.
 
 Press `o`, type an address and press Enter. An address starts with `http://` or
 `https://`; a bare host such as `example.org/a.md` gets `https://`. A file name
-is not accepted here (see Local sites). `Esc` cancels.
+is not accepted here (see Local sites). `Esc` cancels. Text can be pasted into
+this and the search prompts; line breaks and control characters are dropped.
 
 ## The next and previous page
 
@@ -208,7 +209,7 @@ cmarkbrowser keeps everything of yours in one directory: `cmarkbrowser.yaml`,
 `bookmarks.md`, `history.md` and the memory of the last sync. It is the first of
 these that applies:
 
-1. the directory `CMARKBROWSER_DIR` names;
+1. the directory `CMARKBROWSER_DIR` names (made when first needed);
 2. `.cmarkbrowser` in the folder you start in (that folder only);
 3. `~/.local/share/cmarkbrowser` (`$XDG_DATA_HOME` is used when set; on macOS
    `~/Library/Application Support/cmarkbrowser`, on Windows

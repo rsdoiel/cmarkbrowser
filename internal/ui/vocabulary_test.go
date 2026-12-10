@@ -39,6 +39,8 @@ func TestTheSearchAndBookmarksMenusUseTheIndexSetVocabulary(t *testing.T) {
 	want := []string{
 		"Bookmarks ▸ Add Bookmark",
 		"Bookmarks ▸ Show Bookmarks",
+		"Bookmarks ▸ Edit This Bookmark",
+		"Bookmarks ▸ Edit Bookmarks",
 		"Bookmarks ▸ Sync with BonBon",
 		"Bookmarks ▸ Build Bookmarks Index Set",
 		"Search ▸ Search…",

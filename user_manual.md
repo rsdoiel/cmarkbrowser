@@ -175,6 +175,13 @@ how the two are compared. In the browser, **Sync with BonBon** in the
 Bookmarks menu does the same, and **Build Bookmarks Index Set** beside it makes the
 text of your bookmarked pages searchable.
 
+To change many bookmarks at once, choose **Edit Bookmarks** in the Bookmarks
+menu, or press `e` on the bookmarks page. A copy opens in your editor; when you
+leave it, you see what was added, retitled and removed and are asked whether to
+take it. If you say no, your copy is kept and named. To change one, show your
+bookmarks, press `Tab` until it is focused and choose **Edit This Bookmark**:
+`Tab` moves between label and address, `Enter` saves, `Esc` cancels.
+
 ## Links that are not pages
 
 - A link to an HTML page with a Markdown copy opens the copy.
@@ -210,7 +217,8 @@ works. Local pages are not written to the history and cannot be bookmarked.
 
 Press `e` to edit the page you are reading in `$VISUAL`, else `$EDITOR`. The
 browser steps aside while the editor runs and shows the page again, at the same
-place, when you quit it. A local file is edited in place. A page from the web
+place, when you quit it. A local file is edited in place, except the bookmarks
+file, which is edited as a copy that you confirm. A page from the web
 cannot be saved back, so its source is saved as a new file in your `Downloads`
 folder and that copy is edited. Together with local sites this makes a preview
 loop: edit, quit the editor, read the result.

@@ -152,6 +152,9 @@ type Model struct {
 	saving                       *browse.View
 	recent                       []bookmarks.Bookmark // Open Recent's places, read as the menu opens
 	bmRows                       []menuItem           // the bookmarks as menu rows, likewise
+	review                       *bmReview            // an edited copy of the bookmarks, waiting for y or n
+	dlg                          dlgState             // the dialog for one bookmark
+	wrapped                      string               // a status that is shown whole, on as many lines as it takes
 }
 
 /** New returns a browser that opens start when it runs.
@@ -293,6 +296,8 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.loaded(msg), nil
 	case editDoneMsg:
 		return m.editDone(msg)
+	case bmEditedMsg:
+		return m.bookmarksEdited(msg), nil
 	case tocMsg:
 		return m.tocAnswered(msg)
 	case fillMsg:
@@ -397,6 +402,9 @@ func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	}
 	if m.ask.up {
 		return m.askKey(msg)
+	}
+	if m.dlg.up {
+		return m.dialogKey(msg)
 	}
 	if m.svcPrompt {
 		return m.svcKey(msg)
@@ -705,10 +713,14 @@ func (m Model) View() tea.View {
 		foot = m.pathFooter()
 	case m.info.up && m.bs != nil:
 		foot = m.bs.question
+	case m.info.up && m.review != nil:
+		foot = m.review.question
 	case m.status != "":
 		foot = m.status
 	case m.menu.up:
 		foot = m.menuFooter()
+	case m.dlg.up:
+		foot = "Tab next field  Enter save  Esc cancel"
 	case m.sourceOpen():
 		foot = "q or Esc close  Up/Down scroll  : menu"
 	case m.info.up:
@@ -720,6 +732,9 @@ func (m Model) View() tea.View {
 	if m.info.up {
 		title, body = m.info.title, m.info.vp.View()
 	}
+	if m.dlg.up {
+		body = overlay(body, m.dialogBox(), m.w)
+	}
 	if m.menu.up {
 		title = m.barLine()
 		body = overlay(body, m.dropdown(m.w), m.w)
@@ -728,7 +743,8 @@ func (m Model) View() tea.View {
 	// title, may steer the terminal
 	title, foot = safe.Line(title), safe.Line(foot)
 	footLines := []string{clip(foot, m.w)}
-	if (m.conf.up || m.ask.up || m.info.up && m.bs != nil) && len([]rune(foot)) > m.w {
+	long := m.conf.up || m.ask.up || m.info.up && (m.bs != nil || m.review != nil) || m.status != "" && m.status == m.wrapped
+	if long && len([]rune(foot)) > m.w {
 		// a question too long for one line takes the lines above the footer, so its (y/n) is seen
 		footLines = wrapWords(foot, m.w)
 		bl := strings.Split(body, "\n")
@@ -752,6 +768,14 @@ func wrapWords(s string, w int) []string {
 	var lines []string
 	cur := ""
 	for _, word := range strings.Fields(s) {
+		// a word longer than a line, such as a path, is cut across lines
+		for r := []rune(word); len(r) > w; r = []rune(word) {
+			if cur != "" {
+				lines = append(lines, cur)
+				cur = ""
+			}
+			lines, word = append(lines, string(r[:w])), string(r[w:])
+		}
 		switch {
 		case cur == "":
 			cur = word

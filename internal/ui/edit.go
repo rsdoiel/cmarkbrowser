@@ -38,6 +38,10 @@ func (m Model) editPage() (tea.Model, tea.Cmd) {
 		m.status = "a reader view has no Markdown source to edit"
 		return m, nil
 	}
+	// the bookmarks file has one way to be edited (DR-0009 item 20)
+	if m.showsFile(m.bookmarksFile()) {
+		return m.editBookmarks()
+	}
 	addr := m.view.Page.URL
 	file, inPlace := local.PathOf(addr)
 	if !inPlace && m.view.Page.Raw == "" {

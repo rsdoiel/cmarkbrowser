@@ -107,9 +107,9 @@ func TestOnlyTheFirstTenRowsOfAListTakeNumbers(t *testing.T) {
 	if !at(g, "10") {
 		t.Errorf("0: %s", g.view.Page.URL)
 	}
-	// Add, Show, then eleven bookmarks down
+	// Add, Show, Edit Bookmarks, then eleven bookmarks down
 	keys := []string{}
-	for range 12 {
+	for range 13 {
 		keys = append(keys, "down")
 	}
 	g, _ = pk(t, o, append(keys, "enter")...)

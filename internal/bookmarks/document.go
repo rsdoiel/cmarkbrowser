@@ -66,6 +66,8 @@ type Entry struct {
  *   Retitle (map[int]string) — new titles, by index in Document.Bookmarks
  *   Delete ([]int) — bookmarks to delete, by index in Document.Bookmarks
  *   Add ([]Entry) — bookmarks to add
+ *   Readdress (map[int]string) — new addresses, by index in
+ *     Document.Bookmarks; Outline.Apply does not take these
  *
  * Example:
  *   c := bookmarks.Changes{Retitle: map[int]string{0: "New"}, Delete: []int{2}}
@@ -74,6 +76,8 @@ type Changes struct {
 	Retitle map[int]string
 	Delete  []int
 	Add     []Entry
+
+	Readdress map[int]string
 }
 
 // span is where a list item and, for a bookmark, its link are in the file.
@@ -418,6 +422,42 @@ func decode(s string) string {
 
 func collapse(s string) string { return strings.Join(strings.Fields(s), " ") }
 
+// destination is where an inline link's destination is, angle brackets
+// included; a title after it is not part of it.
+func (d *Document) destination(at span) (from, to int, ok bool) {
+	s := d.src
+	from = at.labelTo + 2 // past "]("
+	if from > at.linkEnd || s[from-1] != '(' {
+		return 0, 0, false
+	}
+	for from < at.linkEnd && strings.IndexByte(" \t\r\n", s[from]) >= 0 {
+		from++
+	}
+	if s[from] == '<' {
+		for to = from + 1; to < at.linkEnd; to++ {
+			switch s[to] {
+			case '\\':
+				to++
+			case '>':
+				return from, to + 1, true
+			}
+		}
+		return 0, 0, false
+	}
+	parens := 0
+	for to = from; to < at.linkEnd-1 && strings.IndexByte(" \t\r\n", s[to]) < 0; to++ {
+		switch s[to] {
+		case '\\':
+			to++
+		case '(':
+			parens++
+		case ')':
+			parens--
+		}
+	}
+	return from, to, parens == 0 && to > from
+}
+
 // linkSpan finds the link that starts at at.text.
 func (d *Document) linkSpan(at *span) bool {
 	s, i := d.src, at.text
@@ -599,8 +639,9 @@ type splice struct {
  * Returns:
  *   []byte — the new file; the same bytes when c changes nothing
  *   error — wraps ErrEdit for an index that is not there, a bookmark both
- *     deleted and retitled, an empty folder name, or a change that cannot be
- *     made alone; ErrNotWeb for an entry that is not a web address
+ *     deleted and retitled or readdressed, an empty folder name, or a change
+ *     that cannot be made alone; ErrNotWeb for an entry or a new address that
+ *     is not a web address
  *
  * Example:
  *   out, err := d.Apply(bookmarks.Changes{Add: []bookmarks.Entry{{Title: "A", Address: "https://x.org/a"}}})
@@ -633,25 +674,54 @@ func (d *Document) Apply(c Changes) ([]byte, error) {
 			promoted = append(promoted, at.promoted...)
 		}
 	}
-	for i, title := range c.Retitle {
+	edited := map[int]bool{}
+	for i := range c.Retitle {
+		edited[i] = true
+	}
+	for i := range c.Readdress {
+		edited[i] = true
+	}
+	for i := range edited {
 		if i < 0 || i >= len(d.marks) {
 			return nil, fmt.Errorf("%w: there is no bookmark %d", ErrEdit, i)
 		}
 		if gone[i] {
-			return nil, fmt.Errorf("%w: bookmark %d is both deleted and retitled", ErrEdit, i)
+			return nil, fmt.Errorf("%w: bookmark %d is both deleted and changed", ErrEdit, i)
 		}
 		at, b := d.spans[i], d.marks[i]
-		if title = collapse(title); title == "" {
-			title = b.Address
+		title, address := b.Title, b.Address
+		if t, ok := c.Retitle[i]; ok {
+			title = collapse(t)
 		}
-		if title == b.Title {
+		if a, ok := c.Readdress[i]; ok {
+			a, err := Normalize(a)
+			if err != nil {
+				return nil, err
+			}
+			address = a
+		}
+		// the label of <address> is the address itself, so it follows it
+		if title == "" || d.src[at.text] == '<' && title == b.Address {
+			title = address
+		}
+		if title == b.Title && address == b.Address {
 			continue
 		}
-		want[i].Title = title
+		want[i].Title, want[i].Address = title, address
+		from, to, found := 0, 0, false
 		if at.inline {
+			from, to, found = d.destination(at)
+		}
+		switch {
+		case address == b.Address && at.inline:
 			splices = append(splices, splice{from: at.labelAt, to: at.labelTo, text: escape(title)})
-		} else {
-			splices = append(splices, splice{from: at.text, to: at.linkEnd, text: "[" + escape(title) + "](" + dest(b.Address) + ")"})
+		case found:
+			if title != b.Title {
+				splices = append(splices, splice{from: at.labelAt, to: at.labelTo, text: escape(title)})
+			}
+			splices = append(splices, splice{from: from, to: to, text: dest(address)})
+		default: // an autolink or a reference: the whole link is written anew
+			splices = append(splices, splice{from: at.text, to: at.linkEnd, text: "[" + escape(title) + "](" + dest(address) + ")"})
 		}
 	}
 	kept := want[:0]

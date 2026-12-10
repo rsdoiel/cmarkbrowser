@@ -330,15 +330,17 @@ func TestERemoteWithNoDownloadsFolderOrNoEditorLeavesNothingBehind(t *testing.T)
 	}
 }
 
-func TestEOnTheBookmarksAndHistoryFilesEditsThemInPlace(t *testing.T) {
+// The history file is edited in place; the bookmarks file as a copy that is
+// taken on y (DR-0009 item 20).
+func TestEOnTheBookmarksAndHistoryFiles(t *testing.T) {
 	srv := site(t)
 	bm := filepath.Join(t.TempDir(), "bookmarks.md")
 	hist := filepath.Join(t.TempDir(), "history.md")
 	calls := fakeEditor(t, "- [added by hand](https://x.org/z)")
 	m := New(srv.URL+"/a.md", render.Glamour{Style: "notty"}).WithBookmarks(bm).WithHistory(hist)
 	m = drive(t, m, m.Init())
-	m = press(t, m, "m", "B", "e")
-	if len(*calls) != 1 || (*calls)[0] != bm || !strings.Contains(m.View().Content, "added by hand") {
+	m = press(t, m, "m", "B", "e", "y")
+	if len(*calls) != 1 || (*calls)[0] == bm || !strings.Contains(m.View().Content, "added by hand") {
 		t.Errorf("bookmarks: %v\n%s", *calls, m.View().Content)
 	}
 	// the history file is rewritten by the browser; a hand edit survives the next visit

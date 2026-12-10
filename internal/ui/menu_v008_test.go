@@ -34,7 +34,7 @@ func TestTheMenusOfDR0009(t *testing.T) {
 		{"Edit", 'e', []row{{"Edit This Page", "e"}, {"Find in This Page…", "/"}, {"Next Match", "n"}, {"Previous Match", "N"}}},
 		{"View", 'v', []row{{"Reload", ""}, {"View Source", ""}}},
 		{"History", 'h', []row{{"Back", "b"}, {"Forward", "f"}, {"Previous Page", "["}, {"Next Page", "]"}, {"Full History", "H"}}},
-		{"Bookmarks", 'b', []row{{"Add Bookmark", "m"}, {"Show Bookmarks", "B"}, {"Sync with BonBon", ""}, {"Build Bookmarks Index Set", ""}}},
+		{"Bookmarks", 'b', []row{{"Add Bookmark", "m"}, {"Show Bookmarks", "B"}, {"Edit This Bookmark", ""}, {"Edit Bookmarks", ""}, {"Sync with BonBon", ""}, {"Build Bookmarks Index Set", ""}}},
 		{"Search", 's', []row{{"Search…", "S"}, {"Indexer", ""}}},
 		{"Help", 'p', []row{{"Keys", "?"}, {"License", ""}, {"About cmarkbrowser", ""}}},
 	}

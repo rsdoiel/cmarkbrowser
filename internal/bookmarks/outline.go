@@ -168,6 +168,9 @@ func (o *Outline) Apply(c Changes) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	if len(c.Readdress) > 0 {
+		return nil, fmt.Errorf("%w: an address is not changed in BonBon's file", ErrEdit)
+	}
 	want := slices.Clone(h.marks)
 	changed := false
 	gone := map[int]bool{}

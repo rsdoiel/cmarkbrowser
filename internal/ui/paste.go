@@ -16,6 +16,9 @@ var breaks = strings.NewReplacer("\r\n", " ", "\r", " ", "\n", " ", "\t", " ", "
 // nothing: pasted text is never keys. The log gets the length, not the text.
 func (m Model) pasted(text string) Model {
 	var into *string
+	if m.dlg.up && !m.menu.up {
+		return m.dialogPaste(text)
+	}
 	switch {
 	case m.info.up || m.menu.up || m.conf.up || m.ask.up:
 		return m

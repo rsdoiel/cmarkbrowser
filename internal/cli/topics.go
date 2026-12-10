@@ -111,8 +111,8 @@ History
 : Back (b), Forward (f), Previous Page ([), Next Page (]) and Full History (H).
 
 Bookmarks
-: Add Bookmark (m), Show Bookmarks (B), your bookmarks, Sync with BonBon and
-  Build Bookmarks Index Set. The bookmarks stand in the order of the file, a
+: Add Bookmark (m), Show Bookmarks (B), Edit This Bookmark, Edit Bookmarks, your
+  bookmarks, Sync with BonBon and Build Bookmarks Index Set. The bookmarks stand in the order of the file, a
   nested list as a submenu. The first ten rows of a list run by 1 to 9 and 0,
   the rest by Up, Down and Enter; Left or q closes one level. A menu taller than
   the window scrolls. See cmarkbrowser-bookmarks(7).
@@ -310,8 +310,22 @@ CMARKBROWSER_DIR, from ./.cmarkbrowser or from the default directory.
 It is a list with a link and the date for each page, created with a
 "# Bookmarks" heading when it is missing; m only adds to it, and a page already
 in it is not added twice. Open it with B, or give it as the
-argument, and follow its links like any page; b comes back to it. Edit it by
-hand if you like.
+argument, and follow its links like any page; b comes back to it.
+
+# EDITING
+
+Bookmarks, Edit Bookmarks, or e on the bookmarks page, opens a copy of the file
+in your text editor. When you leave the editor, the bookmarks added, retitled
+and removed are listed and you are asked whether to take the copy. y replaces
+the bookmarks file. n or Esc leaves it as it was and keeps your copy beside it,
+named bookmarks-edited.md (then -1, -2), and the status line says where. A copy
+you did not change is removed without a question. If the bookmarks file changed
+while you were editing, it is not overwritten and the copy is kept.
+
+To change one bookmark, show your bookmarks, focus it with Tab and choose
+Bookmarks, Edit This Bookmark. Tab moves between its label and its address,
+Enter saves and Esc abandons. A new address syncs with BonBon as one bookmark
+deleted and another added.
 
 Every page shown is recorded in a history file: history.md in cmarkbrowser's
 directory, or the file the history key of the configuration file names. It is newest
@@ -426,8 +440,9 @@ such as "code -w" works; neither set is a message, not a guess). The browser
 steps aside while the editor runs and shows the page again, at the same place,
 when it exits.
 
-A local file (a page of a local site, the bookmarks file, the history file) is
-edited in place. A remote page cannot be saved back, so its source, front matter
+A local file (a page of a local site, the history file) is edited in place. The
+bookmarks file is edited as a copy that you confirm; see
+cmarkbrowser-bookmarks(7). A remote page cannot be saved back, so its source, front matter
 included, is saved as a new file in your Downloads folder (never replacing one,
 a.md then a-1.md) and that copy is edited; keep it or delete it. A reader view
 has no Markdown source and is refused.

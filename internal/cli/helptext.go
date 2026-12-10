@@ -124,8 +124,9 @@ file: address on the command line is a usage error.
 e edits the page being shown in your text editor ($VISUAL, else $EDITOR; a
 value such as "code -w" works; neither set is a message, not a guess). The
 browser steps aside while the editor runs and shows the page again, at the same
-place, when it exits. A local file (a page of a local site, the bookmarks file,
-the history file) is edited in place. A remote page cannot be saved back, so
+place, when it exits. A local file (a page of a local site, the history file)
+is edited in place. The bookmarks file is edited as a copy, and you are asked
+before it replaces the file. A remote page cannot be saved back, so
 its source, front matter included, is saved as a new file in your Downloads
 folder (never replacing one, a.md then a-1.md) and that copy is edited; keep it
 or delete it. A reader view has no Markdown source and is refused.

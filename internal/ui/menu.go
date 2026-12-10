@@ -161,6 +161,8 @@ func defaultMenus() []menuDef {
 				return ""
 			}},
 			{Label: "Show Bookmarks", Mnemonic: 's', Key: "B"},
+			{Label: "Edit This Bookmark", Mnemonic: 't', Enabled: func(m Model) string { return m.thisBookmarkReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.openDialog(), nil }},
+			{Label: "Edit Bookmarks", Mnemonic: 'e', Enabled: func(m Model) string { return m.editBookmarksReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.editBookmarks() }},
 			{Sep: true},
 			{Label: "Sync with BonBon", Mnemonic: 'c', Enabled: func(m Model) string {
 				if m.bonbonPath == "" && config.InWorkspace() {

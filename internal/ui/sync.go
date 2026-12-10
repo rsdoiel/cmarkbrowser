@@ -7,6 +7,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	xansi "github.com/charmbracelet/x/ansi"
 	"github.com/rsdoiel/cmarkbrowser/internal/bbsync"
 	"github.com/rsdoiel/cmarkbrowser/internal/bookmarks"
 	"github.com/rsdoiel/cmarkbrowser/internal/config"
@@ -164,31 +165,28 @@ func (m Model) showsFile(path string) bool {
 
 // syncText is the preview, wrapped to the window: addresses are long.
 func (m Model) syncText() string {
-	var out []string
-	w := max(m.w, 10)
 	text := ""
 	if m.bs.overwrite { // no change is listed before the answer
 		text = m.bs.session.SavedOver()
 	} else {
 		text = m.bs.session.Preview(m.bs.plan)
 	}
-	text = safe.Text(text) // titles come from the two files
+	return wrapText(text, m.w)
+}
+
+// wrapText breaks the lines of a list of changes to width cells, a continued
+// line indented as the one it came from. Titles come from files, so nothing in
+// them reaches the terminal.
+func wrapText(text string, width int) string {
+	var out []string
+	w := max(width, 10)
+	text = safe.Text(text)
 	for _, line := range strings.Split(strings.TrimRight(text, "\n"), "\n") {
-		r := []rune(line)
-		indent := min(len(r)-len([]rune(strings.TrimLeft(line, " "))), w/2)
-		for len(r) > w {
-			cut := w
-			for i := w; i > indent+w/3; i-- {
-				if r[i] == ' ' {
-					cut = i
-					break
-				}
-			}
-			out = append(out, string(r[:cut]))
-			rest := []rune(strings.TrimLeft(string(r[cut:]), " "))
-			r = append([]rune(strings.Repeat(" ", indent)), rest...)
+		indent := min(len(line)-len(strings.TrimLeft(line, " ")), w/2)
+		pad := strings.Repeat(" ", indent)
+		for _, l := range strings.Split(xansi.Wrap(line[indent:], w-indent, " "), "\n") {
+			out = append(out, pad+strings.TrimSpace(l))
 		}
-		out = append(out, string(r))
 	}
 	return strings.Join(out, "\n")
 }

@@ -66,6 +66,7 @@ const (
 	infoLibrary = "library"
 	infoSync    = "sync"
 	infoSource  = "source"
+	infoBmEdit  = "bookmark changes"
 )
 
 // infoOpen reports whether the help, About or License is showing.
@@ -125,6 +126,8 @@ func (m Model) infoText(kind string) (title, text string) {
 	switch kind {
 	case infoSource:
 		return "Source: " + shown(m.view.Page.URL), visible(m.view.Page.Raw)
+	case infoBmEdit:
+		return "Edit Bookmarks", wrapText(m.review.text, m.w)
 	case infoSync:
 		return "Sync Bookmarks with BonBon", m.syncText()
 	case infoLibrary:
@@ -171,6 +174,11 @@ func (m Model) reflowInfo() Model {
 // close it, ctrl+c quits, the scroll keys scroll it, and nothing reaches
 // the page.
 func (m Model) infoKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	if m.info.kind == infoBmEdit && m.review != nil {
+		if next, cmd, ok := m.reviewKey(msg.String()); ok {
+			return next, cmd
+		}
+	}
 	if m.info.kind == infoSync && m.bs != nil {
 		if next, cmd, ok := m.syncKey(msg.String()); ok {
 			return next, cmd

@@ -17,8 +17,22 @@ CMARKBROWSER_DIR, from ./.cmarkbrowser or from the default directory.
 It is a list with a link and the date for each page, created with a
 "# Bookmarks" heading when it is missing; m only adds to it, and a page already
 in it is not added twice. Open it with B, or give it as the
-argument, and follow its links like any page; b comes back to it. Edit it by
-hand if you like.
+argument, and follow its links like any page; b comes back to it.
+
+# EDITING
+
+Bookmarks, Edit Bookmarks, or e on the bookmarks page, opens a copy of the file
+in your text editor. When you leave the editor, the bookmarks added, retitled
+and removed are listed and you are asked whether to take the copy. y replaces
+the bookmarks file. n or Esc leaves it as it was and keeps your copy beside it,
+named bookmarks-edited.md (then -1, -2), and the status line says where. A copy
+you did not change is removed without a question. If the bookmarks file changed
+while you were editing, it is not overwritten and the copy is kept.
+
+To change one bookmark, show your bookmarks, focus it with Tab and choose
+Bookmarks, Edit This Bookmark. Tab moves between its label and its address,
+Enter saves and Esc abandons. A new address syncs with BonBon as one bookmark
+deleted and another added.
 
 Every page shown is recorded in a history file: history.md in cmarkbrowser's
 directory, or the file the history key of the configuration file names. It is newest

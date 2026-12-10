@@ -57,13 +57,19 @@ func TestAPasteGoesIntoEveryTextPrompt(t *testing.T) {
 	}
 }
 
+// An address loses its line breaks, so a wrapped one is whole again; in a
+// search they are spaces, so the words on either side stay two words.
 func TestAPasteLosesLineBreaksAndControlCharacters(t *testing.T) {
-	const dirty = "one\r\ntwo\nthree\t\x1b[31m\x00\x7f\u0085  é four"
+	const dirty = "\none\r\ntwo\nthree\tfour\x1b[31m\x00\x7f\u0085\u2028é five\r\n"
 	for name, openPrompt := range textPrompts() {
 		t.Run(name, func(t *testing.T) {
+			want := "one two three four[31m é five"
+			if name == "address" {
+				want = "onetwothreefour[31mé five"
+			}
 			m, _ := open(t)
 			m = paste(t, openPrompt(t, m), dirty)
-			if got, want := typed(m), "onetwothree[31mé four"; got != want {
+			if got := typed(m); got != want {
 				t.Errorf("prompt holds %q, want %q", got, want)
 			}
 		})

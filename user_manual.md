@@ -40,7 +40,8 @@ it as text.
 Press `o`, type an address and press Enter. An address starts with `http://` or
 `https://`; a bare host such as `example.org/a.md` gets `https://`. A file name
 is not accepted here (see Local sites). `Esc` cancels. Text can be pasted into
-this and the search prompts; line breaks and control characters are dropped.
+this and the search prompts. Control characters are dropped; line breaks are
+removed from an address and become spaces in a search.
 
 ## The next and previous page
 

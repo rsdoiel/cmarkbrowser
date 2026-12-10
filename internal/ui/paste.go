@@ -6,9 +6,13 @@ import (
 	"unicode/utf8"
 )
 
-// pasted adds pasted text to the open text prompt, without its line breaks and
-// control characters, so a paste never presses Enter and cannot steer the
-// terminal. Anywhere else, a (y/n) question and a menu included, it does
+// breaks are what separates lines and words in pasted text.
+var breaks = strings.NewReplacer("\r\n", " ", "\r", " ", "\n", " ", "\t", " ", "\u2028", " ", "\u2029", " ")
+
+// pasted adds pasted text to the open text prompt without control characters,
+// so a paste never presses Enter and cannot steer the terminal. Line breaks and
+// tabs are dropped from an address, which may have been wrapped, and are spaces
+// in a search, whose words must stay apart; those at either end go. Anywhere else, a (y/n) question and a menu included, it does
 // nothing: pasted text is never keys. The log gets the length, not the text.
 func (m Model) pasted(text string) Model {
 	var into *string
@@ -27,6 +31,10 @@ func (m Model) pasted(text string) Model {
 		into = &m.query
 	default:
 		return m
+	}
+	text = strings.Trim(text, "\r\n\t\u2028\u2029")
+	if into != &m.addr {
+		text = breaks.Replace(text)
 	}
 	text = strings.Map(func(r rune) rune {
 		if unicode.IsControl(r) || r == ' ' || r == ' ' {

@@ -24,7 +24,7 @@ a BonBon browser does, and a page cannot change how it looks.
 Front matter is a YAML block at the very top of the file: a first line of `---`,
 then the block, closed by a line of `---` or `...`. If the block is never closed
 the whole file is shown as it is and the status line says the front matter is not
-closed (`-dump` says so on standard error). A block that is not valid YAML, or is
+closed (`dump` says so on standard error). A block that is not valid YAML, or is
 not a list of keys and values, makes the page an error (exit 65).
 
 In the text of a page, `{{page.NAME}}` is replaced by the front matter value NAME
@@ -257,7 +257,7 @@ bookmarks: reading-list.md
 | 74 | `sync-bookmarks` could not write. |
 | 75 | `sync-bookmarks` found BonBon running, or a file changed after the preview; or the index file is locked. |
 | 77 | The operating system refused access to the path. |
-| 78 | The configuration file is there and wrong. |
+| 78 | `cmarkbrowser.yaml` or `cmarkfind.yaml` is wrong, or `sync-bookmarks` was run in a workspace with no `bonbon-bookmarks` key. |
 
 ## When something looks wrong
 

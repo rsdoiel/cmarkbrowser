@@ -35,10 +35,10 @@ Run the tests with `make test`.
 ~~~shell
 cmarkbrowser -version
 cmarkbrowser https://rsdoiel.github.io/blog/index.md
-cmarkbrowser -dump https://dave.writersweb.org/
+cmarkbrowser dump https://dave.writersweb.org/
 ~~~
 
-The browser needs a terminal. `-dump` prints a page and its links and works in a
+The browser needs a terminal. The `dump` verb prints a page and its links and works in a
 pipe. See the [User Manual](user_manual.md) for the keys.
 
 ## Editing pages

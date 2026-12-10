@@ -114,6 +114,9 @@ func defaultMenus() []menuDef {
 				if m.view.Page.Reader {
 					return "a reader view has no Markdown source"
 				}
+				if m.isWelcome() {
+					return noWelcomeEdit
+				}
 				return ""
 			}},
 			{Label: "Find in This Page…", Mnemonic: 'f', Key: "/"},
@@ -154,6 +157,9 @@ func defaultMenus() []menuDef {
 			{Label: "Add Bookmark", Mnemonic: 'a', Key: "m", Enabled: func(m Model) string {
 				if r := pageNeeded(m); r != "" {
 					return r
+				}
+				if m.isWelcome() {
+					return "the welcome page is not bookmarked"
 				}
 				if isFileAddr(m.view.Page.URL) {
 					return "a local file is not bookmarked"

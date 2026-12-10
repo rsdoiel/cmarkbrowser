@@ -109,7 +109,7 @@ func (m Model) record() Model {
 		return m
 	}
 	addr := m.view.Page.URL
-	if isFileAddr(addr) || isCorpusAddr(addr) {
+	if isFileAddr(addr) || isCorpusAddr(addr) || addr == welcomeAddr {
 		return m
 	}
 	err := config.MakeParent(m.histPath)

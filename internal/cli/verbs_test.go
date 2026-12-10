@@ -143,11 +143,11 @@ func TestDBOffInTheFileTurnsSearchOff(t *testing.T) {
 	}
 }
 
-func TestHistoryKeyOffMeansNoHistoryAndNoStartPage(t *testing.T) {
+func TestHistoryKeyOffMeansNoHistoryAndTheWelcomePage(t *testing.T) {
 	writeConfig(t, "history: off\n")
 	t.Chdir(t.TempDir())
 	os.WriteFile("history.md", []byte("# History\n"), 0o644)
-	if code, _, errs := run(); code != ExitUsage || !strings.Contains(errs, "a URL is needed") || strings.Contains(errs, "terminal") {
+	if code, _, errs := run(); code != ExitUsage || !strings.Contains(errs, "terminal") {
 		t.Errorf("exit %d (%s)", code, errs)
 	}
 }
@@ -161,14 +161,6 @@ func TestHistoryKeyNamesTheStartPage(t *testing.T) {
 		if code, _, errs := run(args...); code != ExitUsage || !strings.Contains(errs, "terminal") {
 			t.Errorf("%v: exit %d (%s)", args, code, errs)
 		}
-	}
-}
-
-func TestNoHistoryYetNamesTheFile(t *testing.T) {
-	writeConfig(t, "")
-	t.Chdir(t.TempDir())
-	if code, _, errs := run("open"); code != ExitUsage || !strings.Contains(errs, "no history yet in ") || !strings.Contains(errs, "history.md") {
-		t.Errorf("exit %d (%s)", code, errs)
 	}
 }
 

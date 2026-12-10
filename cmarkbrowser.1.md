@@ -92,7 +92,8 @@ Every page shown is recorded in a history file: history.md in cmarkbrowser's
 directory, or the file the history key of the configuration file names. It is newest
 first: a list with a link and the date and time, and an address visited again
 moves to the top. The list keeps the 500 latest. H opens it as a page, and with no URL on the command
-line cmarkbrowser starts from it, so you can click to where you left off. The file
+line cmarkbrowser starts from it, so you can click to where you left off; with no
+history yet, or history: off, it starts on a welcome page. The file
 is rewritten by cmarkbrowser; keep notes elsewhere. history: off records nothing;
 dump never records. The session history (b and f) is kept in memory either way.
 
@@ -151,7 +152,7 @@ text, links and pictures that have alt text, without scripts, styles or menus.
 
 open [URL|PATH]
 : Browse. The default when no verb is given. With no URL the browser starts
-  from the history file.
+  from the history file, or on a welcome page when there is no history.
 
 dump [-style NAME] [-width N] URL|PATH
 : Fetch the URL, print the rendered page and its numbered links, and exit.
@@ -224,7 +225,8 @@ bonbon-bookmarks
 
 history
 : The Markdown file visited pages are recorded in, newest first, and the
-  start page when no URL is given; H opens it. off records nothing. The
+  start page when no URL is given; H opens it. off records nothing, and the
+  welcome page is the start. The
   default is history.md in cmarkbrowser's directory.
 
 style

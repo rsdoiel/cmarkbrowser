@@ -156,7 +156,8 @@ with the `cmarkfind` program.
 
 Every web page you visit is added to `history.md`, newest first, and `H` opens
 it as a page: click back to where you left off. Start cmarkbrowser with no
-address and it opens the history. `history: off` in the configuration file
+address and it opens the history, or, the first time, a welcome page that says
+how to open the menus and has a few links to start from. `history: off` in the configuration file
 records nothing, and `history: FILE` uses another file.
 
 Press `m` to add the page you are reading to `bookmarks.md`, and `B` to open it.

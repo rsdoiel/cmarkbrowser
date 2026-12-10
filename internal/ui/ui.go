@@ -215,6 +215,9 @@ func (m Model) Init() tea.Cmd {
 // entry; why says what asked for it (start, link, history, next, prev) for the
 // debug log.
 func (m Model) load(addr string, idx int, why string) tea.Cmd {
+	if addr == welcomeAddr {
+		return m.welcomePage(idx)
+	}
 	if isCorpusAddr(addr) {
 		return m.searchPage(addr, idx)
 	}
@@ -346,6 +349,11 @@ func (m Model) loaded(msg loadMsg) Model {
 		m.offs[m.idx] = m.vp.YOffset()
 	}
 	m.view = msg.v
+	if msg.v.Width != m.width() { // the window changed while the page was on its way
+		if err := msg.v.Rerender(m.r, m.width()); err != nil {
+			m.status = err.Error()
+		}
+	}
 	if m.sourceOpen() { // another page arrived: this source is no longer its
 		m.info = infoState{}
 	}
@@ -673,7 +681,9 @@ func (m Model) View() tea.View {
 		if title == "" {
 			title = shown(m.view.Page.URL)
 		}
-		title += "  " + shown(m.view.Page.URL)
+		if !m.isWelcome() { // its address says nothing to a reader
+			title += "  " + shown(m.view.Page.URL)
+		}
 		if m.view.Page.Reader {
 			title += "  [HTML, reader view]"
 		}

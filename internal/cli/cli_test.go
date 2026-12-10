@@ -91,9 +91,13 @@ func TestFetchFailureClasses(t *testing.T) {
 	}
 }
 
-func TestNoURLIsUsage(t *testing.T) {
-	if code, _, errs := run(); code != ExitUsage || !strings.Contains(errs, "URL is needed") {
-		t.Errorf("code %d, stderr %q", code, errs)
+// With no URL and no history the browser opens its welcome page, so the run
+// stops only at the terminal check (DR-0009 item 14).
+func TestNoURLAndNoHistoryReachesTheWelcomePage(t *testing.T) {
+	configHome(t)
+	t.Chdir(t.TempDir())
+	if code, _, errs := run(); code != ExitUsage || !strings.Contains(errs, "terminal") {
+		t.Errorf("exit %d (%s)", code, errs)
 	}
 }
 
@@ -326,7 +330,7 @@ func TestDumpRefusesAFileAddress(t *testing.T) {
 func TestWithNoURLTheBrowserStartsFromTheDirectorysHistory(t *testing.T) {
 	configHome(t)
 	t.Chdir(t.TempDir())
-	if code, _, errs := run(); code != ExitUsage || !strings.Contains(errs, "history.md") || !strings.Contains(errs, "no history yet") {
+	if code, _, errs := run(); code != ExitUsage || !strings.Contains(errs, "terminal") {
 		t.Errorf("no history.md: exit %d (%s)", code, errs)
 	}
 	os.Mkdir(".cmarkbrowser", 0o755)

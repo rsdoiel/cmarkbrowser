@@ -136,6 +136,10 @@ func (m Model) mark() Model {
 		return m
 	}
 	addr := m.view.Page.URL
+	if addr == welcomeAddr {
+		m.status = "the welcome page is not bookmarked"
+		return m
+	}
 	if isFileAddr(addr) {
 		m.status = "a local file is not bookmarked"
 		return m

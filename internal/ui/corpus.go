@@ -140,7 +140,7 @@ func (m Model) startFill() (tea.Model, tea.Cmd) {
 	}
 	ix, path, ua, pause, log := m.index(), m.corpusPath, m.corpusUA, m.fillPause, m.log
 	addr, finder, site := m.view.Page.URL, m.toc, m.view.Site
-	if site == nil && (isFileAddr(addr) || isCorpusAddr(addr)) {
+	if site == nil && (isFileAddr(addr) || isCorpusAddr(addr) || addr == welcomeAddr) {
 		m.status = "nothing to build from this page"
 		return m, nil
 	}

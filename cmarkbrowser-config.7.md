@@ -56,8 +56,8 @@ bonbon-bookmarks
 
 history
 : The Markdown file visited pages are recorded in, and the start page when no
-  URL is given, or off for none. The default is history.md in cmarkbrowser's
-  directory.
+  URL is given, or off for none, which starts on the welcome page. The default
+  is history.md in cmarkbrowser's directory.
 
 style
 : The glamour style: dark (default), light, notty or ascii. dump -style

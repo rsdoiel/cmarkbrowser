@@ -15,7 +15,7 @@ func TestWithNoURLTheBrowserStartsFromTheHistoryInTheConfigurationDirectory(t *t
 	dir := filepath.Dir(configHome(t))
 	t.Chdir(t.TempDir())
 	hist := filepath.Join(dir, "history.md")
-	if code, _, errs := run(); code != ExitUsage || !strings.Contains(errs, "no history yet in "+hist) {
+	if code, _, errs := run(); code != ExitUsage || !strings.Contains(errs, "terminal") {
 		t.Errorf("no history: exit %d (%s)", code, errs)
 	}
 	if _, err := os.Stat(dir); err == nil {
@@ -34,7 +34,7 @@ func TestALooseHistoryIsNotTheStartPage(t *testing.T) {
 	configHome(t)
 	t.Chdir(t.TempDir())
 	os.WriteFile("history.md", []byte(oneVisit), 0o644)
-	if code, _, errs := run(); code != ExitUsage || !strings.Contains(errs, "no history yet") || !strings.Contains(errs, "note:") {
+	if code, _, errs := run(); code != ExitUsage || !strings.Contains(errs, "terminal") || !strings.Contains(errs, "note:") {
 		t.Errorf("exit %d (%s)", code, errs)
 	}
 }
@@ -44,7 +44,7 @@ func TestTheHistoryKeyComesBeforeTheDirectorysFile(t *testing.T) {
 	writeConfig(t, "history: "+missing+"\n")
 	t.Chdir(t.TempDir())
 	os.WriteFile("history.md", []byte(oneVisit), 0o644)
-	if code, _, errs := run(); code != ExitUsage || !strings.Contains(errs, "no history yet in "+missing) {
+	if code, _, errs := run(); code != ExitUsage || !strings.Contains(errs, "terminal") {
 		t.Errorf("exit %d (%s)", code, errs)
 	}
 }
@@ -54,6 +54,29 @@ func TestHelpSaysWhereTheBookmarksAndHistoryFilesAre(t *testing.T) {
 		_, out, _ := run(args...)
 		if flat := strings.Join(strings.Fields(out), " "); !strings.Contains(flat, "cmarkbrowser's directory") && !strings.Contains(flat, "CMARKBROWSER_DIR") {
 			t.Errorf("%v does not say where the files are", args)
+		}
+	}
+}
+
+// DR-0009 item 14: the welcome page when there is no URL and no history, a
+// named history file that is missing included.
+func TestStartPage(t *testing.T) {
+	hist := filepath.Join(t.TempDir(), "history.md")
+	os.WriteFile(hist, []byte(oneVisit), 0o644)
+	for _, c := range []struct {
+		args                 []string
+		hist, start          string
+		welcome, fromHistory bool
+	}{
+		{nil, hist, hist, false, true},
+		{nil, "", "", true, false},
+		{nil, hist + ".missing", "", true, false},
+		{[]string{"x.md"}, "", "x.md", false, false},
+		{[]string{"x.md"}, hist, "x.md", false, false},
+	} {
+		start, welcome, from := startPage(c.args, c.hist)
+		if start != c.start || welcome != c.welcome || from != c.fromHistory {
+			t.Errorf("%v %q: %q %v %v", c.args, c.hist, start, welcome, from)
 		}
 	}
 }

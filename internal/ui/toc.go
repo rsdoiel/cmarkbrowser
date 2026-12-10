@@ -27,7 +27,7 @@ const tocTimeout = 30 * time.Second
 // canLookUpTOC reports whether the page being shown can have a table of
 // contents: a page of the Markdown web, fetched from a web address.
 func (m Model) canLookUpTOC() bool {
-	if m.toc == nil || m.view == nil || m.view.Page.Reader {
+	if m.toc == nil || m.view == nil || m.view.Page.Reader || m.isWelcome() {
 		return false
 	}
 	return !isFileAddr(m.view.Page.URL) || m.view.Site != nil // a local page has a table of contents only inside a site root

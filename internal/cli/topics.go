@@ -334,6 +334,11 @@ moves to the top. The list keeps the 500 latest. H opens it as a page, and with 
 cmarkbrowser starts from it, so you can click to where you left off. The file is
 rewritten by cmarkbrowser; keep notes elsewhere.
 
+With no URL and no history yet, or history: off, cmarkbrowser starts on a
+welcome page built into the program. It says how to open the menus, lists a few
+keys and has some links to follow. Nothing is fetched until you follow one, and
+the page is not recorded in history. It can be saved with File, Save As.
+
 history: off in the configuration file records nothing; dump never records. The
 session history (b and f) is kept in memory either way.
 Local pages are never recorded and cannot be bookmarked.
@@ -547,8 +552,8 @@ bonbon-bookmarks
 
 history
 : The Markdown file visited pages are recorded in, and the start page when no
-  URL is given, or off for none. The default is history.md in cmarkbrowser's
-  directory.
+  URL is given, or off for none, which starts on the welcome page. The default
+  is history.md in cmarkbrowser's directory.
 
 style
 : The glamour style: dark (default), light, notty or ascii. dump -style

@@ -2,10 +2,12 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	localpkg "github.com/rsdoiel/markdownweb/local"
 	"io"
+	"io/fs"
 	"os"
 	"runtime"
 	"slices"
@@ -198,21 +200,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if !dump && cfg.History != config.Off {
 		historyPath = config.File(cfg.History, defaultHistory)
 	}
-	// With no URL the browser starts from the history file, when there is one.
-	start := ""
-	if len(rest) > 0 {
-		start = rest[0]
-	}
-	fromHistory := false
-	if !dump && len(rest) == 0 {
-		if historyPath == "" {
-			return fail(stderr, fmt.Errorf("%w: a URL is needed (try help)", ErrUsage))
-		}
-		if _, err := os.Stat(historyPath); err != nil {
-			return fail(stderr, fmt.Errorf("%w: a URL is needed: there is no history yet in %s (try help)", ErrUsage, historyPath))
-		}
-		start, fromHistory = historyPath, true
-	}
+	start, welcome, fromHistory := startPage(rest, historyPath) // dump has its URL
 	if !dump && !isTerminal(stdout) {
 		return fail(stderr, fmt.Errorf("%w: the browser needs a terminal; use the dump verb to print a page", ErrUsage))
 	}
@@ -260,7 +248,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	// An argument with no scheme is a path the person named; an address needs
 	// http:// or https://. A page's own links never open files outside the site
 	// root they name (page.Fetch refuses them).
-	isPath := !strings.Contains(start, "://")
+	isPath := !welcome && !strings.Contains(start, "://")
 	var site *localpkg.Site
 	if isPath && !fromHistory { // the history file is a page of its own, with no site root
 		var err error
@@ -280,6 +268,9 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		if index.IndexFile != "" {
 			model = model.WithCorpus(index, userAgent)
 		}
+		if welcome {
+			model = model.WithWelcome()
+		}
 		if isPath {
 			model = model.WithLocalStart()
 			if site != nil {
@@ -292,6 +283,22 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	}
 	log.Event("exit", "code", code)
 	return code
+}
+
+// startPage is where the browser starts: the URL or path given; with none the
+// history file; and with no history, kept off or not there yet, the welcome
+// page (cmarkbrowser DR-0009 item 14). A history file that is there but cannot
+// be read is opened, so that its error is shown.
+func startPage(args []string, historyPath string) (start string, welcome, fromHistory bool) {
+	if len(args) > 0 {
+		return args[0], false, false
+	}
+	if historyPath != "" {
+		if _, err := os.Stat(historyPath); !errors.Is(err, fs.ErrNotExist) {
+			return historyPath, false, true
+		}
+	}
+	return "", true, false
 }
 
 // defaultUserAgent is the User-Agent when the configuration file names none.

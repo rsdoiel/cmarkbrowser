@@ -52,6 +52,7 @@ type Link struct {
  *   Site (*local.Site) — the site root when the page is a local page of a site
  *     the person opened (OpenLocal); nil for a web page and for files such as
  *     the bookmarks file, whose links are never paths
+ *   Width (int) — the columns Text is rendered to
  */
 type View struct {
 	Page    *page.Page
@@ -61,6 +62,7 @@ type View struct {
 	Missing []string
 	Notes   []string
 	Site    *local.Site
+	Width   int // the columns Text is rendered to
 
 	lines   map[int]int // link number -> line of its marker in Text
 	anchors []anchor    // headings: slug and line in Text
@@ -248,7 +250,7 @@ func build(ctx context.Context, addr string, p *page.Page, site *local.Site, r r
 		return nil, fmt.Errorf("rendering %s: %w", addr, err)
 	}
 	t4 := time.Now()
-	v := &View{Page: p, Clean: clean, Text: text, Missing: missing, Notes: notes, Site: site, log: log}
+	v := &View{Page: p, Clean: clean, Text: text, Missing: missing, Notes: notes, Site: site, Width: width, log: log}
 	v.index()
 	for _, l := range links {
 		if site != nil {
@@ -306,7 +308,7 @@ func (v *View) Rerender(r render.Renderer, width int) error {
 	if err != nil {
 		return fmt.Errorf("rendering %s: %w", v.Page.URL, err)
 	}
-	v.Text = text
+	v.Text, v.Width = text, width
 	v.index()
 	v.log.Event("rerender", "url", v.Page.URL, "width", width, "ms", time.Since(t0), "lines", strings.Count(text, "\n")+1)
 	return nil

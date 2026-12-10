@@ -52,7 +52,7 @@ func (m Model) followResolved(l browse.Link, why string) (tea.Model, tea.Cmd) {
 		return m, m.load(l.URL, -1, why)
 	}
 	if l.Path == "" || m.view == nil || m.view.Site == nil {
-		m.status = "a file: address is not followed (local files are opened only from a path on the command line)"
+		m.status = "a file: address is not followed (local files are opened only from a path you give)"
 		m.log.Event("refused", "link", l.URL, "why", "file address")
 		return m, nil
 	}
@@ -62,13 +62,13 @@ func (m Model) followResolved(l browse.Link, why string) (tea.Model, tea.Cmd) {
 		m.log.Event("refused", "path", l.Path, "root", m.view.Site.Root, "why", "outside the site root")
 		return m, nil
 	}
-	return m.openLocal(real, why)
+	return m.openLocal(m.view.Site, real, why)
 }
 
-// openLocal loads a file inside the site root as a local page.
-func (m Model) openLocal(real, why string) (tea.Model, tea.Cmd) {
+// openLocal loads a file inside a site root as a local page of that site.
+func (m Model) openLocal(site *local.Site, real, why string) (tea.Model, tea.Cmd) {
 	addr := local.Address(filepath.Clean(real))
-	m.localOK[addr], m.rooted[addr] = true, true
+	m.localOK[addr], m.rooted[addr] = true, site
 	m.busy, m.status = true, "loading "+real
 	return m, m.load(addr, -1, why)
 }

@@ -88,7 +88,7 @@ func (m Model) tocAnswered(msg tocMsg) (tea.Model, tea.Cmd) {
 			m.status = "outside the site root, not opened: " + target
 			return m, nil
 		}
-		return m.openLocal(real, why)
+		return m.openLocal(m.view.Site, real, why)
 	}
 	m.busy, m.status = true, "loading "+target
 	return m, m.load(target, -1, why)

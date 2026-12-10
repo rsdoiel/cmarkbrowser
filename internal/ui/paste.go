@@ -27,13 +27,15 @@ func (m Model) pasted(text string) Model {
 		into = &m.find
 	case m.addrPrompt:
 		into = &m.addr
+	case m.pathKind != "":
+		into, m.pathHint = &m.pathText, ""
 	case m.prompt:
 		into = &m.query
 	default:
 		return m
 	}
 	text = strings.Trim(text, "\r\n\t\u2028\u2029")
-	if into != &m.addr {
+	if into != &m.addr && into != &m.pathText {
 		text = breaks.Replace(text)
 	}
 	text = strings.Map(func(r rune) rune {

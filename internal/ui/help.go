@@ -85,7 +85,11 @@ func (m Model) helpMarkdown() string {
 	var b strings.Builder
 	b.WriteString("# cmarkbrowser keys\n\n")
 	b.WriteString("Press `:` for the menus, `?` for this help, `Esc` to close either. `q` closes a menu or a view, goes back from the bookmarks and history pages, and else quits.\n")
-	for _, md := range m.menuList() {
+	menus := m.menus
+	if menus == nil {
+		menus = defaultMenus() // the table, not the places Open Recent holds today
+	}
+	for _, md := range menus {
 		fmt.Fprintf(&b, "\n## %s  (Alt+%s)\n\n", md.Name, strings.ToUpper(string(md.Mnemonic)))
 		for _, it := range md.Items {
 			switch {

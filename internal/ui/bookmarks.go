@@ -3,7 +3,6 @@ package ui
 import (
 	"errors"
 	"fmt"
-	"github.com/rsdoiel/markdownweb/local"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -72,10 +71,7 @@ func (m Model) loadFile(path string, idx int, why string) tea.Cmd {
 	r, width, log := m.r, m.width(), m.log
 	// A page opened inside the site root has a site: its links are paths. The
 	// bookmarks and history files, and anything else, have none (DR-0001).
-	var site *local.Site
-	if m.site != nil && m.rooted[addr] {
-		site = m.site
-	}
+	site := m.rooted[addr]
 	log.Event("load.start", "addr", addr, "idx", idx, "why", why, "rooted", site != nil)
 	return func() tea.Msg {
 		t0 := time.Now()
@@ -94,7 +90,7 @@ func (m Model) loadFile(path string, idx int, why string) tea.Cmd {
 // the person did not open: nothing is read.
 func refuseFile(addr string, idx int) tea.Cmd {
 	return func() tea.Msg {
-		return loadMsg{err: fmt.Errorf("%s: local files are opened only from the command line or as bookmarks, never from a link", addr), addr: addr, idx: idx}
+		return loadMsg{err: fmt.Errorf("%s: local files are opened only by the reader (a path they give, or their bookmarks), never from a link", addr), addr: addr, idx: idx}
 	}
 }
 

@@ -98,6 +98,9 @@ func defaultMenus() []menuDef {
 	return []menuDef{
 		{Name: "File", Mnemonic: 'f', Items: []menuItem{
 			{Label: "Open URL…", Mnemonic: 'o', Key: "o"},
+			{Label: "Open Local File…", Mnemonic: 'l', Run: func(m Model) (tea.Model, tea.Cmd) { return m.openPathPrompt(pathOpen), nil }},
+			{Label: "Open Recent", Mnemonic: 'r', Sub: []menuItem{{Label: "History", Mnemonic: 'h', Key: "H"}}},
+			{Label: "Save As…", Mnemonic: 's', Enabled: func(m Model) string { return m.saveReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.openPathPrompt(pathSave), nil }},
 			{Label: "Quit", Mnemonic: 'q', Key: "q"},
 		}},
 		{Name: "Edit", Mnemonic: 'e', Items: []menuItem{
@@ -217,7 +220,21 @@ func (m Model) menuList() []menuDef {
 	if m.menus != nil {
 		return m.menus
 	}
-	return defaultMenus()
+	menus := defaultMenus()
+	// Open Recent holds the places of the history, and is absent without any.
+	file := menus[0].Items
+	for i := range file {
+		if file[i].Label != "Open Recent" {
+			continue
+		}
+		if len(m.recent) == 0 {
+			menus[0].Items = append(file[:i], file[i+1:]...)
+		} else {
+			file[i].Sub = append(file[i].Sub, recentItems(m.recent)...)
+		}
+		break
+	}
+	return menus
 }
 
 /** withMenus returns the browser with another menu table, for tests of the mechanics.
@@ -282,6 +299,7 @@ func (m Model) firstEnabled(items []menuItem) int {
 
 // openMenu opens the menu at index i with its first enabled row selected.
 func (m Model) openMenu(i int) Model {
+	m.recent = m.recentPlaces()
 	ms := m.menuList()
 	if i < 0 || i >= len(ms) {
 		return m

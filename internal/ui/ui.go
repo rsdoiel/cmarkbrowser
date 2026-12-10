@@ -5,6 +5,7 @@ package ui
 import (
 	"context"
 	"fmt"
+	"github.com/rsdoiel/cmarkbrowser/internal/bookmarks"
 	"github.com/rsdoiel/markdownweb/local"
 	"github.com/rsdoiel/markdownweb/opensearch"
 	"github.com/rsdoiel/markdownweb/page"
@@ -144,8 +145,12 @@ type Model struct {
 	localOK       map[string]bool // file addresses the person opened; a link never adds to it
 	restoreAddr   string          // after an edit, the page to put back at restoreOffset
 	restoreOffset int
-	site          *local.Site     // the site root the person opened a local site at (DR-0001), nil for none
-	rooted        map[string]bool // local pages opened inside the site root, so their links are paths
+	site          *local.Site            // the site root the person opened a local site at (DR-0001), nil for none
+	rooted        map[string]*local.Site // local pages opened inside a site root, each with its own, so their links are paths
+	// a path being typed, for Open Local File or Save As; saving is the page to save
+	pathKind, pathText, pathHint string
+	saving                       *browse.View
+	recent                       []bookmarks.Bookmark // Open Recent's places, read as the menu opens
 }
 
 /** New returns a browser that opens start when it runs.
@@ -161,7 +166,7 @@ type Model struct {
  *   m := ui.New("https://x.org/a.md", render.Glamour{Style: "dark"})
  */
 func New(start string, r render.Renderer) Model {
-	return Model{r: r, start: start, idx: -1, w: 80, h: 24, allowed: map[string]bool{}, descs: newDescCache(), probes: newProbes(), published: newPublished(), localOK: map[string]bool{}, rooted: map[string]bool{}, toc: toc.NewFinder(), probe: newProber(), vp: viewport.New(viewport.WithWidth(80), viewport.WithHeight(22))}
+	return Model{r: r, start: start, idx: -1, w: 80, h: 24, allowed: map[string]bool{}, descs: newDescCache(), probes: newProbes(), published: newPublished(), localOK: map[string]bool{}, rooted: map[string]*local.Site{}, toc: toc.NewFinder(), probe: newProber(), vp: viewport.New(viewport.WithWidth(80), viewport.WithHeight(22))}
 }
 
 /** WithDebug returns the browser with a debug logger: every key, load, status
@@ -194,7 +199,7 @@ func (m Model) Init() tea.Cmd {
 				abs = m.start
 			}
 			if _, err := m.site.Inside(abs); err == nil {
-				m.rooted[local.Address(abs)] = true
+				m.rooted[local.Address(abs)] = m.site
 			}
 		}
 		return m.loadFile(m.start, -1, "start")
@@ -397,6 +402,9 @@ func (m Model) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	}
 	if m.sitePrompt {
 		return m.sitePromptKey(msg)
+	}
+	if m.pathKind != "" {
+		return m.pathKey(msg)
 	}
 	if m.findPrompt {
 		return m.findKey(msg)
@@ -692,6 +700,8 @@ func (m Model) View() tea.View {
 		foot = m.searchFooter()
 	case m.addrPrompt:
 		foot = "open: " + m.addr + "▏"
+	case m.pathKind != "":
+		foot = m.pathFooter()
 	case m.info.up && m.bs != nil:
 		foot = m.bs.question
 	case m.status != "":

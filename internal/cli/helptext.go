@@ -94,7 +94,8 @@ o asks for an address to open, at the bottom of the screen: type it and press
 Enter (Esc cancels). An address starts with http:// or https://; a bare host
 name such as example.org/a.md gets https://. A file name is refused: typed
 addresses are for the web, and local files are opened only from the command
-line and through B and H. The page joins the session history, so b comes back.
+line, by File, Open Local File, and through B and H. The page joins the session
+history, so b comes back.
 
 Every page shown is recorded in a history file: history.md in {app_name}'s
 directory, or the file the history key of the configuration file names. It is newest
@@ -129,7 +130,8 @@ its source, front matter included, is saved as a new file in your Downloads
 folder (never replacing one, a.md then a-1.md) and that copy is edited; keep it
 or delete it. A reader view has no Markdown source and is refused.
 
-Local files are otherwise opened only through B and H, never from a link.
+Local files are otherwise opened only through File, Open Local File, and B and H, never from a
+link.
 
 A link to something that is not a page is shown the way BonBon shows it. XML
 (RSS, Atom, OPML, any XML) and text (plain text, JSON, YAML, CSV, code) are

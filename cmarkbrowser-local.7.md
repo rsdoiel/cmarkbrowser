@@ -26,7 +26,8 @@ from the folder (its addresses match by path, so a site not yet published works)
 The point is to preview a site and edit it: local pages are never recorded in
 the history file and cannot be bookmarked. A directory with no index.md is exit
 66; a file: address on the command line is a usage error. Local files are
-otherwise opened only through B and H, never from a link.
+otherwise opened only through File, Open Local File, and B and H, never from a
+link.
 
 # SEE ALSO
 

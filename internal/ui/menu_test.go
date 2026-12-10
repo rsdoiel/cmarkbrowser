@@ -494,7 +494,7 @@ func TestAnItemsLetterRunsItWithNoEnterInEitherCase(t *testing.T) {
 func TestALetterThatIsNoMnemonicDoesNothingAndNothingLeaksToThePage(t *testing.T) {
 	m := midHistory(t)
 	before := snap(m)
-	m, _ = pk(t, m, ":", "z", "1", "S", "/", "n", "[", "]")
+	m, _ = pk(t, m, ":", "z", "1", "x", "/", "n", "[", "]")
 	if !m.menuOpen() {
 		t.Fatal("a stray key closed the menu")
 	}

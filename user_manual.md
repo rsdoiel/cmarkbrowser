@@ -67,6 +67,13 @@ row, a row's mnemonic letter runs it at once and `Esc` closes the menu. Every ro
 that has a key shows it, and a row that does not apply is greyed with the
 reason. `?` opens the keys; Help also has License and About.
 
+**File, Open Local File** takes a typed path: `~` is your home directory, `Tab`
+completes names, and a folder opens at its `index.md`. **File, Open Recent**
+lists History and the ten web pages you visited last, run by `1` to `9` and `0`;
+there is no such row without a history. **File, Save As** writes the page's
+Markdown, front matter included, to a path you type, and asks before replacing a
+file. A reader view has no Markdown, so it cannot be saved.
+
 **View, Reload** fetches the page again and keeps your place; if that fails, the
 page you have stays. **View, View Source** shows the page's Markdown, front matter
 included, with control characters written as `^X`. `q`, `Esc` or View Source

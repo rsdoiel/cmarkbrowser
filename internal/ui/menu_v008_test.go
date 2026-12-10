@@ -30,7 +30,7 @@ func TestTheMenusOfDR0009(t *testing.T) {
 		letter rune
 		rows   []row
 	}{
-		{"File", 'f', []row{{"Open URL…", "o"}, {"Quit", "q"}}},
+		{"File", 'f', []row{{"Open URL…", "o"}, {"Open Local File…", ""}, {"Open Recent", ""}, {"Save As…", ""}, {"Quit", "q"}}},
 		{"Edit", 'e', []row{{"Edit This Page", "e"}, {"Find in This Page…", "/"}, {"Next Match", "n"}, {"Previous Match", "N"}}},
 		{"View", 'v', []row{{"Reload", ""}, {"View Source", ""}}},
 		{"History", 'h', []row{{"Back", "b"}, {"Forward", "f"}, {"Previous Page", "["}, {"Next Page", "]"}, {"Full History", "H"}}},

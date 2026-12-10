@@ -23,8 +23,9 @@ Ctrl+C always quits.
 o asks for an address to open, at the bottom of the screen: type it and press
 Enter (Esc cancels). An address starts with http:// or https://; a bare host
 name such as example.org/a.md gets https://. A file name is refused: typed
-addresses are for the web, and local files are opened only from the command line
-and through B and H. The page joins the session history, so b comes back.
+addresses are for the web, and local files are opened only from the command
+line, by File, Open Local File, and through B and H. The page joins the session
+history, so b comes back.
 
 A link to an HTML page that has no Markdown copy is shown in reader view: its
 text, links and pictures that have alt text, without scripts, styles or menus.

@@ -46,8 +46,9 @@ Ctrl+C always quits.
 o asks for an address to open, at the bottom of the screen: type it and press
 Enter (Esc cancels). An address starts with http:// or https://; a bare host
 name such as example.org/a.md gets https://. A file name is refused: typed
-addresses are for the web, and local files are opened only from the command line
-and through B and H. The page joins the session history, so b comes back.
+addresses are for the web, and local files are opened only from the command
+line, by File, Open Local File, and through B and H. The page joins the session
+history, so b comes back.
 
 A link to an HTML page that has no Markdown copy is shown in reader view: its
 text, links and pictures that have alt text, without scripts, styles or menus.
@@ -86,7 +87,15 @@ A row that does not apply is greyed, with the reason beside it: no previous
 page, no search yet, the index file is off, this site publishes no index, and so on.
 
 File
-: Open URL (o) and Quit (q).
+: Open URL (o), Open Local File, Open Recent, Save As and Quit (q).
+  Open Local File takes a typed path: ~ is your home directory, Tab completes
+  names, and a folder opens at its index.md. The file is a site of its own, as
+  on the command line (see cmarkbrowser-local(7)). Open Recent lists History,
+  then the ten web pages last visited, run by 1 to 9 and 0; with no history it
+  is not there. Save As writes the page's Markdown, front matter included, to
+  a path you type, and asks before replacing a file. It is greyed on a reader
+  view, an image or file, and a source too big to have been read whole. XML and
+  text are saved as shown, without control characters.
 
 Edit
 : Edit This Page (e), Find in This Page (/), Next Match (n) and Previous Match
@@ -400,7 +409,8 @@ from the folder (its addresses match by path, so a site not yet published works)
 The point is to preview a site and edit it: local pages are never recorded in
 the history file and cannot be bookmarked. A directory with no index.md is exit
 66; a file: address on the command line is a usage error. Local files are
-otherwise opened only through B and H, never from a link.
+otherwise opened only through File, Open Local File, and B and H, never from a
+link.
 
 # SEE ALSO
 

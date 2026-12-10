@@ -27,7 +27,15 @@ A row that does not apply is greyed, with the reason beside it: no previous
 page, no search yet, the index file is off, this site publishes no index, and so on.
 
 File
-: Open URL (o) and Quit (q).
+: Open URL (o), Open Local File, Open Recent, Save As and Quit (q).
+  Open Local File takes a typed path: ~ is your home directory, Tab completes
+  names, and a folder opens at its index.md. The file is a site of its own, as
+  on the command line (see cmarkbrowser-local(7)). Open Recent lists History,
+  then the ten web pages last visited, run by 1 to 9 and 0; with no history it
+  is not there. Save As writes the page's Markdown, front matter included, to
+  a path you type, and asks before replacing a file. It is greyed on a reader
+  view, an image or file, and a source too big to have been read whole. XML and
+  text are saved as shown, without control characters.
 
 Edit
 : Edit This Page (e), Find in This Page (/), Next Match (n) and Previous Match

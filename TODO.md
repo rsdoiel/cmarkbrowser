@@ -176,7 +176,7 @@ https://rsdoiel.github.io/blog/index.md and https://rsdoiel.github.io/antenna/in
 - [ ] (v0.0.5 cycle; 2026-12-04) A dialog box that edits the label or the URL of one selected bookmark, beside Edit Bookmarks for the whole file. A new URL syncs as a deletion and an addition. Its fields must take a paste.
 - [x] (2026-12-10) (v0.0.5 cycle; bug, reported 2026-12-04) Pasting into a prompt does nothing, in every terminal (reproduced on Linux with a bracketed paste into the open prompt): `tea.PasteMsg` is not handled. Proposed fix: a paste goes into the open text prompt with line breaks and control characters removed, and does nothing with no prompt open. Test first.
 - [x] (2026-12-10) (v0.0.5 cycle; 2026-12-04, GitHub issue #6) Only `:` is shown as the way to the menus (Alt with a menu's letter also opens one). Make it more obvious; the issue suggests the space bar, keeping `:`. Answered by the footer `menu ":"` (DR-0009 item 12).
-- [ ] At 40 columns the Search, Indexer submenu cuts long labels and hides their keys (2026-12-10).
+- [x] (2026-12-10) At 40 columns the Search, Indexer submenu cut long labels and hid their keys. Labels now fit the window and the keys show; a greyed row's reason can still be cut, and its letter gives it in the status line.
 
 ## GitHub
 

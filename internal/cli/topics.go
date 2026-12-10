@@ -111,8 +111,11 @@ History
 : Back (b), Forward (f), Previous Page ([), Next Page (]) and Full History (H).
 
 Bookmarks
-: Add Bookmark (m), Show Bookmarks (B), Sync with BonBon and Build Bookmarks
-  Index Set. See cmarkbrowser-bookmarks(7).
+: Add Bookmark (m), Show Bookmarks (B), your bookmarks, Sync with BonBon and
+  Build Bookmarks Index Set. The bookmarks stand in the order of the file, a
+  nested list as a submenu. The first ten rows of a list run by 1 to 9 and 0,
+  the rest by Up, Down and Enter; Left or q closes one level. A menu taller than
+  the window scrolls. See cmarkbrowser-bookmarks(7).
 
 Search
 : Search (S) and the Indexer submenu: Build Index Set from This Site (F),

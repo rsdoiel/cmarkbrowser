@@ -151,6 +151,7 @@ type Model struct {
 	pathKind, pathText, pathHint string
 	saving                       *browse.View
 	recent                       []bookmarks.Bookmark // Open Recent's places, read as the menu opens
+	bmRows                       []menuItem           // the bookmarks as menu rows, likewise
 }
 
 /** New returns a browser that opens start when it runs.

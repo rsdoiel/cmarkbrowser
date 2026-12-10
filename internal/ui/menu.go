@@ -3,11 +3,14 @@ package ui
 import (
 	"fmt"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"unicode"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
+	xansi "github.com/charmbracelet/x/ansi"
 
 	"github.com/rsdoiel/cmarkbrowser/internal/config"
 )
@@ -23,7 +26,7 @@ import (
  *   Mnemonic (rune)     — the letter that runs the row while its menu is open; unique in the menu
  *   Key      (string)   — the key the row runs, shown beside it ("" for none)
  *   Sep      (bool)     — a separator line, not a row
- *   Sub      ([]menuItem) — the rows of a submenu this row opens; a submenu has none of its own
+ *   Sub      ([]menuItem) — the rows of a submenu this row opens; they may open further submenus
  *   Enabled  (func(Model) string) — why the row does not apply, "" when it does; nil means always
  *   Run      (func(Model) (tea.Model, tea.Cmd)) — what the row does; nil means press Key
  *   KeepsSource (bool)  — the row runs with the source view still up; any other closes it first
@@ -205,15 +208,28 @@ func fmtAny(v any) string {
 	return fmt.Sprint(v)
 }
 
-// menuState is where the open menu is: which menu, which row, and the row of
-// the submenu when one is open.
+// menuState is where the open menu is: which menu, and the row selected at each
+// level, the menu's own first and then one for each submenu open below it.
 type menuState struct {
-	up     bool
-	cur    int
-	row    int
-	subUp  bool
-	subRow int
-	subOf  int // the row the submenu belongs to
+	up  bool
+	cur int
+	sel []int
+}
+
+// subUp reports whether a submenu is open.
+func (s menuState) subUp() bool { return len(s.sel) > 1 }
+
+// withRow is s with the selection of its deepest level on row.
+func (s menuState) withRow(row int) menuState {
+	s.sel = slices.Clone(s.sel)
+	s.sel[len(s.sel)-1] = row
+	return s
+}
+
+// closeSub is s with its deepest submenu closed.
+func (s menuState) closeSub() menuState {
+	s.sel = s.sel[:len(s.sel)-1]
+	return s
 }
 
 func (m Model) menuList() []menuDef {
@@ -233,6 +249,15 @@ func (m Model) menuList() []menuDef {
 			file[i].Sub = append(file[i].Sub, recentItems(m.recent)...)
 		}
 		break
+	}
+	// the bookmarks stand after Add and Show Bookmarks and their separator
+	for i := range menus {
+		if menus[i].Name != "Bookmarks" || len(m.bmRows) == 0 {
+			continue
+		}
+		items := menus[i].Items
+		at := slices.IndexFunc(items, func(it menuItem) bool { return it.Sep }) + 1
+		menus[i].Items = slices.Concat(items[:at], m.bmRows, []menuItem{{Sep: true}}, items[at:])
 	}
 	return menus
 }
@@ -264,24 +289,47 @@ func (m Model) reasonFor(it menuItem) string {
 	return ""
 }
 
-// activeItems are the rows the selection is in: the submenu's when one is open.
-func (m Model) activeItems() []menuItem {
+// levels are the lists of rows that are open, the menu's own first.
+func (m Model) levels() [][]menuItem {
 	ms := m.menuList()
-	if m.menu.cur < 0 || m.menu.cur >= len(ms) {
+	if m.menu.cur < 0 || m.menu.cur >= len(ms) || len(m.menu.sel) == 0 {
 		return nil
 	}
-	items := ms[m.menu.cur].Items
-	if m.menu.subUp {
-		return items[m.menu.subOf].Sub
+	out := [][]menuItem{ms[m.menu.cur].Items}
+	for _, row := range m.menu.sel[:len(m.menu.sel)-1] {
+		items := out[len(out)-1]
+		if row < 0 || row >= len(items) {
+			break
+		}
+		out = append(out, items[row].Sub)
 	}
-	return items
+	return out
 }
 
-func (m Model) activeRow() *int {
-	if m.menu.subUp {
-		return &m.menu.subRow
+// activeItems are the rows the selection is in: the deepest open list.
+func (m Model) activeItems() []menuItem {
+	lv := m.levels()
+	if len(lv) == 0 {
+		return nil
 	}
-	return &m.menu.row
+	return lv[len(lv)-1]
+}
+
+// activeRow is the selected row of the deepest open list.
+func (m Model) activeRow() int {
+	if len(m.menu.sel) == 0 {
+		return -1
+	}
+	return m.menu.sel[len(m.menu.sel)-1]
+}
+
+// selected is the row the selection is on, if it is on one.
+func (m Model) selectedItem() (menuItem, bool) {
+	items, row := m.activeItems(), m.activeRow()
+	if row < 0 || row >= len(items) {
+		return menuItem{}, false
+	}
+	return items[row], true
 }
 
 // selectable reports whether a row can be the selection: a real row that applies.
@@ -299,14 +347,13 @@ func (m Model) firstEnabled(items []menuItem) int {
 
 // openMenu opens the menu at index i with its first enabled row selected.
 func (m Model) openMenu(i int) Model {
-	m.recent = m.recentPlaces()
+	m.recent, m.bmRows = m.recentPlaces(), m.bookmarkRows()
 	ms := m.menuList()
 	if i < 0 || i >= len(ms) {
 		return m
 	}
-	m.menu = menuState{up: true, cur: i}
 	m.lib = m.snapLibrary()
-	m.menu.row = m.firstEnabled(ms[i].Items)
+	m.menu = menuState{up: true, cur: i, sel: []int{m.firstEnabled(ms[i].Items)}}
 	m.status = ""
 	return m
 }
@@ -329,16 +376,12 @@ func (m Model) moveRow(dir int) Model {
 	}
 	row := m.activeRow()
 	for n := 0; n < len(items); n++ {
-		*row = ((*row+dir)%len(items) + len(items)) % len(items)
-		if m.selectable(items[*row]) {
+		row = ((row+dir)%len(items) + len(items)) % len(items)
+		if m.selectable(items[row]) {
 			break
 		}
 	}
-	if m.menu.subUp {
-		m.menu.subRow = *row
-	} else {
-		m.menu.row = *row
-	}
+	m.menu = m.menu.withRow(row)
 	return m
 }
 
@@ -357,11 +400,7 @@ func (m Model) edgeRow(end bool) Model {
 	if pick < 0 {
 		return m
 	}
-	if m.menu.subUp {
-		m.menu.subRow = pick
-	} else {
-		m.menu.row = pick
-	}
+	m.menu = m.menu.withRow(pick)
 	return m
 }
 
@@ -376,13 +415,11 @@ func (m Model) otherMenu(dir int) Model {
 
 // openSub opens the submenu of the selected row.
 func (m Model) openSub() Model {
-	items := m.activeItems()
-	if m.menu.subUp || m.menu.row >= len(items) || len(items[m.menu.row].Sub) == 0 {
+	it, ok := m.selectedItem()
+	if !ok || len(it.Sub) == 0 {
 		return m
 	}
-	sub := items[m.menu.row].Sub
-	m.menu.subUp, m.menu.subOf = true, m.menu.row
-	m.menu.subRow = m.firstEnabled(sub)
+	m.menu.sel = append(slices.Clone(m.menu.sel), m.firstEnabled(it.Sub))
 	return m
 }
 
@@ -433,8 +470,8 @@ func (m Model) menuKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.log.Event("quit", "key", s)
 		return m, tea.Quit
 	case s == "esc":
-		if m.menu.subUp {
-			m.menu.subUp = false
+		if m.menu.subUp() {
+			m.menu = m.menu.closeSub()
 			return m, nil
 		}
 		m.menu = menuState{}
@@ -446,8 +483,8 @@ func (m Model) menuKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			}
 		}
 		return m, nil
-	case s == "q" && m.menu.subUp:
-		m.menu.subUp = false
+	case s == "q" && m.menu.subUp():
+		m.menu = m.menu.closeSub()
 		return m, nil
 	case s == "q" && m.menuName() != "File": // in File q is the letter of Quit
 		m.menu = menuState{}
@@ -459,16 +496,16 @@ func (m Model) menuKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case s == "shift+tab":
 		return m.otherMenu(-1), nil
 	case s == "right":
-		if !m.menu.subUp && m.menu.row < len(m.activeItems()) && len(m.activeItems()[m.menu.row].Sub) > 0 && m.reasonFor(m.activeItems()[m.menu.row]) == "" {
+		if it, ok := m.selectedItem(); ok && len(it.Sub) > 0 && m.reasonFor(it) == "" {
 			return m.openSub(), nil
 		}
-		if m.menu.subUp {
+		if m.menu.subUp() {
 			return m, nil
 		}
 		return m.otherMenu(1), nil
 	case s == "left":
-		if m.menu.subUp {
-			m.menu.subUp = false
+		if m.menu.subUp() {
+			m.menu = m.menu.closeSub()
 			return m, nil
 		}
 		return m.otherMenu(-1), nil
@@ -481,21 +518,14 @@ func (m Model) menuKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case s == "end":
 		return m.edgeRow(true), nil
 	case s == "enter":
-		items := m.activeItems()
-		row := *m.activeRow()
-		if row < 0 || row >= len(items) {
-			return m, nil
+		if it, ok := m.selectedItem(); ok {
+			return m.chooseRow(it)
 		}
-		return m.chooseRow(items[row])
 	case msg.Text != "" && len([]rune(msg.Text)) == 1:
 		want := unicode.ToLower([]rune(msg.Text)[0])
 		for i, it := range m.activeItems() {
 			if !it.Sep && unicode.ToLower(it.Mnemonic) == want {
-				if m.menu.subUp { // the selection goes to the row the letter names, so a submenu opens from it
-					m.menu.subRow = i
-				} else {
-					m.menu.row = i
-				}
+				m.menu = m.menu.withRow(i) // so a submenu opens from the row the letter names
 				return m.chooseRow(it)
 			}
 		}
@@ -567,7 +597,7 @@ func (m Model) barLine() string {
 type styledRow struct{ plain, styled string }
 
 // rows lays out a list of items: marker, label, key, reason. mark is the marker
-// of the row at sel.
+// of the row at sel. Labels are cut to keep the keys and ▸ inside the window.
 func (m Model) rows(items []menuItem, sel int, mark string) []styledRow {
 	lw, kw := 0, 0
 	keyOf := func(it menuItem) string {
@@ -580,12 +610,15 @@ func (m Model) rows(items []menuItem, sel int, mark string) []styledRow {
 		if it.Sep {
 			continue
 		}
-		if n := len([]rune(it.Label)); n > lw {
+		if n := lipgloss.Width(it.Label); n > lw {
 			lw = n
 		}
 		if n := len([]rune(keyOf(it))); n > kw {
 			kw = n
 		}
+	}
+	if m.w > 0 {
+		lw = min(lw, max(m.w-kw-4, 8))
 	}
 	var out []styledRow
 	for i, it := range items {
@@ -603,8 +636,8 @@ func (m Model) rows(items []menuItem, sel int, mark string) []styledRow {
 		if reason != "" {
 			tail += "  " + reason
 		}
-		plain := strings.TrimRight(prefix+pad(it.Label, lw)+tail, " ")
-		label := pad(it.Label, lw)
+		label := pad(xansi.Truncate(it.Label, lw, "…"), lw)
+		plain := strings.TrimRight(prefix+label+tail, " ")
 		if at := strings.IndexRune(strings.ToLower(label), unicode.ToLower(it.Mnemonic)); at >= 0 && it.Mnemonic != 0 {
 			rs := []rune(label)
 			label = string(rs[:at]) + underline + string(rs[at]) + reset + string(rs[at+1:])
@@ -624,77 +657,94 @@ func (m Model) rows(items []menuItem, sel int, mark string) []styledRow {
 	return out
 }
 
-// dropdown is the lines of the open menu, and its submenu beside it, each at
-// most width runes, and under them a line across the window: the page shows
-// below, and its lines must not read as rows. A line that would be cut is
-// returned plain, so a style is never cut in half.
+// scroll is the rows of a list that show in a window of room rows, with the
+// selected one near the middle, and the index of the first. The rows cut off
+// above and below are said on the line they take.
+func scroll(rows []styledRow, sel, room int) ([]styledRow, int) {
+	if len(rows) <= room {
+		return rows, 0
+	}
+	off := min(max(sel-room/2, 0), len(rows)-room)
+	out := slices.Clone(rows[off : off+room])
+	more := func(at int, arrow string, n int) {
+		l := fmt.Sprintf("  %s %d more", arrow, n)
+		out[at] = styledRow{l, l}
+	}
+	if off > 0 {
+		more(0, "↑", off+1)
+	}
+	if below := len(rows) - off - room; below > 0 {
+		more(room-1, "↓", below+1)
+	}
+	return out, off
+}
+
+// dropdown is the lines of the open menu, its submenus beside it, each at most
+// width cells, and under them a line across the window: the page shows below,
+// and its lines must not read as rows. A line that would be cut is returned
+// plain, so a style is never cut in half.
 func (m Model) dropdown(width int) []string {
-	ms := m.menuList()
-	if !m.menu.up || m.menu.cur >= len(ms) {
+	lv := m.levels()
+	if !m.menu.up || len(lv) == 0 {
 		return nil
 	}
-	items := ms[m.menu.cur].Items
-	mark := "›"
-	if m.menu.subUp {
-		mark = "»"
-	}
-	left := m.rows(items, m.menu.row, mark)
-	var sub []styledRow
-	if m.menu.subUp {
-		sub = m.rows(items[m.menu.subOf].Sub, m.menu.subRow, "›")
-	}
-	lw := 0
-	for _, l := range left {
-		if n := len([]rune(l.plain)); n > lw {
-			lw = n
+	// the rows there is room for: the window less the bar, the footer and the
+	// closing line, and never so few that the selection has no row of its own
+	room := max(m.h-3, 3)
+	var canvas []styledRow
+	top, start, prevW := 0, 0, 0
+	for k, items := range lv {
+		mark := "»"
+		if k == len(lv)-1 {
+			mark = "›"
 		}
-	}
-	var out []string
-	sw := 0
-	for _, r := range sub {
-		if n := len([]rune(r.plain)); n > sw {
-			sw = n
+		rows, off := scroll(m.rows(items, m.menu.sel[k], mark), m.menu.sel[k], room)
+		w := 0
+		for _, r := range rows {
+			w = max(w, lipgloss.Width(r.plain))
 		}
-	}
-	// where the submenu starts: beside the parent when there is room, else over its right
-	// end, as graphical menus do, so the submenu's rows are never cut off
-	start := lw + 2
-	if start+sw > width {
-		start = max(width-sw, 12)
-	}
-	emit := func(l styledRow, r *styledRow) {
-		plain, styled := l.plain, l.styled
-		if r != nil {
-			if len([]rune(plain)) > start-1 {
-				plain = string([]rune(plain)[:start-1])
+		if k > 0 {
+			// beside the parent when there is room, else over its right end, as
+			// graphical menus do, so a submenu's rows are never cut off
+			next := start + prevW + 2
+			if next+w > width {
+				next = max(width-w, start+4*min(k, 3))
+			}
+			start = next
+			top = max(0, min(top, room-len(rows)))
+		}
+		for i, r := range rows {
+			at := top + i
+			for len(canvas) <= at {
+				canvas = append(canvas, styledRow{})
+			}
+			if k == 0 {
+				canvas[at] = r
+				continue
+			}
+			plain, styled := canvas[at].plain, canvas[at].styled
+			if lipgloss.Width(plain) > start-1 {
+				plain = xansi.Truncate(plain, start-1, "")
 				styled = plain // a cut row is shown plain, so no style is cut in half
 			}
-			gap := strings.Repeat(" ", start-len([]rune(plain)))
-			plain, styled = plain+gap+r.plain, styled+gap+r.styled
+			gap := strings.Repeat(" ", max(start-lipgloss.Width(plain), 0))
+			canvas[at] = styledRow{plain + gap + r.plain, styled + gap + r.styled}
 		}
-		if r := []rune(plain); len(r) > width {
-			out = append(out, string(r[:width-1])+"…") // cut without trimming: the leading spaces place a submenu
-			return
-		}
-		out = append(out, styled)
+		top, prevW = top+m.menu.sel[k]-off, w // the next level opens beside the selected row
 	}
-	for i, l := range left {
-		if m.menu.subUp && i >= m.menu.subOf && i-m.menu.subOf < len(sub) {
-			emit(l, &sub[i-m.menu.subOf])
+	out := make([]string, 0, len(canvas)+1)
+	for _, r := range canvas {
+		if lipgloss.Width(r.plain) > width {
+			out = append(out, xansi.Truncate(r.plain, width, "…")) // cut without trimming: the leading spaces place a submenu
 			continue
 		}
-		emit(l, nil)
-	}
-	for j := len(left) - m.menu.subOf; m.menu.subUp && j < len(sub); j++ {
-		if j >= 0 {
-			emit(styledRow{"", ""}, &sub[j])
-		}
+		out = append(out, r.styled)
 	}
 	return append(out, strings.Repeat("─", max(width, 0)))
 }
 
 func pad(s string, n int) string {
-	if d := n - len([]rune(s)); d > 0 {
+	if d := n - lipgloss.Width(s); d > 0 {
 		return s + strings.Repeat(" ", d)
 	}
 	return s
@@ -715,7 +765,7 @@ func overlay(view string, drop []string, width int) string {
 // menuFooter says what the keys do while the menu is open.
 func (m Model) menuFooter() string {
 	switch {
-	case m.menu.subUp:
+	case m.menu.subUp():
 		return "Up/Down select  Enter run  Left or q back  Esc close"
 	case m.menuName() == "File":
 		return "Up/Down select  Tab menu  Enter run  q quit  Esc close"

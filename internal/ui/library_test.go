@@ -162,7 +162,7 @@ func TestTheSearchMenuHoldsTheRefreshRowsAndALibrarySubmenuWithItsFourRows(t *te
 			t.Errorf("the Indexer submenu lacks %q", want)
 		}
 	}
-	if !m.menu.subUp {
+	if !m.menu.subUp() {
 		t.Error("the submenu is not open")
 	}
 }

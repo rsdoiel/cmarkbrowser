@@ -74,6 +74,10 @@ there is no such row without a history. **File, Save As** writes the page's
 Markdown, front matter included, to a path you type, and asks before replacing a
 file. A reader view has no Markdown, so it cannot be saved.
 
+The **Bookmarks** menu lists your bookmarks, a nested list as a submenu. Press
+`1` to `9` or `0` for the first ten rows of a list, or move with `Up` and `Down`
+and press `Enter`. `Left` or `q` closes one level, and a long menu scrolls.
+
 **View, Reload** fetches the page again and keeps your place; if that fails, the
 page you have stays. **View, View Source** shows the page's Markdown, front matter
 included, with control characters written as `^X`. `q`, `Esc` or View Source

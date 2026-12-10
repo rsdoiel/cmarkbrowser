@@ -15,6 +15,7 @@ continues, the development status becomes WIP.
 - Text can be pasted into a prompt (an address, a search). Control characters are dropped; line breaks are removed from an address and become spaces in a search.
 - **New menus:** File, Edit, View, History, Bookmarks, Search and Help (Alt with F, E, V, H, B, S or P). Go is now History; Find and the match rows are in Edit; the bookmark rows are in Bookmarks; Build Index Set from This Site is in Search, Indexer. Open Address is now Open URL.
 - **File, Open Local File** opens a typed path, with Tab completion. **Open Recent** lists History and the ten web pages last visited. **Save As** writes the page's Markdown to a typed path and asks before replacing a file. Open URL still never reads a file.
+- **Your bookmarks are on the Bookmarks menu**, nested lists as submenus, the first ten rows of each by 1 to 9 and 0. A menu taller than the window scrolls.
 - **View, Reload** fetches the page again in place. **View, View Source** shows its Markdown, front matter included.
 - `q` closes a menu or a view, and goes back from the bookmarks and history pages, where before it quit. The footer says which.
 - Fixed: a page could send escape sequences to the terminal, in its text, its title or a character reference such as `&#27;`, which could set the window title, move the cursor or restyle the screen. Only the browser's own colours and hyperlinks reach it now.

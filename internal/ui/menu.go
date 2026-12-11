@@ -104,6 +104,8 @@ func defaultMenus() []menuDef {
 			{Label: "Open Local File…", Mnemonic: 'l', Run: func(m Model) (tea.Model, tea.Cmd) { return m.openPathPrompt(pathOpen), nil }},
 			{Label: "Open Recent", Mnemonic: 'r', Sub: []menuItem{{Label: "History", Mnemonic: 'h', Key: "H"}}},
 			{Label: "Save As…", Mnemonic: 's', Enabled: func(m Model) string { return m.saveReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.openPathPrompt(pathSave), nil }},
+			{Label: "Import Bookmarks…", Mnemonic: 'i', Run: func(m Model) (tea.Model, tea.Cmd) { return m.openPathPrompt(pathImport), nil }},
+			{Label: "Export Bookmarks…", Mnemonic: 'e', Enabled: func(m Model) string { return m.exportReason() }, Run: func(m Model) (tea.Model, tea.Cmd) { return m.openPathPrompt(pathExport), nil }},
 			{Label: "Quit", Mnemonic: 'q', Key: "q"},
 		}},
 		{Name: "Edit", Mnemonic: 'e', Items: []menuItem{

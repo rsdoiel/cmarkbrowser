@@ -19,11 +19,21 @@ import (
 // command line or opens their own bookmarks and history; Open URL and a page's
 // links never read one.
 
-// The two things a typed path is for.
+// What a typed path is for.
 const (
-	pathOpen = "open"
-	pathSave = "save"
+	pathOpen   = "open"
+	pathSave   = "save"
+	pathImport = "import"
+	pathExport = "export"
 )
+
+// pathLabels are the prompts, by what the path is for.
+var pathLabels = map[string]string{
+	pathOpen:   "open file: ",
+	pathSave:   "save as: ",
+	pathImport: "import bookmarks from: ",
+	pathExport: "export bookmarks to: ",
+}
 
 // openPathPrompt starts typing a path. For Save As the page on screen now is
 // the one that will be saved, whatever loads while the path is typed.
@@ -59,6 +69,10 @@ func (m Model) pathKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		case kind == pathSave:
 			return m.saveAs(view, expand(typed))
+		case kind == pathImport:
+			return m.importBookmarks(expand(typed))
+		case kind == pathExport:
+			return m.exportBookmarks(expand(typed))
 		}
 		return m.openPath(expand(typed))
 	case s == "backspace":
@@ -78,10 +92,7 @@ func (m Model) pathKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 // pathFooter is the prompt in the footer. A path too long for the window shows
 // its end, where it is being typed.
 func (m Model) pathFooter() string {
-	label := "open file: "
-	if m.pathKind == pathSave {
-		label = "save as: "
-	}
+	label := pathLabels[m.pathKind]
 	text, hint := safe.Line(m.pathText), ""
 	if m.pathHint != "" {
 		hint = "  " + safe.Line(m.pathHint)

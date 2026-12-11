@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/rsdoiel/opml"
+	"golang.org/x/text/encoding/charmap"
 )
 
 // ErrOutline marks a file that cannot be read as BonBon's bookmarks.
@@ -309,6 +310,18 @@ func (o *Outline) lossless() error {
 	return nil
 }
 
+// charsetReader decodes the encodings the opml module reads, under the same
+// names, so that canonical accepts what opml.Parse does.
+func charsetReader(label string, input io.Reader) (io.Reader, error) {
+	switch strings.ToLower(strings.TrimSpace(label)) {
+	case "iso-8859-1", "iso8859-1", "latin1", "latin-1", "us-ascii", "ascii":
+		return charmap.ISO8859_1.NewDecoder().Reader(input), nil
+	case "windows-1252", "cp1252":
+		return charmap.Windows1252.NewDecoder().Reader(input), nil
+	}
+	return nil, fmt.Errorf("unsupported XML encoding %q", label)
+}
+
 // canonical is what an OPML file holds, whatever the layout and the order of
 // attributes and head elements, with <lastCursor> and empty head elements left
 // out (DR-0008, item 20, as relaxed 2026-12-03 and 2026-12-04). It also says
@@ -320,6 +333,7 @@ func canonical(src []byte) (string, bool, error) {
 		kids              []string
 	}
 	dec := xml.NewDecoder(bytes.NewReader(src))
+	dec.CharsetReader = charsetReader
 	stack := []*element{{}}
 	body := false
 	for {

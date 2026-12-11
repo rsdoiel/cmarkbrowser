@@ -1,4 +1,4 @@
-%cmarkbrowser-bookmarks(7) user manual | version 0.0.9 ed81509
+%cmarkbrowser-bookmarks(7) user manual | version 0.0.9 c3b715c
 % R. S. Doiel
 % 2026-12-11
 
@@ -89,7 +89,8 @@ running and its file needs a change, nothing is written. It looks on Linux and
 macOS; where it cannot tell, such as on Windows, the question asks you. Both
 files are read again before writing, each changed one is backed up and
 replaced, and if BonBon's cannot be written the bookmarks file is put back.
-Writing BonBon's file drops its saved cursor position; if anything else in it
+BonBon's file may be UTF-8, ISO-8859-1, US-ASCII or windows-1252, and is
+written back as UTF-8. Writing BonBon's file drops its saved cursor position; if anything else in it
 would be lost, nothing is changed. The memory of each sync and the last 10
 backups of each file are in the sync folder of cmarkbrowser's directory,
 readable only by you. A bookmarks file emptied since the last sync stops it.

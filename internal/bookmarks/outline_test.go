@@ -180,3 +180,30 @@ func TestAnEmptyHeadElementDoesNotStopAnEdit(t *testing.T) {
 		}
 	}
 }
+
+// BonBon's file in the encodings the opml module reads is read and edited; what
+// is written is UTF-8 and keeps the titles (so nothing counts as lost).
+func TestOutlineEncodings(t *testing.T) {
+	for label, title := range map[string][2]string{
+		"ISO-8859-1":   {"Caf\xe9", "Café"},
+		"windows-1252": {"\x93Caf\xe9\x94", "“Café”"},
+		"us-ascii":     {"Cafe", "Cafe"},
+	} {
+		src := `<?xml version="1.0" encoding="` + label + `"?><opml version="2.0"><head><title>t</title></head><body><outline text="` +
+			title[0] + `" type="link" url="https://example.org/a.md"/></body></opml>`
+		o, err := ReadOutline([]byte(src))
+		if err != nil {
+			t.Errorf("%s: %v", label, err)
+			continue
+		}
+		out, err := o.Apply(Changes{Add: []Entry{{Title: "New", Address: "https://example.org/b.md"}}})
+		if err != nil {
+			t.Errorf("%s: apply: %v", label, err)
+			continue
+		}
+		again, err := ReadOutline(out)
+		if err != nil || len(again.Bookmarks()) != 2 || !strings.Contains(string(out), title[1]) || !strings.Contains(string(out), `encoding="UTF-8"`) {
+			t.Errorf("%s: %v\n%s", label, err, out)
+		}
+	}
+}

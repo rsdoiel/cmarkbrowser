@@ -1,4 +1,4 @@
-%cmarkbrowser-neighbours(7) user manual | version 0.0.9 ed81509
+%cmarkbrowser-neighbours(7) user manual | version 0.0.9 c3b715c
 % R. S. Doiel
 % 2026-12-11
 

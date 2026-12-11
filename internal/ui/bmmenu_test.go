@@ -72,8 +72,13 @@ func TestABookmarkRunsByNumberOrEnterAndFoldersNest(t *testing.T) {
 			t.Errorf("%v: %s %q", keys, g.view.Page.URL, g.status)
 		}
 	}
-	g, _ := pk(t, m, "alt+b", "down", "down", "enter", "right", "enter")
-	if !at(g, "top") && !at(g, "inner") && !at(g, "deepest") {
+	// a model of its own: the cases above share m's history, so a key that
+	// moved through history would open one of their pages
+	m, _ = bmModel(t, 100, 30, nested)
+	// down to Reading, past Add, Show, Edit Bookmarks and Top, then into
+	// Deeper; the greyed Edit This Bookmark is passed over
+	g, _ := pk(t, m, "alt+b", "down", "down", "down", "down", "right", "down", "right", "enter")
+	if g.menuOpen() || !at(g, "deepest") {
 		t.Errorf("arrows: %s %q", g.view.Page.URL, g.status)
 	}
 }

@@ -6,6 +6,7 @@ continues, the development status becomes WIP.
 
 ## v0.0.9, 2026-12-11
 
+- Fixed: `sync-bookmarks` refused a BonBon file in ISO-8859-1, US-ASCII or windows-1252. It is read, and written back as UTF-8.
 - **Import and export bookmarks**, in Markdown or OPML, to move them to and from other programs: `cmarkbrowser import-bookmarks FILE`, `cmarkbrowser export-bookmarks [-opml] [FILE]`, and **File, Import Bookmarks** and **Export Bookmarks**. An import only adds; the verb never replaces a file. A page or folder named `import-bookmarks` or `export-bookmarks` is now opened with `./`. See `cmarkbrowser help bookmarks`.
 - **Autolinks are numbered links:** `<https://...>` and `<name@host>` get a `[N]` and can be followed. A `[N]` after link text that ends in code no longer shows as `\[N\]` when the code is emphasised.
 - **`cmarkbrowser init [DIR]`** writes a starting `cmarkbrowser.yaml`, every setting commented out. With `DIR` it makes `DIR/.cmarkbrowser`, a workspace; without, it uses `CMARKBROWSER_DIR`, `./.cmarkbrowser` or the default directory. A file that is there is never changed. A page or folder named `init` is now opened as `./init`.

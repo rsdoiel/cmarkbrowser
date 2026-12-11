@@ -179,8 +179,6 @@ https://rsdoiel.github.io/blog/index.md and https://rsdoiel.github.io/antenna/in
 
 - [x] (2026-12-11) Import and export bookmarks, as a verb and from the File menu, in Markdown or OPML, so bookmarks move to and from other systems. Built (cmarkbrowser DR-0014).
 
-- [ ] Intermittent test: `TestABookmarkRunsByNumberOrEnterAndFoldersNest` (internal/ui), its arrow-key case sometimes opens the page `last` (2 of 30 runs on 2026-12-11).
-
 ## Later: suggest sites to cmarkfind (the author, 2026-12-11)
 
 - [ ] cmarkbrowser keeps a list, in its configuration directory, of sites to be indexed; `cmarkbrowser export-search-sites` prints it, to be piped to `cmarkfind import-search-sites` (cmarkfind's side is a cmarkfind session). Goes with issue #1 and cmarkbrowser DR-0012 items 4 and 8.

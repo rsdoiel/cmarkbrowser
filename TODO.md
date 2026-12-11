@@ -187,14 +187,16 @@ https://rsdoiel.github.io/blog/index.md and https://rsdoiel.github.io/antenna/in
       - Our code would need changes: `render.Prepare` turns a picture into the link `[image: alt]` before glamour sees it, and `safe.Rendered` passes only SGR and OSC 8, so graphics sequences are stripped.
       - Cost already paid: the SVG and image libraries are compiled in even though unused; the binary on linux/arm64 grew from 30.0 MB to 32.5 MB.
       - See also "Images can be turned into links" under Someday, Maybe, a simpler route that needs no graphics protocol.
-- [ ] issue #1 Fuller integration with CMarkFind
+- [ ] issue #1 Improved CMarkFind integration (renamed 2026-12-11, a future release)
+      The author's direction, 2026-12-11: search, and aggregated search, over downloaded partial indexes or ones retrieved from a remote on demand and cached. A Markdown file lists links to the sites or manifests aggregated; remove a link, reload the file, and what is no longer needed is pruned. cmarkbrowser holds the indexes in its own directory tree, not cmarkfind's. A start on decoupling the two programs. See cmarkbrowser DR-0012.
+      As first written:
       Sort of running or launching a local CMarkFind as a service it would be nice to be able to add indexing for remote site so it becomes searchable from CMarkBrowser
 - [x] issue #2 Book marking should fold a bookmark's page into a searchable index Built: Bookmarks, Build Bookmarks Index Set. Closed on GitHub 2026-12-11.
       When you accumulate allot of bookmarks the title, url and note are not sufficient to make the bookmark useful. I think you also want to capture the page being bookmarked and index it. It could be put in a collection of individual pages called "bookmarks".
 - [x] (2026-12-10) issue #3 Built in v0.0.8: `q` closes the menu or view. Closed on GitHub 2026-12-10. When in a nested menu structure "q" should not exit the program but just the menu you're in
 - [x] (2026-12-10) issue #4 Need and improved default start up page Built in v0.0.8: the welcome page.
       When the browser is started for the first time History is empty. It's not clear what to do next.
-- [ ] issue #5 Library menu behavior is confusing (2026-12-11: the menu is now Search, Indexer; its rows have letters; a downloaded or referenced set can be deleted. Left: a set built on this machine can only be deleted with `cmarkfind indexer delete`. Open on GitHub.)
+- [ ] issue #5 Library menu behavior is confusing (2026-12-11: the menu is now Search, Indexer; its rows have letters; a downloaded or referenced set can be deleted. Left: a set built on this machine can only be deleted with `cmarkfind indexer delete`. Open on GitHub.) Still relevant: curating the aggregate is how it is answered (see issue #1; the author, 2026-12-11).
       The sub-menu, Library, is confusing. There is no single letter option to select things in the menu. It also doesn't appear I can remove a index set that is local from the CMarkBrowser's search collections.
 - [x] (2026-12-10) issue #6 Built in v0.0.8: the footer reads `menu ":"`. Closed on GitHub 2026-12-10. The key to get to the top level menu is confusing
       The status bar at the bottom looks like "menu" doesn't have an assigned key.  Either the hint needs to be something like `menu: ":" help: "?" quit: "q"` or more obvious. The colon to make the top menu visible is predictable if you are vi user but not if you don't use vi. I think making the top level menu appear may make sense to use the space bar and maintain ":" as an alias. If so the hint line would be something like

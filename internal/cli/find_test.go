@@ -41,9 +41,7 @@ func makeCorpus(t *testing.T, word string) string {
 // noConfig points the configuration directory at an empty folder.
 func noConfig(t *testing.T) {
 	t.Helper()
-	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-	t.Setenv("XDG_DATA_HOME", t.TempDir())
-	t.Setenv("CMARKBROWSER_DIR", "")
+	configHome(t) // HOME too: macOS finds the directories from it, not XDG
 	t.Setenv("CMARKFIND_DIR", "")
 	t.Chdir(t.TempDir())
 }

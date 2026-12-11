@@ -21,7 +21,7 @@ workspace.
 
 - [x] (2026-12-10) (found 2026-12-10) A Markdown page could put terminal escape sequences on the screen, in `dump` and in the browser: raw, as `&#27;` (code spans too) or in a front matter title. Fixed in `internal/safe`: the renderer's input and output are both cleaned, as are titles, the footer, messages, `find` and the sync preview.
 
-- [x] (2026-12-10) (to fix later, reported by the author 2026-12-04) A first start fails. With no URL and no history, `cmarkbrowser` exits with `a URL is needed: there is no history yet in .../history.md (try help)` (seen on macOS). A new user has no history and no bookmarks, and BonBon can't be assumed to be installed. The browser needs a default Markdown page or a default URL to open when none is given on first startup. Built in v0.0.8: the welcome page.
+- [x] (2026-12-10) (to fix later, reported by the author 2026-12-04) A first start fails. With no URL and no history, `cmarkbrowser` exits with `a URL is needed: there is no history yet in .../history.md (try help)` (seen on macOS). A new user has no history and no bookmarks, and BonBon can't be assumed to be installed. The browser needs a default Markdown page or a default URL to open when none is given on first startup. Built in v0.0.8: the welcome page. Close on GitHub at the release.
 
 - [x] The numbered links are really ugly if a table contains links (antenna website homepage is a good example). It also make footnotes/endnotes problematic visually Fixed 2026-11-21: glamour listed table links again under the table and showed `[1][1]`; the renderer now sets `WithInlineTableLinks(true)` (`internal/render/glamour_test.go`). The URL is still printed after link text, in cells too: see the hide-the-URL item.
 
@@ -166,11 +166,11 @@ https://rsdoiel.github.io/blog/index.md and https://rsdoiel.github.io/antenna/in
 
 - [x] (2026-12-10, v0.0.8: Esc cancels; downloads say files and bytes, web builds pages) A download, refresh or search that fetches runs under its own cancellable context, with a key that cancels it, and shows how far a download is. Waits on markdownweb v0.0.11 (a cancelled read matches `context.Canceled`) and cmarkfind `remote.Client.Progress`.
 
-- [ ] On macOS, `TestCmarkfindsConfigurationErrorsStopTheRun` (internal/cli) can fail: a `db: off` configuration written by one case of its map is still read by the next. Seen 2026-12-10, on the code before the cancel work too.
+- [x] (2026-12-10) On macOS, `TestCmarkfindsConfigurationErrorsStopTheRun` (internal/cli) failed: the test helper `noConfig` did not reset `HOME`, so a `db: off` file written by one case was read by the next.
 
 ## Menus (v0.0.5)
 
-- [ ] (v0.0.5 cycle, cmarkbrowser v0.0.8; 2026-12-04) Menus like BonBon's: File (Open URL, Open Local File, Open Recent with History, a separator and the last 10 places visited, each chosen by Up, Down and Enter or by number, Save As, Quit), Edit, View, History (replaces Go), Bookmarks, Search, Help. Save As writes the page's Markdown; there is no Save while editing is done in the reader's own editor. See cmarkbrowser's design records.
+- [x] (2026-12-10) (v0.0.5 cycle, cmarkbrowser v0.0.8; 2026-12-04) Menus like BonBon's: File (Open URL, Open Local File, Open Recent with History, a separator and the last 10 places visited, each chosen by Up, Down and Enter or by number, Save As, Quit), Edit, View, History (replaces Go), Bookmarks, Search, Help. Save As writes the page's Markdown; there is no Save while editing is done in the reader's own editor. See cmarkbrowser's design records.
 - [x] (2026-12-10) (v0.0.5 cycle; 2026-12-04, GitHub issue #3) `q` quits only from an ordinary page or the File menu. Proposed rules: another menu, `q` closes it; a submenu, `q` closes the submenu; help, About, License and Index Sets, `q` closes the view; the sync preview, `q` cancels; the bookmarks or history page, `q` goes back, and quits when there is nowhere to go back to (a start on history or on a bookmarks file). Prompts still type a `q`; `Ctrl+C` always quits; the footer says what `q` does. Built in v0.0.8; the footer says what `q` does.
 - [x] (2026-12-10) (v0.0.5 cycle; 2026-12-04) The open menu has no edge: the page beneath shows right under its last row, so on the history page its lines look like menu entries that can't be chosen. Give the menu a border or a closing line. Closing line built in v0.0.7; checked against DR-0009 item 6.
 - [x] (2026-12-10) (v0.0.5 cycle; 2026-12-04) Edit Bookmarks: open the bookmarks file in the default text editor and confirm before the edited file is taken back in. Today `B` then `e` edits it, with no confirmation. Built in v0.0.8: a copy is edited and the changes are confirmed.
@@ -196,12 +196,12 @@ https://rsdoiel.github.io/blog/index.md and https://rsdoiel.github.io/antenna/in
       Sort of running or launching a local CMarkFind as a service it would be nice to be able to add indexing for remote site so it becomes searchable from CMarkBrowser
 - [ ] issue #2 Book marking should fold a bookmark's page into a searchable index
       When you accumulate allot of bookmarks the title, url and note are not sufficient to make the bookmark useful. I think you also want to capture the page being bookmarked and index it. It could be put in a collection of individual pages called "bookmarks".
-- [ ] issue #3 When in a nested menu structure "q" should not exit the program but just the menu you're in
+- [x] (2026-12-10) issue #3 Built in v0.0.8: `q` closes the menu or view. Close on GitHub at the release. When in a nested menu structure "q" should not exit the program but just the menu you're in
 - [x] (2026-12-10) issue #4 Need and improved default start up page Built in v0.0.8: the welcome page.
       When the browser is started for the first time History is empty. It's not clear what to do next.
 - [ ] issue #5 Library menu behavior is confusing
       The sub-menu, Library, is confusing. There is no single letter option to select things in the menu. It also doesn't appear I can remove a index set that is local from the CMarkBrowser's search collections.
-- [ ] issue #6 The key to get to the top level menu is confusing
+- [x] (2026-12-10) issue #6 Built in v0.0.8: the footer reads `menu ":"`. Close on GitHub at the release. The key to get to the top level menu is confusing
       The status bar at the bottom looks like "menu" doesn't have an assigned key.  Either the hint needs to be something like `menu: ":" help: "?" quit: "q"` or more obvious. The colon to make the top menu visible is predictable if you are vi user but not if you don't use vi. I think making the top level menu appear may make sense to use the space bar and maintain ":" as an alias. If so the hint line would be something like
 
       `menu: spacebar, help: "?", quit: "q", next link: tab`

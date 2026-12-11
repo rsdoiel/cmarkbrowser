@@ -1,6 +1,6 @@
-%cmarkbrowser-db(7) user manual | version 0.0.7 23ec0a5
+%cmarkbrowser-db(7) user manual | version 0.0.8 6a35416
 % R. S. Doiel
-% 2026-12-04
+% 2026-12-10
 
 # NAME
 
@@ -58,6 +58,12 @@ if the site's robots.txt asks for a Crawl-delay, so a first search of a site's
 index or a download can take minutes. A site that answers 429 or 503 ends that
 search or change; the next one asks again. A download that does not finish keeps
 the files that arrived whole, and the next one fetches the rest.
+
+The status line counts the files and bytes of a download, and the pages of a
+build from the web; a search and a build of a local site show no count. Esc
+cancels a download or a build (see cmarkbrowser-reading(7) for what it undoes
+first). A cancelled download keeps the files it fetched, and the index sets you
+hold are unchanged.
 
 Refresh Index Set checks the manifest first. An equal generation says it is
 current and fetches no file; a newer one asks the download question; an older

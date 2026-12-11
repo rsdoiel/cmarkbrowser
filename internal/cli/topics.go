@@ -38,7 +38,9 @@ page cannot carry its own styling, and a site's table of contents is read from
 
 Tab and Shift-Tab move between links (the focused link's address is shown at
 the bottom) and Enter follows it. Or type a link's number and press Enter. b and
-f go back and forward. Esc clears a typed number, then the focus, then a search.
+f go back and forward. Esc undoes one thing at a time: a typed number, then a
+page or search on its way, then the focus, then the search matches, and last the
+newest download or build. While something can be cancelled the footer says so.
 The arrows, PgUp, PgDn, space, g and G scroll. q quits, except on the bookmarks
 and history pages, where it goes back when there is a page to go back to.
 Ctrl+C always quits.
@@ -264,6 +266,12 @@ if the site's robots.txt asks for a Crawl-delay, so a first search of a site's
 index or a download can take minutes. A site that answers 429 or 503 ends that
 search or change; the next one asks again. A download that does not finish keeps
 the files that arrived whole, and the next one fetches the rest.
+
+The status line counts the files and bytes of a download, and the pages of a
+build from the web; a search and a build of a local site show no count. Esc
+cancels a download or a build (see cmarkbrowser-reading(7) for what it undoes
+first). A cancelled download keeps the files it fetched, and the index sets you
+hold are unchanged.
 
 Refresh Index Set checks the manifest first. An equal generation says it is
 current and fetches no file; a newer one asks the download question; an older

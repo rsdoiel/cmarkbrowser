@@ -36,8 +36,9 @@ scroll. <code>q</code> quits.</p>
 next link, Shift-Tab to the previous one, and Enter to follow the
 focused link. Or type a link’s number and press Enter. <code>b</code>
 goes back and <code>f</code> goes forward, each to the place on the page
-where you left it. Esc undoes one thing: a typed number, then the focus,
-then a search.</p>
+where you left it. Esc undoes one thing: a typed number, then a page or
+search on its way, then the focus, then the search matches, and last the
+newest download or build.</p>
 <p>A page is Markdown with optional front matter. HTML inside a page is
 removed, as a BonBon browser does, and a page cannot change how it
 looks.</p>
@@ -45,7 +46,7 @@ looks.</p>
 line of <code>---</code>, then the block, closed by a line of
 <code>---</code> or <code>...</code>. If the block is never closed the
 whole file is shown as it is and the status line says the front matter
-is not closed (<code>-dump</code> says so on standard error). A block
+is not closed (<code>dump</code> says so on standard error). A block
 that is not valid YAML, or is not a list of keys and values, makes the
 page an error (exit 65).</p>
 <p>In the text of a page, <code>{{page.NAME}}</code> is replaced by the
@@ -61,8 +62,10 @@ still holds one shows it as text.</p>
 <p>Press <code>o</code>, type an address and press Enter. An address
 starts with <code>http://</code> or <code>https://</code>; a bare host
 such as <code>example.org/a.md</code> gets <code>https://</code>. A file
-name is not accepted here (see Local sites). <code>Esc</code>
-cancels.</p>
+name is not accepted here (see Local sites). <code>Esc</code> cancels.
+Text can be pasted into this and the search prompts. Control characters
+are dropped; line breaks are removed from an address and become spaces
+in a search.</p>
 <h2 id="the-next-and-previous-page">The next and previous page</h2>
 <p><code>]</code> opens the next page and <code>[</code> the previous
 one. A page can name them in its own front matter as
@@ -81,14 +84,39 @@ address is asked about once, the answer is remembered, and at most 12
 candidates are tried per key press. A site with no table of contents
 says so in the status line.</p>
 <h2 id="menus">Menus</h2>
-<p>The footer reads <code>: menu  ? help  q quit</code>. <code>:</code>
-opens the menu bar (File, Edit, Search, Go, Help), and <code>Alt</code>
-with <code>F</code>, <code>E</code>, <code>S</code>, <code>G</code> or
-<code>H</code> opens one menu. Arrow keys or <code>Tab</code> move,
+<p>The footer reads <code>menu ":"  help "?"  quit "q"</code>.
+<code>:</code> opens the menu bar (File, Edit, View, History, Bookmarks,
+Search, Help), and <code>Alt</code> with <code>F</code>, <code>E</code>,
+<code>V</code>, <code>H</code>, <code>B</code>, <code>S</code> or
+<code>P</code> opens one menu. Arrow keys or <code>Tab</code> move,
 <code>Enter</code> runs a row, a row’s mnemonic letter runs it at once
-and <code>Esc</code> closes the menu. Every row shows the key that does
-the same thing, and a row that does not apply is greyed with the reason.
-<code>?</code> opens the keys; Help also has License and About.</p>
+and <code>Esc</code> closes the menu. Every row that has a key shows it,
+and a row that does not apply is greyed with the reason. <code>?</code>
+opens the keys; Help also has License and About.</p>
+<p><strong>File, Open Local File</strong> takes a typed path:
+<code>~</code> is your home directory, <code>Tab</code> completes names,
+and a folder opens at its <code>index.md</code>. <strong>File, Open
+Recent</strong> lists History and the ten web pages you visited last,
+run by <code>1</code> to <code>9</code> and <code>0</code>; there is no
+such row without a history. <strong>File, Save As</strong> writes the
+page’s Markdown, front matter included, to a path you type, and asks
+before replacing a file. A reader view has no Markdown, so it cannot be
+saved.</p>
+<p>The <strong>Bookmarks</strong> menu lists your bookmarks, a nested
+list as a submenu. Press <code>1</code> to <code>9</code> or
+<code>0</code> for the first ten rows of a list, or move with
+<code>Up</code> and <code>Down</code> and press <code>Enter</code>.
+<code>Left</code> or <code>q</code> closes one level, and a long menu
+scrolls.</p>
+<p><strong>View, Reload</strong> fetches the page again and keeps your
+place; if that fails, the page you have stays. <strong>View, View
+Source</strong> shows the page’s Markdown, front matter included, with
+control characters written as <code>^X</code>. <code>q</code>,
+<code>Esc</code> or View Source again goes back to the page.</p>
+<p><code>q</code> closes a menu, a submenu or a view, and cancels the
+sync preview. In the File menu it quits. On the bookmarks and history
+pages it goes back, and quits when there is nowhere to go back to;
+anywhere else it quits. <code>Ctrl+C</code> always quits.</p>
 <h2 id="searching">Searching</h2>
 <p>Press <code>S</code>: the footer becomes a search prompt that names
 where your words will go. <code>Tab</code> moves to the next target,
@@ -156,35 +184,54 @@ Markdown on standard output, with no browser, for scripts. It exits 0
 with matches, 1 with none, 66 when there is no index and 65 when the
 file is not an index file or is newer than this program reads.</li>
 </ul>
+<p>While an index set is downloaded or built from the web, the status
+line counts the files and bytes, or the pages. <code>Esc</code> cancels
+it: the index sets you hold are unchanged, and a cancelled download
+keeps what it fetched, so the next one resumes. A search and a build of
+a local site show no count.</p>
 <p>These write the index file you share with the <code>cmarkfind</code>
 program and <code>cmarkfind server</code>; if another program has it
-locked you are told to try again. The file is named by
-<code>-db FILE</code>, else the <code>db</code> key of the configuration
-file, else <code>CMARKFIND_DB</code>, else cmarkfind’s own default.
-<code>-db off</code>, or <code>db: off</code> in the configuration file,
-turns the index off. Build a big site, or keep one up to date, with the
-<code>cmarkfind</code> program.</p>
+locked you are told to try again. <code>cmarkfind.yaml</code>, the
+<code>cmarkfind</code> program’s configuration file, names the index
+file and the directory of its indexes. It is read from the directory in
+<code>CMARKFIND_DIR</code>, else <code>.cmarkfind</code> in the folder
+you start in, else <code>~/.local/share/cmarkfind</code>, where the
+index file is <code>index.db</code>. <code>db: off</code> in
+cmarkbrowser’s configuration file turns the index off. Build a big site,
+or keep one up to date, with the <code>cmarkfind</code> program.</p>
 <h2 id="history-and-bookmarks">History and bookmarks</h2>
 <p>Every web page you visit is added to <code>history.md</code>, newest
 first, and <code>H</code> opens it as a page: click back to where you
-left off. Start cmarkbrowser with no address and it opens the history.
-<code>history: off</code> in the configuration file records nothing, and
-<code>history: FILE</code> uses another file.</p>
+left off. Start cmarkbrowser with no address and it opens the history,
+or, the first time, a welcome page that says how to open the menus and
+has a few links to start from. <code>history: off</code> in the
+configuration file records nothing, and <code>history: FILE</code> uses
+another file.</p>
 <p>Press <code>m</code> to add the page you are reading to
-<code>bookmarks.md</code>, and <code>B</code> to open it.</p>
-<p>Each of the two files is the one the configuration file names, else
-the one in the folder you start in, if it is there, else the one in the
-configuration directory (<code>~/.config/cmarkbrowser</code> on Linux).
-Nothing is moved: a folder that already has the files keeps using them.
-Both are plain Markdown that you can read, edit and keep under version
-control.</p>
+<code>bookmarks.md</code>, and <code>B</code> to open it. The status
+line says why that bookmarks file is the one in use.</p>
+<p>Both files are in cmarkbrowser’s directory (see Configuration),
+unless the <code>bookmarks</code> or <code>history</code> key names
+another. A <code>bookmarks.md</code> or <code>history.md</code> in the
+folder you start in is no longer picked up by itself; a note says so
+when there is one. Both are plain Markdown that you can read, edit and
+keep under version control.</p>
 <p>To keep your bookmarks and BonBon’s the same, quit BonBon and run
 <code>cmarkbrowser sync-bookmarks</code>. It lists every change to each
 file and asks once before writing; both files are backed up.
 <code>cmarkbrowser help bookmarks</code> says how the two are compared.
-In the browser, <strong>Sync Bookmarks with BonBon</strong> in the File
-menu does the same, and <strong>Build Bookmarks Index Set</strong>
-beside it makes the text of your bookmarked pages searchable.</p>
+In the browser, <strong>Sync with BonBon</strong> in the Bookmarks menu
+does the same, and <strong>Build Bookmarks Index Set</strong> beside it
+makes the text of your bookmarked pages searchable.</p>
+<p>To change many bookmarks at once, choose <strong>Edit
+Bookmarks</strong> in the Bookmarks menu, or press <code>e</code> on the
+bookmarks page. A copy opens in your editor; when you leave it, you see
+what was added, retitled and removed and are asked whether to take it.
+If you say no, your copy is kept and named. To change one, show your
+bookmarks, press <code>Tab</code> until it is focused and choose
+<strong>Edit This Bookmark</strong>: <code>Tab</code> moves between
+label and address, <code>Enter</code> saves, <code>Esc</code>
+cancels.</p>
 <h2 id="links-that-are-not-pages">Links that are not pages</h2>
 <ul>
 <li>A link to an HTML page with a Markdown copy opens the copy.</li>
@@ -221,7 +268,8 @@ and cannot be bookmarked.</p>
 <p>Press <code>e</code> to edit the page you are reading in
 <code>$VISUAL</code>, else <code>$EDITOR</code>. The browser steps aside
 while the editor runs and shows the page again, at the same place, when
-you quit it. A local file is edited in place. A page from the web cannot
+you quit it. A local file is edited in place, except the bookmarks file,
+which is edited as a copy that you confirm. A page from the web cannot
 be saved back, so its source is saved as a new file in your
 <code>Downloads</code> folder and that copy is edited. Together with
 local sites this makes a preview loop: edit, quit the editor, read the
@@ -232,23 +280,46 @@ numbered list of its links to standard output, and
 <code>dump -style notty</code> leaves out the colors:</p>
 <pre class="shell"><code>cmarkbrowser dump -style notty https://rsdoiel.github.io/blog/index.md | less</code></pre>
 <h2 id="configuration">Configuration</h2>
-<p>If <code>~/.config/cmarkbrowser/cmarkbrowser.yaml</code> exists
-(<code>$XDG_CONFIG_HOME</code> is used when set; on macOS the folder is
+<p>cmarkbrowser keeps everything of yours in one directory:
+<code>cmarkbrowser.yaml</code>, <code>bookmarks.md</code>,
+<code>history.md</code> and the memory of the last sync. It is the first
+of these that applies:</p>
+<ol type="1">
+<li>the directory <code>CMARKBROWSER_DIR</code> names (made when first
+needed);</li>
+<li><code>.cmarkbrowser</code> in the folder you start in (that folder
+only);</li>
+<li><code>~/.local/share/cmarkbrowser</code>
+(<code>$XDG_DATA_HOME</code> is used when set; on macOS
 <code>~/Library/Application Support/cmarkbrowser</code>, on Windows
-<code>%AppData%\cmarkbrowser</code>) cmarkbrowser reads it before it
-fetches anything. It holds these settings, all optional:
+<code>%LocalAppData%\cmarkbrowser</code>).</li>
+</ol>
+<h3 id="a-workspace">A workspace</h3>
+<pre class="shell"><code>mkdir .cmarkbrowser</code></pre>
+<p>Started in that folder, cmarkbrowser now has bookmarks, history and
+settings of its own and leaves yours alone. Two things are held back
+there. Synchronizing with BonBon needs <code>bonbon-bookmarks</code> set
+in the workspace’s <code>cmarkbrowser.yaml</code>, so research bookmarks
+do not end up in BonBon by accident. <strong>Build Bookmarks Index
+Set</strong> needs the workspace to have cmarkfind’s own too
+(<code>cmarkfind init</code> in <code>.cmarkfind</code>), or it would
+replace the index set made from your own bookmarks.</p>
+<h3 id="settings">Settings</h3>
+<p><code>cmarkbrowser.yaml</code> is optional, and cmarkbrowser reads it
+before it fetches anything. All its settings are optional:
 <code>user-agent</code> is the User-Agent sent with every request,
 <code>cmarkbrowser/VERSION</code> unless you name another;
-<code>db</code> is the cmarkfind index file that <code>S</code> and
-<code>F</code> use, or <code>off</code>; <code>bookmarks</code> and
+<code>db: off</code> turns the index off; <code>bookmarks</code> and
 <code>history</code> name the Markdown files for <code>m</code> and
 <code>B</code> and for the history, and <code>history: off</code>
 records nothing; <code>bonbon-bookmarks</code> is BonBon’s file for
 <code>sync-bookmarks</code>; <code>style</code> (dark, light, notty or
-ascii) and <code>width</code> are the defaults of <code>dump</code>:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">user-agent</span><span class="kw">:</span><span class="at"> cmarkbrowser/0.0.4 (+https://example.org/about)</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">db</span><span class="kw">:</span><span class="at"> ~/.local/share/cmarkfind/corpus.db</span></span></code></pre></div>
+ascii) and <code>width</code> are the defaults of <code>dump</code>. A
+relative path starts at the directory that holds the file;
+<code>~</code> is not expanded.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">user-agent</span><span class="kw">:</span><span class="at"> cmarkbrowser/0.0.8 (+https://example.org/about)</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bookmarks</span><span class="kw">:</span><span class="at"> reading-list.md</span></span></code></pre></div>
 <h2 id="exit-codes">Exit codes</h2>
 <table>
 <colgroup>
@@ -284,7 +355,8 @@ file is not an index file or is newer than this program reads.</td>
 <td>66</td>
 <td>A file <code>sync-bookmarks</code> needs is not there; or the page,
 path or index.md is not there, or <code>find</code> has no index to
-read.</td>
+read; or <code>CMARKFIND_DIR</code> or <code>.cmarkfind</code> has no
+<code>cmarkfind.yaml</code>.</td>
 </tr>
 <tr>
 <td>69</td>
@@ -305,7 +377,9 @@ after the preview; or the index file is locked.</td>
 </tr>
 <tr>
 <td>78</td>
-<td>The configuration file is there and wrong.</td>
+<td><code>cmarkbrowser.yaml</code> or <code>cmarkfind.yaml</code> is
+wrong, or <code>sync-bookmarks</code> was run in a workspace with no
+<code>bonbon-bookmarks</code> key.</td>
 </tr>
 </tbody>
 </table>

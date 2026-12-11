@@ -1,6 +1,6 @@
-%cmarkbrowser-config(7) user manual | version 0.0.7 23ec0a5
+%cmarkbrowser-config(7) user manual | version 0.0.8 6a35416
 % R. S. Doiel
-% 2026-12-04
+% 2026-12-10
 
 # NAME
 

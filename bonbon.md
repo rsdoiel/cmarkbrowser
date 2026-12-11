@@ -33,8 +33,9 @@ reader.
 - **Local sites.** `cmarkbrowser ./` browses a folder with no server, within a
   site root. The [User Manual](user_manual.md) has the rules.
 - **Editing.** `e` opens the page in your editor.
-- **No search server or live reload.** `urlSearch` and `urlUpdateSocket` in
-  `bonbon.json` need a server program, and cmarkbrowser uses neither yet.
+- **Search server, no live reload.** A site's `urlSearch` in `bonbon.json` is
+  offered by `S` as the Service target, and your words are sent only when you
+  choose it. `urlUpdateSocket` is not used.
 
 ## Bookmarks
 

@@ -27,6 +27,106 @@
 <p>v0.0.0 is the prototype, a proof of concept: it shows that a terminal
 browser can read the Markdown web and preview a Markdown site. From
 v0.0.1, if the work continues, the development status becomes WIP.</p>
+<h2 id="v0.0.8-2026-12-10">v0.0.8, 2026-12-10</h2>
+<p><strong>Breaking: your files have a new home, and cmarkfind v0.0.5
+says where the index is.</strong></p>
+<ul>
+<li><strong>One directory</strong> holds <code>cmarkbrowser.yaml</code>,
+<code>bookmarks.md</code>, <code>history.md</code> and the sync state:
+the one <code>CMARKBROWSER_DIR</code> names, else
+<code>.cmarkbrowser</code> in the working directory, else
+<code>~/.local/share/cmarkbrowser</code> (<code>$XDG_DATA_HOME</code>
+honoured; <code>~/Library/Application Support/cmarkbrowser</code> on
+macOS, <code>%LocalAppData%\cmarkbrowser</code> on Windows). The first
+two make a workspace with its own bookmarks and history.</li>
+<li><strong>The index file is named by
+<code>cmarkfind.yaml</code></strong>, found as cmarkfind finds it.
+<code>-db</code>, a file name in the <code>db</code> key (now exit 78)
+and <code>CMARKFIND_DB</code> are gone; <code>db: off</code> stays.</li>
+<li>In a workspace, synchronizing with BonBon needs
+<code>bonbon-bookmarks</code> set, and Build Bookmarks Index Set needs a
+<code>.cmarkfind</code> or <code>CMARKFIND_DIR</code> too.</li>
+<li><code>B</code> says why the bookmarks file it shows is the one in
+use.</li>
+<li>Text can be pasted into a prompt (an address, a search). Control
+characters are dropped; line breaks are removed from an address and
+become spaces in a search.</li>
+<li><strong>New menus:</strong> File, Edit, View, History, Bookmarks,
+Search and Help (Alt with F, E, V, H, B, S or P). Go is now History;
+Find and the match rows are in Edit; the bookmark rows are in Bookmarks;
+Build Index Set from This Site is in Search, Indexer. Open Address is
+now Open URL.</li>
+<li><strong>File, Open Local File</strong> opens a typed path, with Tab
+completion. <strong>Open Recent</strong> lists History and the ten web
+pages last visited. <strong>Save As</strong> writes the page’s Markdown
+to a typed path and asks before replacing a file. Open URL still never
+reads a file.</li>
+<li><strong>Your bookmarks are on the Bookmarks menu</strong>, nested
+lists as submenus, the first ten rows of each by 1 to 9 and 0. A menu
+taller than the window scrolls.</li>
+<li><strong>Edit your bookmarks safely.</strong> Edit Bookmarks (and
+<code>e</code> on the bookmarks page) edits a copy, lists what was
+added, retitled and removed, and asks before taking it. Edit This
+Bookmark changes the label or address of the focused one in a
+dialog.</li>
+<li><strong>A first start works.</strong> With no URL and no history
+cmarkbrowser opens a welcome page, where before it stopped with
+<code>a URL is needed</code>. The page is built in and fetches nothing
+until you follow a link.</li>
+<li><strong>View, Reload</strong> fetches the page again in place.
+<strong>View, View Source</strong> shows its Markdown, front matter
+included.</li>
+<li><code>q</code> closes a menu or a view, and goes back from the
+bookmarks and history pages, where before it quit. The footer says
+which.</li>
+<li>Fixed: a page could send escape sequences to the terminal, in its
+text, its title or a character reference such as <code>&amp;#27;</code>,
+which could set the window title, move the cursor or restyle the screen.
+Only the browser’s own colours and hyperlinks reach it now.</li>
+<li><strong>Esc cancels</strong> a page or search on its way, and a
+download or a build. The status line counts the files and bytes of a
+download and the pages of a build from the web. A cancelled download
+keeps what it fetched, so the next one resumes.</li>
+<li>Fixed: a page that arrived after the window size was known stayed
+drawn at 80 columns.</li>
+<li>Needs cmarkfind v0.0.5.</li>
+</ul>
+<p>Known limitations:</p>
+<ul>
+<li>A search, and a build of a local site, show no count.</li>
+<li>In a window of 40 columns the end of a progress line, with
+<code>Esc cancels</code>, is cut off, and so is the reason of a greyed
+menu row (its letter shows it in the status line).</li>
+<li>Nothing asks before Esc cancels a long build.</li>
+<li>The new settings directory, and synchronizing with BonBon, are
+untried on Windows.</li>
+</ul>
+<p>What to do when upgrading from v0.0.7:</p>
+<ul>
+<li><strong>If you synchronize with BonBon, run
+<code>cmarkbrowser sync-bookmarks</code> with v0.0.7 first.</strong> A
+moved bookmarks file syncs as new, so what one side deleted since the
+last sync would come back.</li>
+<li><strong>Move your files.</strong> From
+<code>~/.config/cmarkbrowser</code> (Linux) to
+<code>~/.local/share/cmarkbrowser</code>, move
+<code>cmarkbrowser.yaml</code>, <code>bookmarks.md</code> and
+<code>history.md</code>. On Windows, from
+<code>%AppData%\cmarkbrowser</code> to
+<code>%LocalAppData%\cmarkbrowser</code>. On macOS the directory is the
+same. Old files are not read; a note names them at startup.</li>
+<li><strong>A <code>bookmarks.md</code> or <code>history.md</code> in a
+working directory</strong> is no longer used by itself. Move it into a
+<code>.cmarkbrowser</code> directory there, or name it with the
+<code>bookmarks</code> or <code>history</code> key.</li>
+<li><strong>Rename cmarkfind’s <code>corpus.db</code> to
+<code>index.db</code></strong> (in <code>~/.local/share/cmarkfind</code>
+on Linux), or write <code>index_file: corpus.db</code> in
+<code>cmarkfind.yaml</code>. The old name is not looked for.</li>
+<li><strong>Replace <code>-db FILE</code>, <code>CMARKFIND_DB</code> and
+<code>db: FILE</code></strong> with <code>index_file</code> in
+<code>cmarkfind.yaml</code>.</li>
+</ul>
 <h2 id="v0.0.7-2026-12-04">v0.0.7, 2026-12-04</h2>
 <ul>
 <li>Two new File menu rows. <strong>Sync Bookmarks with BonBon</strong>

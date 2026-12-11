@@ -10,7 +10,7 @@ authors:
 
 
 repository_code: https://github.com/rsdoiel/cmarkbrowser
-version: 0.0.7
+version: 0.0.8
 license_url: https://www.gnu.org/licenses/agpl-3.0.txt
 
 programming_language:
@@ -24,20 +24,20 @@ keywords:
   - BonBon
   - Textcasting
 
-date_released: 2026-12-04
+date_released: 2026-12-10
 ---
 
 About this software
 ===================
 
-## cmarkbrowser 0.0.7
+## cmarkbrowser 0.0.8
 
-- sync-bookmarks, and Sync Bookmarks with BonBon in the File menu, keep the Markdown bookmarks file and BonBon's the same in both directions, after a preview; quit BonBon first. Build Bookmarks Index Set makes the bookmarked pages searchable
-- bookmarks and history files are found in the working directory when there, else in the configuration directory, and are no longer made in the working directory
-- fetches keep a site's pace and obey its signals to stop, and F and Replace Index Set say why they failed and keep the held set
-- the open menu is closed off from the page under it; m uses a page's first heading when it has no title
-- known limitations: no cancel or progress for a download, pasting into a prompt does nothing, a first start needs an address, sync is untried on Windows
-- needs cmarkfind v0.0.4 and markdownweb v0.0.12
+- breaking: settings, bookmarks and history are in one directory (CMARKBROWSER_DIR, .cmarkbrowser, or your data directory), and cmarkfind.yaml names the index file; -db is gone. Read CHANGES.md before upgrading, and sync with BonBon once with v0.0.7 first
+- new menus (File, Edit, View, History, Bookmarks, Search, Help), with Open Local File, Open Recent, Save As, Reload, View Source, your bookmarks and safe bookmark editing; q closes a menu or view
+- a welcome page for a first start, paste into prompts, Esc cancels loads, downloads and builds, with progress
+- fixed: a page could send escape sequences to the terminal
+- known limitations: no count for a search or a local build, untried on Windows
+- needs cmarkfind v0.0.5 and markdownweb v0.0.12
 
 ## Authors
 
@@ -66,7 +66,7 @@ A terminal browser for the Markdown Web inspired by Dave Winer's BonBon: it fetc
 - Go >= 1.27.4
 - github.com/rsdoiel/frontmatter >= 0.0.1
 - github.com/rsdoiel/markdownweb >= 0.0.12
-- github.com/rsdoiel/cmarkfind >= 0.0.4
+- github.com/rsdoiel/cmarkfind >= 0.0.5
 - github.com/rsdoiel/opml >= 0.0.12
 
 

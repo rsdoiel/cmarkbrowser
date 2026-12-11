@@ -24,23 +24,21 @@
 </nav>
 <section id="main-content">
 <h1 id="about-this-software">About this software</h1>
-<h2 id="cmarkbrowser-0.0.7">cmarkbrowser 0.0.7</h2>
+<h2 id="cmarkbrowser-0.0.8">cmarkbrowser 0.0.8</h2>
 <ul>
-<li>sync-bookmarks, and Sync Bookmarks with BonBon in the File menu,
-keep the Markdown bookmarks file and BonBon’s the same in both
-directions, after a preview; quit BonBon first. Build Bookmarks Index
-Set makes the bookmarked pages searchable</li>
-<li>bookmarks and history files are found in the working directory when
-there, else in the configuration directory, and are no longer made in
-the working directory</li>
-<li>fetches keep a site’s pace and obey its signals to stop, and F and
-Replace Index Set say why they failed and keep the held set</li>
-<li>the open menu is closed off from the page under it; m uses a page’s
-first heading when it has no title</li>
-<li>known limitations: no cancel or progress for a download, pasting
-into a prompt does nothing, a first start needs an address, sync is
-untried on Windows</li>
-<li>needs cmarkfind v0.0.4 and markdownweb v0.0.12</li>
+<li>breaking: settings, bookmarks and history are in one directory
+(CMARKBROWSER_DIR, .cmarkbrowser, or your data directory), and
+cmarkfind.yaml names the index file; -db is gone. Read CHANGES.md before
+upgrading, and sync with BonBon once with v0.0.7 first</li>
+<li>new menus (File, Edit, View, History, Bookmarks, Search, Help), with
+Open Local File, Open Recent, Save As, Reload, View Source, your
+bookmarks and safe bookmark editing; q closes a menu or view</li>
+<li>a welcome page for a first start, paste into prompts, Esc cancels
+loads, downloads and builds, with progress</li>
+<li>fixed: a page could send escape sequences to the terminal</li>
+<li>known limitations: no count for a search or a local build, untried
+on Windows</li>
+<li>needs cmarkfind v0.0.5 and markdownweb v0.0.12</li>
 </ul>
 <h2 id="authors">Authors</h2>
 <ul>
@@ -68,7 +66,7 @@ Tracker</a></li>
 <li>Go &gt;= 1.27.4</li>
 <li>github.com/rsdoiel/frontmatter &gt;= 0.0.1</li>
 <li>github.com/rsdoiel/markdownweb &gt;= 0.0.12</li>
-<li>github.com/rsdoiel/cmarkfind &gt;= 0.0.4</li>
+<li>github.com/rsdoiel/cmarkfind &gt;= 0.0.5</li>
 <li>github.com/rsdoiel/opml &gt;= 0.0.12</li>
 </ul>
 <h2 id="software-suggestions">Software Suggestions</h2>

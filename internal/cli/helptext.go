@@ -50,7 +50,8 @@ when it names none, that the site's table of contents gives (the nearest
 first time one of these keys needs it, and remembered). As in BonBon the
 outline is one list: ] is the line below the page, [ the line above, the ends
 wrap, and a site the outline includes is a list of its own; Esc
-clears a typed number, then the focus, then a search; arrows, PgUp, PgDn, space,
+undoes one thing: a typed number, a page or search on its way,
+the focus, the search matches, then a download or build; arrows, PgUp, PgDn, space,
 g and G scroll; q quits, except on the bookmarks and history pages, where it
 goes back when there is a page to go back to.
 

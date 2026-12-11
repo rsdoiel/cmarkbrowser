@@ -16,7 +16,8 @@ Arrow keys, PgUp, PgDn, space, `g` and `G` scroll. `q` quits.
 Links are numbered, like `[3]`. Press Tab to move to the next link, Shift-Tab to
 the previous one, and Enter to follow the focused link. Or type a link's number
 and press Enter. `b` goes back and `f` goes forward, each to the place on the page where you left it. Esc undoes one thing: a typed
-number, then the focus, then a search.
+number, then a page or search on its way, then the focus, then the search
+matches, and last the newest download or build.
 
 A page is Markdown with optional front matter. HTML inside a page is removed, as
 a BonBon browser does, and a page cannot change how it looks.
@@ -142,6 +143,11 @@ which lists them.
   with no browser, for scripts. It exits 0 with matches, 1 with none, 66 when
   there is no index and 65 when the file is not an index file or is newer than
   this program reads.
+
+While an index set is downloaded or built from the web, the status line counts
+the files and bytes, or the pages. `Esc` cancels it: the index sets you hold are
+unchanged, and a cancelled download keeps what it fetched, so the next one
+resumes. A search and a build of a local site show no count.
 
 These write the index file you share with the `cmarkfind` program and `cmarkfind
 server`; if another program has it locked you are told to try again.

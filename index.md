@@ -16,10 +16,11 @@ sized reader for the same pages, and a way to test what
 
 ## Status
 
-v0.0.7 is a work in progress (WIP), and it works: you can read the Markdown web
+v0.0.8 is a work in progress (WIP), and it works: you can read the Markdown web
 with it today.
 
-- Open a page: `cmarkbrowser https://rsdoiel.github.io/blog/index.md`.
+- Open a page: `cmarkbrowser https://rsdoiel.github.io/blog/index.md`, or start it with nothing and it opens your history or, the first time, a welcome page.
+- Menus after BonBon's (File, Edit, View, History, Bookmarks, Search, Help): `:` opens them.
 - Follow links with Tab and Enter, or by number; back, forward, search, bookmarks,
   history, the next and previous page from the site's table of contents.
 - Browse a folder as a site: `cmarkbrowser ./`.
@@ -48,7 +49,8 @@ cmarkbrowser https://rsdoiel.github.io/cmarkbrowser/
 
 ## Software Requirements
 
-- Go >= 1.27.3
+- Go >= 1.27.4
+- cmarkfind v0.0.5, if you use the `cmarkfind` program on the same index sets
 
 ## Related resources
 

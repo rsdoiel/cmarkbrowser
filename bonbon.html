@@ -68,10 +68,10 @@ folder with no server, within a site root. The <a
 href="user_manual.html">User Manual</a> has the rules.</li>
 <li><strong>Editing.</strong> <code>e</code> opens the page in your
 editor.</li>
-<li><strong>No search server or live reload.</strong>
-<code>urlSearch</code> and <code>urlUpdateSocket</code> in
-<code>bonbon.json</code> need a server program, and cmarkbrowser uses
-neither yet.</li>
+<li><strong>Search server, no live reload.</strong> A site’s
+<code>urlSearch</code> in <code>bonbon.json</code> is offered by
+<code>S</code> as the Service target, and your words are sent only when
+you choose it. <code>urlUpdateSocket</code> is not used.</li>
 </ul>
 <h2 id="bookmarks">Bookmarks</h2>
 <p>The bookmarks file of cmarkbrowser is a Markdown file: a list of
@@ -79,12 +79,12 @@ links, each followed by the date it was added. BonBon keeps its
 bookmarks in an OPML outline, <code>bookmarks.opml</code>, where
 headlines can be nested as deeply as you like; BonBon shows a headline
 with sub-heads as a folder. <code>cmarkbrowser sync-bookmarks</code>, or
-Sync Bookmarks with BonBon in the File menu, keeps the two the same. A
-flat list stays flat. Nested headlines arrive as a nested list, under an
-item that carries the headline’s text, and a nested list in your file
-becomes nested headlines. Quit BonBon first: it writes its whole file
-from memory. The <a href="user_manual.html">User Manual</a> has more,
-and so does <code>cmarkbrowser help bookmarks</code>.</p>
+Sync with BonBon in the Bookmarks menu, keeps the two the same. A flat
+list stays flat. Nested headlines arrive as a nested list, under an item
+that carries the headline’s text, and a nested list in your file becomes
+nested headlines. Quit BonBon first: it writes its whole file from
+memory. The <a href="user_manual.html">User Manual</a> has more, and so
+does <code>cmarkbrowser help bookmarks</code>.</p>
 <h2 id="how-this-documentation-is-published-for-both">How this
 documentation is published for both</h2>
 <p>The pages here are written once, in Markdown. The build makes:</p>

@@ -4,7 +4,7 @@ v0.0.0 is the prototype, a proof of concept: it shows that a terminal browser
 can read the Markdown web and preview a Markdown site. From v0.0.1, if the work
 continues, the development status becomes WIP.
 
-## v0.0.8, not released
+## v0.0.8, 2026-12-10
 
 **Breaking: your files have a new home, and cmarkfind v0.0.5 says where the index is.**
 
@@ -21,7 +21,16 @@ continues, the development status becomes WIP.
 - **View, Reload** fetches the page again in place. **View, View Source** shows its Markdown, front matter included.
 - `q` closes a menu or a view, and goes back from the bookmarks and history pages, where before it quit. The footer says which.
 - Fixed: a page could send escape sequences to the terminal, in its text, its title or a character reference such as `&#27;`, which could set the window title, move the cursor or restyle the screen. Only the browser's own colours and hyperlinks reach it now.
+- **Esc cancels** a page or search on its way, and a download or a build. The status line counts the files and bytes of a download and the pages of a build from the web. A cancelled download keeps what it fetched, so the next one resumes.
+- Fixed: a page that arrived after the window size was known stayed drawn at 80 columns.
 - Needs cmarkfind v0.0.5.
+
+Known limitations:
+
+- A search, and a build of a local site, show no count.
+- In a window of 40 columns the end of a progress line, with `Esc cancels`, is cut off, and so is the reason of a greyed menu row (its letter shows it in the status line).
+- Nothing asks before Esc cancels a long build.
+- The new settings directory, and synchronizing with BonBon, are untried on Windows.
 
 What to do when upgrading from v0.0.7:
 

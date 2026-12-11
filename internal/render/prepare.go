@@ -41,7 +41,8 @@ type edit struct {
 /** Prepare makes a page body safe and followable before rendering. It removes
  * HTML the way BonBon does (block HTML, inline tags, comments, and the content
  * of script and style elements), leaves code spans and code blocks alone, and
- * numbers each link by adding " [N]" after its text (with a Sentinel before the bracket). Images are not links.
+ * numbers each link, autolinks included, by adding " [N]" after its text (with a
+ * Sentinel before the bracket). A picture with alt text is numbered too.
  *
  * Parameters:
  *   src (string) — the Markdown body
@@ -97,7 +98,7 @@ func Prepare(src string) (string, []Link) {
 			edits = append(edits, edit{start, stop, ""})
 		case *ast.Link:
 			links = append(links, Link{N: len(links) + 1, Dest: string(v.Destination), Text: plainText(v, b)})
-			pos, ok := lastTextStop(v)
+			pos, ok := lastTextStop(v, b)
 			from, marked := pos, false
 			// A picture inside the link shows its alt text; the marker goes after
 			// the last one when the link's text ends inside it.
@@ -111,7 +112,7 @@ func Prepare(src string) (string, []Link) {
 				if alt != "" {
 					repl = `\[image: ` + escapeAlt(alt) + `\]`
 				}
-				if ok && !marked && lastStopOf(img) == pos {
+				if ok && !marked && lastStopOf(img, b) == pos {
 					repl += fmt.Sprintf(" %s\\[%d\\]", Sentinel, len(links))
 					marked, from = true, e
 				}
@@ -119,7 +120,12 @@ func Prepare(src string) (string, []Link) {
 			}
 			if ok {
 				if !marked {
-					edits = append(edits, edit{pos, pos, fmt.Sprintf(" %s\\[%d\\]", Sentinel, len(links))})
+					// Just before the link's "]", so outside any emphasis or code.
+					at := pos
+					if i := bytes.IndexByte(b[pos:], ']'); i >= 0 {
+						at += i
+					}
+					edits = append(edits, edit{at, at, fmt.Sprintf(" %s\\[%d\\]", Sentinel, len(links))})
 				}
 				// Glamour prints a link's URL after its text. The Links list and
 				// the status line give the address, so hand glamour a bare "#",
@@ -128,6 +134,27 @@ func Prepare(src string) (string, []Link) {
 					edits = append(edits, edit{s, e, "(#)"})
 				}
 			}
+		case *ast.AutoLink:
+			// <https://...> and <name@host> are links whose text is the address. One
+			// inside a link or a picture is only that one's text.
+			label := v.Label(b)
+			start, stop := v.Pos(), v.Pos()+len(label)+2
+			if start < 0 || stop > len(b) || b[start] != '<' || b[stop-1] != '>' {
+				break
+			}
+			if in := enclosing(v); in != nil {
+				// Glamour drops an autolink inside a link: make it plain text.
+				if _, link := in.(*ast.Link); link {
+					edits = append(edits, edit{start, stop, escapeAddress(string(label))})
+				}
+				break
+			}
+			dest := string(v.URL(b))
+			if v.AutoLinkType == ast.AutoLinkEmail && !strings.HasPrefix(strings.ToLower(dest), "mailto:") {
+				dest = "mailto:" + dest
+			}
+			links = append(links, Link{N: len(links) + 1, Dest: dest, Text: string(label)})
+			edits = append(edits, edit{start, stop, fmt.Sprintf(`[%s %s\[%d\]](#)`, escapeAddress(string(label)), Sentinel, len(links))})
 		case *ast.Image:
 			// A picture with alt text is a link whose text is the alt text, so the
 			// address can be followed. One with none is decorative: left to the
@@ -214,24 +241,48 @@ func closeTag(s []byte) string {
 	return strings.TrimSpace(strings.TrimSuffix(t[2:], ">"))
 }
 
-// lastTextStop returns the end offset of the last text segment inside n.
-func lastTextStop(n ast.Node) (int, bool) {
+// lastTextStop returns the offset just after the last text inside n, past the
+// ">" when that is an autolink.
+func lastTextStop(n ast.Node, src []byte) (int, bool) {
 	pos, found := 0, false
 	_ = ast.Walk(n, func(c ast.Node, entering bool) (ast.WalkStatus, error) {
-		if t, ok := c.(*ast.Text); ok && entering {
+		if !entering {
+			return ast.WalkContinue, nil
+		}
+		switch t := c.(type) {
+		case *ast.Text:
 			pos, found = t.Segment.Stop, true
+		case *ast.AutoLink:
+			pos, found = t.Pos()+len(t.Label(src))+2, true
 		}
 		return ast.WalkContinue, nil
 	})
 	return pos, found
 }
 
+// enclosing returns the link or picture whose text n is part of, or nil.
+func enclosing(n ast.Node) ast.Node {
+	for p := n.Parent(); p != nil; p = p.Parent() {
+		switch p.(type) {
+		case *ast.Link, *ast.Image:
+			return p
+		}
+	}
+	return nil
+}
+
 // plainText returns the text under n without markup.
 func plainText(n ast.Node, src []byte) string {
 	var sb strings.Builder
 	_ = ast.Walk(n, func(c ast.Node, entering bool) (ast.WalkStatus, error) {
-		if t, ok := c.(*ast.Text); ok && entering {
+		if !entering {
+			return ast.WalkContinue, nil
+		}
+		switch t := c.(type) {
+		case *ast.Text:
 			sb.Write(t.Segment.Value(src))
+		case *ast.AutoLink:
+			sb.Write(t.Label(src))
 		}
 		return ast.WalkContinue, nil
 	})
@@ -353,8 +404,8 @@ func imagesIn(n ast.Node) []*ast.Image {
 }
 
 // lastStopOf is lastTextStop without the found flag, 0 when n has no text.
-func lastStopOf(n ast.Node) int {
-	pos, _ := lastTextStop(n)
+func lastStopOf(n ast.Node, src []byte) int {
+	pos, _ := lastTextStop(n, src)
 	return pos
 }
 
@@ -390,7 +441,7 @@ func imageSpan(b []byte, img *ast.Image) (int, int, string, bool) {
 	if start < 0 {
 		return 0, 0, "", false
 	}
-	stop, _ := lastTextStop(img)
+	stop, _ := lastTextStop(img, b)
 	_, to, ok := destSpan(b, stop, string(img.Destination))
 	if !ok {
 		return 0, 0, "", false
@@ -406,6 +457,14 @@ var altEscaper = strings.NewReplacer(
 )
 
 func escapeAlt(s string) string { return altEscaper.Replace(s) }
+
+// addressEscaper is altEscaper for an address shown as text. It leaves "&",
+// which glamour would show with its backslash.
+var addressEscaper = strings.NewReplacer(
+	`\`, `\\`, "[", `\[`, "]", `\]`, "*", `\*`, "_", `\_`, "`", "\\`", "|", `\|`,
+)
+
+func escapeAddress(s string) string { return addressEscaper.Replace(s) }
 
 /** MarginImage returns Markdown for the picture a page names in its front matter
  * (rightMarginImage), so it is shown like any other picture: as its alt text

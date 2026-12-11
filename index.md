@@ -16,7 +16,7 @@ sized reader for the same pages, and a way to test what
 
 ## Status
 
-v0.0.8 is a work in progress (WIP), and it works: you can read the Markdown web
+v0.0.9 is a work in progress (WIP), and it works: you can read the Markdown web
 with it today.
 
 - Open a page: `cmarkbrowser https://rsdoiel.github.io/blog/index.md`, or start it with nothing and it opens your history or, the first time, a welcome page.
@@ -24,7 +24,7 @@ with it today.
 - Follow links with Tab and Enter, or by number; back, forward, search, bookmarks,
   history, the next and previous page from the site's table of contents.
 - Browse a folder as a site: `cmarkbrowser ./`.
-- Keep your bookmarks, a Markdown list of links, the same as [BonBon](bonbon.md)'s with `cmarkbrowser sync-bookmarks`, and search the text of the pages they link to.
+- Keep your bookmarks, a Markdown list of links, the same as [BonBon](bonbon.md)'s with `cmarkbrowser sync-bookmarks`, and search the text of the pages they link to. Move bookmarks to and from other programs, as Markdown or OPML, with `import-bookmarks` and `export-bookmarks`.
 - Edit the page you are reading in your own editor with `e`.
 - Search with `S`: the page, the site's published index set, all your index sets, or a search service the site offers (only a service is sent your words). `F` builds an index set of the site you are reading; the Indexer submenu downloads, references and refreshes published ones. The index sets are [cmarkfind](https://github.com/rsdoiel/cmarkfind)'s (`cmarkbrowser find QUERY` for scripts).
 

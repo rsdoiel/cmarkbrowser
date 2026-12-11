@@ -47,7 +47,9 @@ sync-bookmarks`, or Sync with BonBon in the Bookmarks menu, keeps the two
 the same. A flat list stays flat. Nested headlines arrive as a nested list,
 under an item that carries the headline's text, and a nested list in your file
 becomes nested headlines. Quit BonBon first: it writes its whole file from
-memory. The [User Manual](user_manual.md) has more, and so does
+memory. Bookmarks can also be moved to and from any program that reads or writes
+Markdown or OPML with `cmarkbrowser import-bookmarks` and `export-bookmarks`.
+The [User Manual](user_manual.md) has more, and so does
 `cmarkbrowser help bookmarks`.
 
 ## How this documentation is published for both

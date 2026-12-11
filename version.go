@@ -12,7 +12,7 @@ const (
     ReleaseDate = "2026-12-11"
 
     // ReleaseHash, the Git hash when version.go was generated
-    ReleaseHash = "c3b715c"
+    ReleaseHash = "cec0b22"
     LicenseText = `
                     GNU AFFERO GENERAL PUBLIC LICENSE
                        Version 3, 19 November 2007

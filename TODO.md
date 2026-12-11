@@ -175,6 +175,14 @@ https://rsdoiel.github.io/blog/index.md and https://rsdoiel.github.io/antenna/in
 - [x] (2026-12-10) (v0.0.5 cycle; 2026-12-04, GitHub issue #6) Only `:` is shown as the way to the menus (Alt with a menu's letter also opens one). Make it more obvious; the issue suggests the space bar, keeping `:`. Answered by the footer `menu ":"` (DR-0009 item 12).
 - [x] (2026-12-10) At 40 columns the Search, Indexer submenu cut long labels and hid their keys. Labels now fit the window and the keys show; a greyed row's reason can still be cut, and its letter gives it in the status line.
 
+## v0.0.9 (the author, 2026-12-11)
+
+- [ ] Import and export bookmarks, as a verb and from the File menu, in Markdown or OPML, so bookmarks move to and from other systems.
+
+## Later: suggest sites to cmarkfind (the author, 2026-12-11)
+
+- [ ] cmarkbrowser keeps a list, in its configuration directory, of sites to be indexed; `cmarkbrowser export-search-sites` prints it, to be piped to `cmarkfind import-search-sites` (cmarkfind's side is a cmarkfind session). Goes with issue #1 and cmarkbrowser DR-0012 items 4 and 8.
+
 ## GitHub
 
 - [ ] issue #10 Explore glamour image support in v2.1.0 release

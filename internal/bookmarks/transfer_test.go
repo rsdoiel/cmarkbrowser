@@ -163,13 +163,33 @@ func TestImportDoesNotCountLinksInABookmarksNotes(t *testing.T) {
 
 // An import that fails is not about BonBon's file.
 func TestImportErrorDoesNotBlameBonBon(t *testing.T) {
-	for _, src := range []string{"not xml", `<?xml version="1.0" encoding="ISO-8859-1"?><opml><body/></opml>`} {
+	for _, src := range []string{"not xml", `<?xml version="1.0" encoding="shift_jis"?><opml><body/></opml>`, "<opml><body/></opml><opml/>", "<html><body/></html>", "<opml><head/></opml>"} {
 		_, err := Import(nil, []byte(src), FormatOPML)
 		if !errors.Is(err, ErrImportOPML) {
 			t.Errorf("%q: got %v, want ErrImportOPML", src, err)
 		}
 		if err != nil && strings.Contains(err.Error(), "BonBon") {
 			t.Errorf("%q: the message names BonBon: %v", src, err)
+		}
+	}
+}
+
+// The encodings the opml module reads are imported.
+func TestImportOPMLEncodings(t *testing.T) {
+	for label, title := range map[string][2]string{
+		"ISO-8859-1":   {"Caf\xe9", "Café"},
+		"windows-1252": {"\x93Caf\xe9\x94", "\u201cCafé\u201d"},
+		"us-ascii":     {"Cafe", "Cafe"},
+	} {
+		src := `<?xml version="1.0" encoding="` + label + `"?><opml version="2.0"><head/><body><outline text="` +
+			title[0] + `" url="https://example.org/a.md"/></body></opml>`
+		r, err := Import(nil, []byte(src), FormatOPML)
+		if err != nil || r.Added != 1 {
+			t.Errorf("%s: added %d, %v", label, r.Added, err)
+			continue
+		}
+		if got := Parse(r.Data).Bookmarks()[0].Title; got != title[1] {
+			t.Errorf("%s: title %q, want %q", label, got, title[1])
 		}
 	}
 }

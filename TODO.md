@@ -178,7 +178,8 @@ https://rsdoiel.github.io/blog/index.md and https://rsdoiel.github.io/antenna/in
 ## v0.0.9 (the author, 2026-12-11)
 
 - [x] (2026-12-11) Import and export bookmarks, as a verb and from the File menu, in Markdown or OPML, so bookmarks move to and from other systems. Built (cmarkbrowser DR-0014).
-- [ ] An OPML file that declares an encoding other than UTF-8 (ISO-8859-1, windows-1252) is not imported (exit 65); older OPML tools write them. Found 2026-12-11; the author decides whether to read them.
+
+- [ ] Intermittent test: `TestABookmarkRunsByNumberOrEnterAndFoldersNest` (internal/ui), its arrow-key case sometimes opens the page `last` (2 of 30 runs on 2026-12-11).
 
 ## Later: suggest sites to cmarkfind (the author, 2026-12-11)
 

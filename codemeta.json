@@ -45,7 +45,7 @@
   "version": "0.0.9",
   "developmentStatus": "wip",
   "issueTracker": "https://github.com/rsdoiel/cmarkbrowser/issues",
-  "releaseNotes": "- import and export bookmarks in Markdown or OPML: the import-bookmarks and export-bookmarks verbs and two File menu rows\n- cmarkbrowser init [DIR] writes a starting configuration file or workspace\n- autolinks are numbered links that can be followed\n- known limitations: OPML that is not UTF-8 is not imported, no count for a search or a local build, untried on Windows\n- needs cmarkfind v0.0.5 and markdownweb v0.0.12",
+  "releaseNotes": "- import and export bookmarks in Markdown or OPML: the import-bookmarks and export-bookmarks verbs and two File menu rows\n- cmarkbrowser init [DIR] writes a starting configuration file or workspace\n- autolinks are numbered links that can be followed\n- known limitations: no count for a search or a local build, untried on Windows\n- needs cmarkfind v0.0.5 and markdownweb v0.0.12",
   "copyrightYear": 2026,
   "copyrightHolder": "R. S. Doiel"
 }

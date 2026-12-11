@@ -35,7 +35,7 @@ About this software
 - import and export bookmarks in Markdown or OPML: the import-bookmarks and export-bookmarks verbs and two File menu rows
 - cmarkbrowser init [DIR] writes a starting configuration file or workspace
 - autolinks are numbered links that can be followed
-- known limitations: OPML that is not UTF-8 is not imported, no count for a search or a local build, untried on Windows
+- known limitations: no count for a search or a local build, untried on Windows
 - needs cmarkfind v0.0.5 and markdownweb v0.0.12
 
 ## Authors

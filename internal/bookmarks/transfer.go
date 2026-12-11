@@ -2,8 +2,10 @@ package bookmarks
 
 import (
 	"bytes"
+	"encoding/xml"
 	"errors"
 	"fmt"
+	"io"
 	"net/mail"
 	"path/filepath"
 	"strings"
@@ -174,14 +176,55 @@ func markdownEntries(src []byte) ([]Entry, int, error) {
 	return entries, skipped, nil
 }
 
+// checkOutline says whether src is one whole OPML document with a body, which
+// opml.Parse does not ask. Only element names are read, so in a single-byte
+// encoding every byte above ASCII is replaced; opml.Parse decodes the text, and
+// refuses an encoding it does not know.
+func checkOutline(src []byte) error {
+	d := xml.NewDecoder(bytes.NewReader(src))
+	d.CharsetReader = func(_ string, r io.Reader) (io.Reader, error) {
+		b, err := io.ReadAll(r)
+		for i := range b {
+			if b[i] >= utf8.RuneSelf {
+				b[i] = '?'
+			}
+		}
+		return bytes.NewReader(b), err
+	}
+	depth, roots, body := 0, 0, false
+	for {
+		t, err := d.Token()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return err
+		}
+		switch t := t.(type) {
+		case xml.StartElement:
+			if depth == 0 {
+				if t.Name.Local != "opml" {
+					return errors.New("it is not an OPML outline")
+				}
+				roots++
+			}
+			body = body || depth == 1 && t.Name.Local == "body"
+			depth++
+		case xml.EndElement:
+			depth--
+		}
+	}
+	if roots != 1 || !body {
+		return errors.New("it is not an OPML outline with a body")
+	}
+	return nil
+}
+
 // outlineEntries reads an OPML outline from any program. A headline with
 // nothing under it is a bookmark when its url, or else its htmlUrl, is a web
 // address; a headline with sub-heads is a folder.
 func outlineEntries(src []byte) ([]Entry, int, error) {
-	if _, body, err := canonical(src); err != nil || !body {
-		if err == nil {
-			err = errors.New("it is not an OPML outline with a body")
-		}
+	if err := checkOutline(src); err != nil {
 		return nil, 0, fmt.Errorf("%w: %s", ErrImportOPML, err)
 	}
 	doc, err := opml.Parse(src)

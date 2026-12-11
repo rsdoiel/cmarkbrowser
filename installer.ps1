@@ -1,5 +1,5 @@
 #!/usr/bin/env pwsh
-# generated with CMTools 0.0.9 f3098f7
+# generated with CMTools 0.0.9 ed81509
 
 #
 # Set the package name and version to install

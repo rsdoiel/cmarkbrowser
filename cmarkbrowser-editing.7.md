@@ -1,4 +1,4 @@
-%cmarkbrowser-editing(7) user manual | version 0.0.9 f3098f7
+%cmarkbrowser-editing(7) user manual | version 0.0.9 ed81509
 % R. S. Doiel
 % 2026-12-11
 

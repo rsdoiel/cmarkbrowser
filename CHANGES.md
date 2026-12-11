@@ -10,8 +10,6 @@ continues, the development status becomes WIP.
 - **Autolinks are numbered links:** `<https://...>` and `<name@host>` get a `[N]` and can be followed. A `[N]` after link text that ends in code no longer shows as `\[N\]` when the code is emphasised.
 - **`cmarkbrowser init [DIR]`** writes a starting `cmarkbrowser.yaml`, every setting commented out. With `DIR` it makes `DIR/.cmarkbrowser`, a workspace; without, it uses `CMARKBROWSER_DIR`, `./.cmarkbrowser` or the default directory. A file that is there is never changed. A page or folder named `init` is now opened as `./init`.
 
-Known limitation: an OPML file that declares an encoding other than UTF-8, such as ISO-8859-1, is not imported.
-
 ## v0.0.8, 2026-12-10
 
 **Breaking: your files have a new home, and cmarkfind v0.0.5 says where the index is.**

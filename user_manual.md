@@ -201,7 +201,7 @@ cmarkbrowser export-bookmarks -opml         # print it
 a path. The extension, `.md`, `.markdown` or `.opml`, gives the format. An
 import only adds: folders are kept, an address you already have is skipped, and
 so is one that is not `http` or `https`. A feed reader's OPML is read from its
-`htmlUrl` where there is no `url`. An OPML file must be UTF-8. An export never
+`htmlUrl` where there is no `url`. An OPML file may be UTF-8, ISO-8859-1, US-ASCII or windows-1252. An export never
 replaces a file without asking, and the command never does.
 
 ## Links that are not pages

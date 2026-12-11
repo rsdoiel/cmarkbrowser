@@ -414,8 +414,8 @@ An import only adds. It keeps folders, and skips an address already in your
 list, in any folder, or met twice in the file read. An address that is not http
 or https is skipped and counted. In OPML a headline with no url is read from
 its htmlUrl, as feed readers write it. The new ones go after the ones already
-in their folder. An OPML file must be UTF-8: one that declares another
-encoding is not read.
+in their folder. An OPML file may be UTF-8, ISO-8859-1, US-ASCII or
+windows-1252, as its XML declaration says.
 
 An export to Markdown is the bookmarks file as it is. An export to OPML holds
 the bookmarks, their folders and dates, not the other text of the file. The verb

@@ -36,7 +36,7 @@ const appName = "cmarkbrowser"
 const defaultHistory = "history.md"
 
 // verbs are the words that start a command; no verb means open.
-var verbs = []string{"open", "dump", "find", "sync-bookmarks", "init", "help", "version", "license"}
+var verbs = []string{"open", "dump", "find", "sync-bookmarks", "import-bookmarks", "export-bookmarks", "init", "help", "version", "license"}
 
 // removedOptions name what replaced each option the verbs and the
 // configuration file took over.
@@ -68,8 +68,8 @@ func usageError(err error) error {
 /** Run parses the command line and runs the program. It never calls os.Exit.
  *
  * The command line is [-debug FILE] [VERB] [OPTIONS] [ARGUMENT],
- * where VERB is open (the default), dump, find, sync-bookmarks, init, help,
- * version or license. The
+ * where VERB is open (the default), dump, find, sync-bookmarks, import-bookmarks,
+ * export-bookmarks, init, help, version or license. The
  * per-user choices (bookmarks, history, db, style, width) are keys of the
  * configuration file.
  *
@@ -89,6 +89,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	var showHelp, showLicense, showVersion bool
 	var debugPath, styleOpt string
 	var widthOpt int
+	var asOPML bool
 	global := flag.NewFlagSet(appName, flag.ContinueOnError)
 	global.SetOutput(io.Discard)
 	global.BoolVar(&showHelp, "h", false, "show help")
@@ -119,6 +120,9 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if verb == "dump" {
 		vfs.StringVar(&styleOpt, "style", "", "glamour style: dark, light, notty, ascii")
 		vfs.IntVar(&widthOpt, "width", 0, "columns to wrap to")
+	}
+	if verb == "export-bookmarks" {
+		vfs.BoolVar(&asOPML, "opml", false, "print OPML")
 	}
 	if !showHelp && !showLicense && !showVersion {
 		if err := vfs.Parse(rest); err != nil {
@@ -177,6 +181,12 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		for _, n := range config.Notes(cfg) {
 			fmt.Fprintf(stderr, "%s: note: %s\n", appName, n)
 		}
+	}
+	switch verb {
+	case "import-bookmarks":
+		return runImport(cfg, rest, stdout, stderr)
+	case "export-bookmarks":
+		return runExport(cfg, rest, asOPML, stdout, stderr)
 	}
 	if verb == "sync-bookmarks" {
 		return runSync(cfg, stdout, stderr)

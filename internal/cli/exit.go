@@ -55,6 +55,8 @@ func ExitCode(err error) int {
 		return ExitOK
 	case errors.Is(err, ErrUsage):
 		return ExitUsage
+	case errors.Is(err, bookmarks.ErrFormat):
+		return ExitUsage
 	case errors.Is(err, bbsync.ErrWrite):
 		return ExitIO
 	case errors.Is(err, fs.ErrPermission):
@@ -64,7 +66,8 @@ func ExitCode(err error) int {
 	case errors.Is(err, config.ErrConfig), errors.Is(err, corpus.ErrConfig):
 		return ExitConfig
 	case errors.Is(err, page.ErrData), errors.Is(err, corpus.ErrSchema),
-		errors.Is(err, bbsync.ErrData), errors.Is(err, bookmarks.ErrOutline), errors.Is(err, bookmarks.ErrEdit):
+		errors.Is(err, bbsync.ErrData), errors.Is(err, bookmarks.ErrOutline), errors.Is(err, bookmarks.ErrEdit),
+		errors.Is(err, bookmarks.ErrNotText):
 		return ExitData
 	case errors.Is(err, corpus.ErrLocked), errors.Is(err, bbsync.ErrChanged), errors.Is(err, bbsync.ErrRunning):
 		return ExitTempFail

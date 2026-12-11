@@ -10,7 +10,7 @@ authors:
 
 
 repository_code: https://github.com/rsdoiel/cmarkbrowser
-version: 0.0.8
+version: 0.0.9
 license_url: https://www.gnu.org/licenses/agpl-3.0.txt
 
 programming_language:
@@ -24,19 +24,18 @@ keywords:
   - BonBon
   - Textcasting
 
-date_released: 2026-12-10
+date_released: 2026-12-11
 ---
 
 About this software
 ===================
 
-## cmarkbrowser 0.0.8
+## cmarkbrowser 0.0.9
 
-- breaking: settings, bookmarks and history are in one directory (CMARKBROWSER_DIR, .cmarkbrowser, or your data directory), and cmarkfind.yaml names the index file; -db is gone. Read CHANGES.md before upgrading, and sync with BonBon once with v0.0.7 first
-- new menus (File, Edit, View, History, Bookmarks, Search, Help), with Open Local File, Open Recent, Save As, Reload, View Source, your bookmarks and safe bookmark editing; q closes a menu or view
-- a welcome page for a first start, paste into prompts, Esc cancels loads, downloads and builds, with progress
-- fixed: a page could send escape sequences to the terminal
-- known limitations: no count for a search or a local build, untried on Windows
+- import and export bookmarks in Markdown or OPML: the import-bookmarks and export-bookmarks verbs and two File menu rows
+- cmarkbrowser init [DIR] writes a starting configuration file or workspace
+- autolinks are numbered links that can be followed
+- known limitations: OPML that is not UTF-8 is not imported, no count for a search or a local build, untried on Windows
 - needs cmarkfind v0.0.5 and markdownweb v0.0.12
 
 ## Authors

@@ -189,6 +189,21 @@ take it. If you say no, your copy is kept and named. To change one, show your
 bookmarks, press `Tab` until it is focused and choose **Edit This Bookmark**:
 `Tab` moves between label and address, `Enter` saves, `Esc` cancels.
 
+### Moving bookmarks to and from other programs
+
+~~~shell
+cmarkbrowser import-bookmarks feeds.opml    # add another list to yours
+cmarkbrowser export-bookmarks bookmarks.opml
+cmarkbrowser export-bookmarks -opml         # print it
+~~~
+
+**File, Import Bookmarks** and **File, Export Bookmarks** do the same and ask for
+a path. The extension, `.md`, `.markdown` or `.opml`, gives the format. An
+import only adds: folders are kept, an address you already have is skipped, and
+so is one that is not `http` or `https`. A feed reader's OPML is read from its
+`htmlUrl` where there is no `url`. An OPML file must be UTF-8. An export never
+replaces a file without asking, and the command never does.
+
 ## Links that are not pages
 
 - A link to an HTML page with a Markdown copy opens the copy.
@@ -292,10 +307,11 @@ bookmarks: reading-list.md
 | 0 | Success. |
 | 2 | Bad command line. |
 | 1 | `find` found nothing. |
-| 65 | `sync-bookmarks` cannot read a file or change it safely; or the page is not text, or its front matter is not valid; or the index file is not an index file or is newer than this program reads. |
-| 66 | A file `sync-bookmarks` needs is not there; or the page, path or index.md is not there, or `find` has no index to read; or `CMARKFIND_DIR` or `.cmarkfind` has no `cmarkfind.yaml`. |
+| 65 | `sync-bookmarks` cannot read a file or change it safely, or `import-bookmarks` cannot read the file given; or the page is not text, or its front matter is not valid; or the index file is not an index file or is newer than this program reads. |
+| 66 | A file `sync-bookmarks` needs, the file to import or the bookmarks to export is not there; or the page, path or index.md is not there, or `find` has no index to read; or `CMARKFIND_DIR` or `.cmarkfind` has no `cmarkfind.yaml`. |
 | 69 | The server cannot be reached. |
-| 74 | `sync-bookmarks` could not write. |
+| 73 | The `-debug` file or the export cannot be written, or the export's file is already there. |
+| 74 | `sync-bookmarks` or `import-bookmarks` could not write. |
 | 75 | `sync-bookmarks` found BonBon running, or a file changed after the preview; or the index file is locked. |
 | 77 | The operating system refused access to the path. |
 | 78 | `cmarkbrowser.yaml` or `cmarkfind.yaml` is wrong, or `sync-bookmarks` was run in a workspace with no `bonbon-bookmarks` key. |

@@ -1,6 +1,6 @@
-%cmarkbrowser(1) user manual | version 0.0.8 6a35416
+%cmarkbrowser(1) user manual | version 0.0.9 f3098f7
 % R. S. Doiel
-% 2026-12-10
+% 2026-12-11
 
 # NAME
 
@@ -15,6 +15,10 @@ cmarkbrowser dump [-style NAME] [-width N] URL|PATH
 cmarkbrowser find QUERY
 
 cmarkbrowser sync-bookmarks
+
+cmarkbrowser import-bookmarks FILE
+
+cmarkbrowser export-bookmarks [-opml] [FILE]
 
 cmarkbrowser init [DIR]
 
@@ -69,7 +73,8 @@ in it is not added twice. The sync-bookmarks verb, or Sync with BonBon in
 the Bookmarks menu, keeps it and BonBon's bookmarks the same; that menu's Build
 Bookmarks Index Set makes the pages it links to searchable. Open it with B, or give it as the
 argument, and follow its links like any page; b comes back to it. Edit it by
-hand if you like.
+hand if you like. Bookmarks move to and from other programs as Markdown or
+OPML, with the import-bookmarks and export-bookmarks verbs or the File menu.
 
 S replaces the footer with a search prompt; Tab cycles the targets Page, Search
 Index Set, Search All Index Sets and Service, Enter runs the query and Esc
@@ -174,6 +179,16 @@ sync-bookmarks
   first when its file needs a change. With no terminal the preview is printed
   and nothing is written. See cmarkbrowser-bookmarks(7).
 
+import-bookmarks FILE
+: Add the bookmarks of FILE, a .md, .markdown or .opml file, to the bookmarks
+  file, and say how many were added and skipped. Nothing already there is
+  changed or removed. See cmarkbrowser-bookmarks(7).
+
+export-bookmarks [-opml] [FILE]
+: Write the bookmarks to FILE, as Markdown or OPML by its extension. An
+  existing file is not replaced. With no FILE the Markdown is printed, or OPML
+  with -opml.
+
 init [DIR]
 : Write a starting cmarkbrowser.yaml, every setting commented out, and print its
   path. With DIR it goes in DIR/.cmarkbrowser, making a workspace of DIR;
@@ -259,12 +274,13 @@ The old corpus key is now db; a file that still has corpus is an error.
 
 65
 : sync-bookmarks cannot read a file, or cannot change it without losing
-  something. Or: the page is not Markdown (and not HTML), its front matter is not valid, or
+  something; import-bookmarks cannot read the file given. Or: the page is not Markdown (and not HTML), its front matter is not valid, or
   the file named is not text; or the index file is not an index file or is newer than
   this program reads.
 
 66
-: A file sync-bookmarks needs is not there. Or: the page is not there (404 or 410), the path named does not exist, the
+: A file sync-bookmarks needs is not there; the file import-bookmarks names is
+  not there, or export-bookmarks has no bookmarks file to read. Or: the page is not there (404 or 410), the path named does not exist, the
   directory named has no index.md, or find has no index to read. A directory
   chosen for cmarkfind, by CMARKFIND_DIR or .cmarkfind, has no cmarkfind.yaml.
 
@@ -275,10 +291,11 @@ The old corpus key is now db; a file that still has corpus is an error.
 : A bug.
 
 73
-: The -debug file cannot be created.
+: The -debug file cannot be created, or export-bookmarks cannot write its file
+  (one that is there already included).
 
 74
-: sync-bookmarks could not write.
+: sync-bookmarks or import-bookmarks could not write.
 
 75
 : The index file is locked by another program; try again. For sync-bookmarks:

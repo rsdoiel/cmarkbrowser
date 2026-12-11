@@ -24,20 +24,15 @@
 </nav>
 <section id="main-content">
 <h1 id="about-this-software">About this software</h1>
-<h2 id="cmarkbrowser-0.0.8">cmarkbrowser 0.0.8</h2>
+<h2 id="cmarkbrowser-0.0.9">cmarkbrowser 0.0.9</h2>
 <ul>
-<li>breaking: settings, bookmarks and history are in one directory
-(CMARKBROWSER_DIR, .cmarkbrowser, or your data directory), and
-cmarkfind.yaml names the index file; -db is gone. Read CHANGES.md before
-upgrading, and sync with BonBon once with v0.0.7 first</li>
-<li>new menus (File, Edit, View, History, Bookmarks, Search, Help), with
-Open Local File, Open Recent, Save As, Reload, View Source, your
-bookmarks and safe bookmark editing; q closes a menu or view</li>
-<li>a welcome page for a first start, paste into prompts, Esc cancels
-loads, downloads and builds, with progress</li>
-<li>fixed: a page could send escape sequences to the terminal</li>
-<li>known limitations: no count for a search or a local build, untried
-on Windows</li>
+<li>import and export bookmarks in Markdown or OPML: the
+import-bookmarks and export-bookmarks verbs and two File menu rows</li>
+<li>cmarkbrowser init [DIR] writes a starting configuration file or
+workspace</li>
+<li>autolinks are numbered links that can be followed</li>
+<li>known limitations: OPML that is not UTF-8 is not imported, no count
+for a search or a local build, untried on Windows</li>
 <li>needs cmarkfind v0.0.5 and markdownweb v0.0.12</li>
 </ul>
 <h2 id="authors">Authors</h2>

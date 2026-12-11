@@ -1,6 +1,6 @@
-%cmarkbrowser-menus(7) user manual | version 0.0.8 6a35416
+%cmarkbrowser-menus(7) user manual | version 0.0.9 f3098f7
 % R. S. Doiel
-% 2026-12-10
+% 2026-12-11
 
 # NAME
 
@@ -27,7 +27,8 @@ A row that does not apply is greyed, with the reason beside it: no previous
 page, no search yet, the index file is off, this site publishes no index, and so on.
 
 File
-: Open URL (o), Open Local File, Open Recent, Save As and Quit (q).
+: Open URL (o), Open Local File, Open Recent, Save As, Import Bookmarks,
+  Export Bookmarks and Quit (q).
   Open Local File takes a typed path: ~ is your home directory, Tab completes
   names, and a folder opens at its index.md. The file is a site of its own, as
   on the command line (see cmarkbrowser-local(7)). Open Recent lists History,
@@ -35,7 +36,9 @@ File
   is not there. Save As writes the page's Markdown, front matter included, to
   a path you type, and asks before replacing a file. It is greyed on a reader
   view, an image or file, and a source too big to have been read whole. XML and
-  text are saved as shown, without control characters.
+  text are saved as shown, without control characters. Import Bookmarks and
+  Export Bookmarks each ask for a path; Export asks before replacing a file and
+  is greyed until there are bookmarks (see cmarkbrowser-bookmarks(7)).
 
 Edit
 : Edit This Page (e), Find in This Page (/), Next Match (n) and Previous Match

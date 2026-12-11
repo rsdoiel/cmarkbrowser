@@ -160,3 +160,16 @@ func TestImportDoesNotCountLinksInABookmarksNotes(t *testing.T) {
 		t.Errorf("%+v, %v", r, err)
 	}
 }
+
+// An import that fails is not about BonBon's file.
+func TestImportErrorDoesNotBlameBonBon(t *testing.T) {
+	for _, src := range []string{"not xml", `<?xml version="1.0" encoding="ISO-8859-1"?><opml><body/></opml>`} {
+		_, err := Import(nil, []byte(src), FormatOPML)
+		if !errors.Is(err, ErrImportOPML) {
+			t.Errorf("%q: got %v, want ErrImportOPML", src, err)
+		}
+		if err != nil && strings.Contains(err.Error(), "BonBon") {
+			t.Errorf("%q: the message names BonBon: %v", src, err)
+		}
+	}
+}

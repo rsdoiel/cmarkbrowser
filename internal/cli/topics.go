@@ -89,7 +89,8 @@ A row that does not apply is greyed, with the reason beside it: no previous
 page, no search yet, the index file is off, this site publishes no index, and so on.
 
 File
-: Open URL (o), Open Local File, Open Recent, Save As and Quit (q).
+: Open URL (o), Open Local File, Open Recent, Save As, Import Bookmarks,
+  Export Bookmarks and Quit (q).
   Open Local File takes a typed path: ~ is your home directory, Tab completes
   names, and a folder opens at its index.md. The file is a site of its own, as
   on the command line (see cmarkbrowser-local(7)). Open Recent lists History,
@@ -97,7 +98,9 @@ File
   is not there. Save As writes the page's Markdown, front matter included, to
   a path you type, and asks before replacing a file. It is greyed on a reader
   view, an image or file, and a source too big to have been read whole. XML and
-  text are saved as shown, without control characters.
+  text are saved as shown, without control characters. Import Bookmarks and
+  Export Bookmarks each ask for a path; Export asks before replacing a file and
+  is greyed until there are bookmarks (see cmarkbrowser-bookmarks(7)).
 
 Edit
 : Edit This Page (e), Find in This Page (/), Next Match (n) and Previous Match
@@ -400,6 +403,27 @@ preview takes the page's place, y applies it, n, q or Esc closes it with nothing
 changed, and after a save over the last sync r restores and d deletes. A
 bookmarks page on screen is read again afterwards.
 
+# IMPORT AND EXPORT
+
+cmarkbrowser import-bookmarks FILE, or File, Import Bookmarks, adds the
+bookmarks of another list to yours. cmarkbrowser export-bookmarks FILE, or
+File, Export Bookmarks, writes yours out. The name's extension gives the
+format: .md, .markdown or .opml.
+
+An import only adds. It keeps folders, and skips an address already in your
+list, in any folder, or met twice in the file read. An address that is not http
+or https is skipped and counted. In OPML a headline with no url is read from
+its htmlUrl, as feed readers write it. The new ones go after the ones already
+in their folder. An OPML file must be UTF-8: one that declares another
+encoding is not read.
+
+An export to Markdown is the bookmarks file as it is. An export to OPML holds
+the bookmarks, their folders and dates, not the other text of the file. The verb
+never replaces a file; the menu asks first. With no FILE the verb prints the
+Markdown, and with -opml it prints OPML; -opml with a FILE is a usage error.
+
+Imported bookmarks reach BonBon at the next sync, as additions.
+
 # BOOKMARKS INDEX SET
 
 The Bookmarks menu's Build Bookmarks Index Set makes the index set named bookmarks
@@ -601,12 +625,13 @@ cmarkbrowser uses the exit codes of the workspace convention.
 
 65
 : sync-bookmarks cannot read a file, or cannot change it without losing
-  something. Or: the page is not Markdown (and not HTML), its front matter is not valid, or the
+  something; import-bookmarks cannot read the file given. Or: the page is not Markdown (and not HTML), its front matter is not valid, or the
   file named is not text; or the index file is not an index file or is newer than this
   program reads.
 
 66
-: A file sync-bookmarks needs is not there. Or: the page is not there (404 or 410), the path named does not exist, the
+: A file sync-bookmarks needs is not there; the file import-bookmarks names is
+  not there, or export-bookmarks has no bookmarks file to read. Or: the page is not there (404 or 410), the path named does not exist, the
   directory named has no index.md, or find has no index to read. A directory
   chosen for cmarkfind, by CMARKFIND_DIR or .cmarkfind, has no cmarkfind.yaml.
 
@@ -617,10 +642,11 @@ cmarkbrowser uses the exit codes of the workspace convention.
 : A bug.
 
 73
-: The -debug file cannot be created.
+: The -debug file cannot be created, or export-bookmarks cannot write its file
+  (one that is there already included).
 
 74
-: sync-bookmarks could not write.
+: sync-bookmarks or import-bookmarks could not write.
 
 75
 : The index file is locked by another program; try again. For sync-bookmarks:

@@ -33,6 +33,9 @@ reference</h1>
 <p>cmarkbrowser dump [-style NAME] [-width N] URL|PATH</p>
 <p>cmarkbrowser find QUERY</p>
 <p>cmarkbrowser sync-bookmarks</p>
+<p>cmarkbrowser import-bookmarks FILE</p>
+<p>cmarkbrowser export-bookmarks [-opml] [FILE]</p>
+<p>cmarkbrowser init [DIR]</p>
 <p>cmarkbrowser help [TOPIC]</p>
 <p>cmarkbrowser version</p>
 <p>cmarkbrowser license</p>
@@ -77,8 +80,9 @@ page already in it is not added twice. The sync-bookmarks verb, or Sync
 with BonBon in the Bookmarks menu, keeps it and BonBon’s bookmarks the
 same; that menu’s Build Bookmarks Index Set makes the pages it links to
 searchable. Open it with B, or give it as the argument, and follow its
-links like any page; b comes back to it. Edit it by hand if you
-like.</p>
+links like any page; b comes back to it. Edit it by hand if you like.
+Bookmarks move to and from other programs as Markdown or OPML, with the
+import-bookmarks and export-bookmarks verbs or the File menu.</p>
 <p>S replaces the footer with a search prompt; Tab cycles the targets
 Page, Search Index Set, Search All Index Sets and Service, Enter runs
 the query and Esc abandons it. Only Service sends the words you type to
@@ -193,6 +197,26 @@ no. Quit BonBon first when its file needs a change. With no terminal the
 preview is printed and nothing is written. See
 cmarkbrowser-bookmarks(7).
 </dd>
+<dt>import-bookmarks FILE</dt>
+<dd>
+Add the bookmarks of FILE, a .md, .markdown or .opml file, to the
+bookmarks file, and say how many were added and skipped. Nothing already
+there is changed or removed. See cmarkbrowser-bookmarks(7).
+</dd>
+<dt>export-bookmarks [-opml] [FILE]</dt>
+<dd>
+Write the bookmarks to FILE, as Markdown or OPML by its extension. An
+existing file is not replaced. With no FILE the Markdown is printed, or
+OPML with -opml.
+</dd>
+<dt>init [DIR]</dt>
+<dd>
+Write a starting cmarkbrowser.yaml, every setting commented out, and
+print its path. With DIR it goes in DIR/.cmarkbrowser, making a
+workspace of DIR; without, in the directory CONFIGURATION chooses.
+Missing folders are made and a file that is there is never changed. See
+cmarkbrowser-config(7).
+</dd>
 <dt>-debug FILE</dt>
 <dd>
 Append a log of the session to FILE, one JSON object per line: every key
@@ -212,14 +236,14 @@ memory of the last sync. It is the first of these that applies:</p>
 <li>the directory the CMARKBROWSER_DIR variable names (made when first
 needed)</li>
 <li>.cmarkbrowser in the working directory (that one only, never a
-parent’s; you make it, cmarkbrowser never does)</li>
+parent’s; you make it, with init or mkdir)</li>
 <li>cmarkbrowser in your data directory: ~/.local/share/cmarkbrowser
 ($XDG_DATA_HOME is used when set), on macOS ~/Library/Application
 Support/cmarkbrowser, on Windows %LocalAppData%</li>
 </ol>
 <p>The first two make a workspace, with bookmarks and history of its
-own: mkdir .cmarkbrowser is all it takes. Nothing is layered, so a
-workspace reads only its own configuration file.</p>
+own: cmarkbrowser init DIR makes one. Nothing is layered, so a workspace
+reads only its own configuration file.</p>
 <p>By default the configuration file is
 ~/.local/share/cmarkbrowser/cmarkbrowser.yaml. It is read before
 anything is fetched. A missing file is fine; a file that is there and
@@ -286,16 +310,19 @@ Bad command line.
 <dt>65</dt>
 <dd>
 sync-bookmarks cannot read a file, or cannot change it without losing
-something. Or: the page is not Markdown (and not HTML), its front matter
-is not valid, or the file named is not text; or the index file is not an
-index file or is newer than this program reads.
+something; import-bookmarks cannot read the file given. Or: the page is
+not Markdown (and not HTML), its front matter is not valid, or the file
+named is not text; or the index file is not an index file or is newer
+than this program reads.
 </dd>
 <dt>66</dt>
 <dd>
-A file sync-bookmarks needs is not there. Or: the page is not there (404
-or 410), the path named does not exist, the directory named has no
-index.md, or find has no index to read. A directory chosen for
-cmarkfind, by CMARKFIND_DIR or .cmarkfind, has no cmarkfind.yaml.
+A file sync-bookmarks needs is not there; the file import-bookmarks
+names is not there, or export-bookmarks has no bookmarks file to read.
+Or: the page is not there (404 or 410), the path named does not exist,
+the directory named has no index.md, or find has no index to read. A
+directory chosen for cmarkfind, by CMARKFIND_DIR or .cmarkfind, has no
+cmarkfind.yaml.
 </dd>
 <dt>69</dt>
 <dd>
@@ -307,11 +334,12 @@ A bug.
 </dd>
 <dt>73</dt>
 <dd>
-The -debug file cannot be created.
+The -debug file cannot be created, or export-bookmarks cannot write its
+file (one that is there already included).
 </dd>
 <dt>74</dt>
 <dd>
-sync-bookmarks could not write.
+sync-bookmarks or import-bookmarks could not write.
 </dd>
 <dt>75</dt>
 <dd>

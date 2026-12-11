@@ -30,6 +30,8 @@ var (
 	ErrFormat = errors.New("the name must end in .md, .markdown or .opml")
 	// ErrNotText marks a Markdown source that is not UTF-8 text.
 	ErrNotText = errors.New("it is not text")
+	// ErrImportOPML marks an OPML source that cannot be imported.
+	ErrImportOPML = errors.New("cannot read the OPML")
 )
 
 /** FormatOf says which format a file's name asks for, by its extension in any
@@ -84,7 +86,7 @@ type Imported struct {
  *
  * Returns:
  *   Imported — the new file and the counts; zero with an error
- *   error — wraps ErrOutline, ErrNotText or ErrEdit
+ *   error — wraps ErrImportOPML, ErrNotText or ErrEdit
  *
  * Example:
  *   r, err := bookmarks.Import(list, src, bookmarks.FormatOPML)
@@ -180,11 +182,11 @@ func outlineEntries(src []byte) ([]Entry, int, error) {
 		if err == nil {
 			err = errors.New("it is not an OPML outline with a body")
 		}
-		return nil, 0, fmt.Errorf("%w: %s", ErrOutline, err)
+		return nil, 0, fmt.Errorf("%w: %s", ErrImportOPML, err)
 	}
 	doc, err := opml.Parse(src)
 	if err != nil {
-		return nil, 0, fmt.Errorf("%w: %s", ErrOutline, err)
+		return nil, 0, fmt.Errorf("%w: %s", ErrImportOPML, err)
 	}
 	var entries []Entry
 	skipped := 0

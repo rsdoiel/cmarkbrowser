@@ -1,6 +1,6 @@
-%cmarkbrowser-bookmarks(7) user manual | version 0.0.8 6a35416
+%cmarkbrowser-bookmarks(7) user manual | version 0.0.9 f3098f7
 % R. S. Doiel
-% 2026-12-10
+% 2026-12-11
 
 # NAME
 
@@ -98,6 +98,27 @@ In the browser the Bookmarks menu's Sync with BonBon does the same: the
 preview takes the page's place, y applies it, n, q or Esc closes it with nothing
 changed, and after a save over the last sync r restores and d deletes. A
 bookmarks page on screen is read again afterwards.
+
+# IMPORT AND EXPORT
+
+cmarkbrowser import-bookmarks FILE, or File, Import Bookmarks, adds the
+bookmarks of another list to yours. cmarkbrowser export-bookmarks FILE, or
+File, Export Bookmarks, writes yours out. The name's extension gives the
+format: .md, .markdown or .opml.
+
+An import only adds. It keeps folders, and skips an address already in your
+list, in any folder, or met twice in the file read. An address that is not http
+or https is skipped and counted. In OPML a headline with no url is read from
+its htmlUrl, as feed readers write it. The new ones go after the ones already
+in their folder. An OPML file must be UTF-8: one that declares another
+encoding is not read.
+
+An export to Markdown is the bookmarks file as it is. An export to OPML holds
+the bookmarks, their folders and dates, not the other text of the file. The verb
+never replaces a file; the menu asks first. With no FILE the verb prints the
+Markdown, and with -opml it prints OPML; -opml with a FILE is a usage error.
+
+Imported bookmarks reach BonBon at the next sync, as additions.
 
 # BOOKMARKS INDEX SET
 

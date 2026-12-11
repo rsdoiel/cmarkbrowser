@@ -232,6 +232,20 @@ bookmarks, press <code>Tab</code> until it is focused and choose
 <strong>Edit This Bookmark</strong>: <code>Tab</code> moves between
 label and address, <code>Enter</code> saves, <code>Esc</code>
 cancels.</p>
+<h3 id="moving-bookmarks-to-and-from-other-programs">Moving bookmarks to
+and from other programs</h3>
+<pre class="shell"><code>cmarkbrowser import-bookmarks feeds.opml    # add another list to yours
+cmarkbrowser export-bookmarks bookmarks.opml
+cmarkbrowser export-bookmarks -opml         # print it</code></pre>
+<p><strong>File, Import Bookmarks</strong> and <strong>File, Export
+Bookmarks</strong> do the same and ask for a path. The extension,
+<code>.md</code>, <code>.markdown</code> or <code>.opml</code>, gives
+the format. An import only adds: folders are kept, an address you
+already have is skipped, and so is one that is not <code>http</code> or
+<code>https</code>. A feed reader’s OPML is read from its
+<code>htmlUrl</code> where there is no <code>url</code>. An OPML file
+must be UTF-8. An export never replaces a file without asking, and the
+command never does.</p>
 <h2 id="links-that-are-not-pages">Links that are not pages</h2>
 <ul>
 <li>A link to an HTML page with a Markdown copy opens the copy.</li>
@@ -295,15 +309,22 @@ only);</li>
 <code>%LocalAppData%\cmarkbrowser</code>).</li>
 </ol>
 <h3 id="a-workspace">A workspace</h3>
-<pre class="shell"><code>mkdir .cmarkbrowser</code></pre>
-<p>Started in that folder, cmarkbrowser now has bookmarks, history and
-settings of its own and leaves yours alone. Two things are held back
-there. Synchronizing with BonBon needs <code>bonbon-bookmarks</code> set
-in the workspace’s <code>cmarkbrowser.yaml</code>, so research bookmarks
-do not end up in BonBon by accident. <strong>Build Bookmarks Index
-Set</strong> needs the workspace to have cmarkfind’s own too
-(<code>cmarkfind init</code> in <code>.cmarkfind</code>), or it would
-replace the index set made from your own bookmarks.</p>
+<pre class="shell"><code>cmarkbrowser init ~/Laboratory</code></pre>
+<p>This writes
+<code>~/Laboratory/.cmarkbrowser/cmarkbrowser.yaml</code>, with every
+setting commented out, and never changes a file that is there.
+<code>cmarkbrowser init</code> with no folder writes the file in
+whichever directory is in use. Only the folder you start in is looked
+at, so set <code>CMARKBROWSER_DIR</code> to use the workspace from its
+subfolders. Started in that folder, cmarkbrowser now has bookmarks,
+history and settings of its own and leaves yours alone. Two things are
+held back there. Synchronizing with BonBon needs
+<code>bonbon-bookmarks</code> set in the workspace’s
+<code>cmarkbrowser.yaml</code>, so research bookmarks do not end up in
+BonBon by accident. <strong>Build Bookmarks Index Set</strong> needs the
+workspace to have cmarkfind’s own too (<code>cmarkfind init</code> in
+<code>.cmarkfind</code>), or it would replace the index set made from
+your own bookmarks.</p>
 <h3 id="settings">Settings</h3>
 <p><code>cmarkbrowser.yaml</code> is optional, and cmarkbrowser reads it
 before it fetches anything. All its settings are optional:
@@ -317,9 +338,9 @@ records nothing; <code>bonbon-bookmarks</code> is BonBon’s file for
 ascii) and <code>width</code> are the defaults of <code>dump</code>. A
 relative path starts at the directory that holds the file;
 <code>~</code> is not expanded.</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">user-agent</span><span class="kw">:</span><span class="at"> cmarkbrowser/0.0.8 (+https://example.org/about)</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bookmarks</span><span class="kw">:</span><span class="at"> reading-list.md</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">user-agent</span><span class="kw">:</span><span class="at"> cmarkbrowser/0.0.8 (+https://example.org/about)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bookmarks</span><span class="kw">:</span><span class="at"> reading-list.md</span></span></code></pre></div>
 <h2 id="exit-codes">Exit codes</h2>
 <table>
 <colgroup>
@@ -347,15 +368,17 @@ class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb5-1"><a href="
 </tr>
 <tr>
 <td>65</td>
-<td><code>sync-bookmarks</code> cannot read a file or change it safely;
-or the page is not text, or its front matter is not valid; or the index
-file is not an index file or is newer than this program reads.</td>
+<td><code>sync-bookmarks</code> cannot read a file or change it safely,
+or <code>import-bookmarks</code> cannot read the file given; or the page
+is not text, or its front matter is not valid; or the index file is not
+an index file or is newer than this program reads.</td>
 </tr>
 <tr>
 <td>66</td>
-<td>A file <code>sync-bookmarks</code> needs is not there; or the page,
-path or index.md is not there, or <code>find</code> has no index to
-read; or <code>CMARKFIND_DIR</code> or <code>.cmarkfind</code> has no
+<td>A file <code>sync-bookmarks</code> needs, the file to import or the
+bookmarks to export is not there; or the page, path or index.md is not
+there, or <code>find</code> has no index to read; or
+<code>CMARKFIND_DIR</code> or <code>.cmarkfind</code> has no
 <code>cmarkfind.yaml</code>.</td>
 </tr>
 <tr>
@@ -363,8 +386,14 @@ read; or <code>CMARKFIND_DIR</code> or <code>.cmarkfind</code> has no
 <td>The server cannot be reached.</td>
 </tr>
 <tr>
+<td>73</td>
+<td>The <code>-debug</code> file or the export cannot be written, or the
+export’s file is already there.</td>
+</tr>
+<tr>
 <td>74</td>
-<td><code>sync-bookmarks</code> could not write.</td>
+<td><code>sync-bookmarks</code> or <code>import-bookmarks</code> could
+not write.</td>
 </tr>
 <tr>
 <td>75</td>

@@ -36,7 +36,7 @@ const appName = "cmarkbrowser"
 const defaultHistory = "history.md"
 
 // verbs are the words that start a command; no verb means open.
-var verbs = []string{"open", "dump", "find", "sync-bookmarks", "help", "version", "license"}
+var verbs = []string{"open", "dump", "find", "sync-bookmarks", "init", "help", "version", "license"}
 
 // removedOptions name what replaced each option the verbs and the
 // configuration file took over.
@@ -68,8 +68,8 @@ func usageError(err error) error {
 /** Run parses the command line and runs the program. It never calls os.Exit.
  *
  * The command line is [-debug FILE] [VERB] [OPTIONS] [ARGUMENT],
- * where VERB is open (the default), dump, find, sync-bookmarks, help, version or
- * license. The
+ * where VERB is open (the default), dump, find, sync-bookmarks, init, help,
+ * version or license. The
  * per-user choices (bookmarks, history, db, style, width) are keys of the
  * configuration file.
  *
@@ -130,6 +130,8 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return fail(stderr, fmt.Errorf("%w: -width %d is negative", ErrUsage, widthOpt))
 	}
 	switch verb {
+	case "init":
+		return runInit(rest, stdout, stderr)
 	case "help":
 		switch {
 		case len(rest) > 1:

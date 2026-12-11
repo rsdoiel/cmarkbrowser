@@ -25,6 +25,8 @@ const HelpText = `%{app_name}(1) user manual | version {version} {release_hash}
 
 {app_name} sync-bookmarks
 
+{app_name} init [DIR]
+
 {app_name} help [TOPIC]
 
 {app_name} version
@@ -181,6 +183,12 @@ sync-bookmarks
   first when its file needs a change. With no terminal the preview is printed
   and nothing is written. See {app_name}-bookmarks(7).
 
+init [DIR]
+: Write a starting {app_name}.yaml, every setting commented out, and print its
+  path. With DIR it goes in DIR/.{app_name}, making a workspace of DIR;
+  without, in the directory CONFIGURATION chooses. Missing folders are made and
+  a file that is there is never changed. See {app_name}-config(7).
+
 -debug FILE
 : Append a log of the session to FILE, one JSON object per line: every key
   pressed, every address tried (the same address, the page's declared Markdown
@@ -198,13 +206,13 @@ is the first of these that applies:
 
 1. the directory the CMARKBROWSER_DIR variable names (made when first needed)
 2. .{app_name} in the working directory (that one only, never a parent's; you
-   make it, {app_name} never does)
+   make it, with init or mkdir)
 3. {app_name} in your data directory: ~/.local/share/{app_name}
    ($XDG_DATA_HOME is used when set), on macOS
    ~/Library/Application Support/{app_name}, on Windows %LocalAppData%\{app_name}
 
 The first two make a workspace, with bookmarks and history of its own:
-mkdir .{app_name} is all it takes. Nothing is layered, so a workspace reads
+{app_name} init DIR makes one. Nothing is layered, so a workspace reads
 only its own configuration file.
 
 By default the configuration file is

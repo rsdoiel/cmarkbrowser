@@ -254,10 +254,14 @@ these that applies:
 ### A workspace
 
 ~~~shell
-mkdir .cmarkbrowser
+cmarkbrowser init ~/Laboratory
 ~~~
 
-Started in that folder, cmarkbrowser now has bookmarks, history and settings of
+This writes `~/Laboratory/.cmarkbrowser/cmarkbrowser.yaml`, with every setting
+commented out, and never changes a file that is there. `cmarkbrowser init` with
+no folder writes the file in whichever directory is in use. Only the folder you
+start in is looked at, so set `CMARKBROWSER_DIR` to use the workspace from its
+subfolders. Started in that folder, cmarkbrowser now has bookmarks, history and settings of
 its own and leaves yours alone. Two things are held back there. Synchronizing
 with BonBon needs `bonbon-bookmarks` set in the workspace's
 `cmarkbrowser.yaml`, so research bookmarks do not end up in BonBon by accident.

@@ -518,16 +518,24 @@ It is the first of these that applies:
 
 1. the directory the CMARKBROWSER_DIR variable names (made when first needed)
 2. .cmarkbrowser in the working directory (that one only, never a parent's; you
-   make it, cmarkbrowser never does)
+   make it, with init or mkdir)
 3. cmarkbrowser in your data directory: ~/.local/share/cmarkbrowser
    ($XDG_DATA_HOME is used when set), on macOS
    ~/Library/Application Support/cmarkbrowser, on Windows
    %LocalAppData%\cmarkbrowser
 
-The first two make a workspace, with bookmarks and history of its own: mkdir
-.cmarkbrowser is all it takes. Nothing is layered, so a workspace reads only its
-own configuration file. A .cmarkbrowser that comes with something you cloned
+The first two make a workspace, with bookmarks and history of its own.
+Nothing is layered, so a workspace reads only its own configuration file. A .cmarkbrowser that comes with something you cloned
 decides where your bookmarks and history are written when you start there.
+
+cmarkbrowser init DIR makes DIR a workspace: it writes DIR/.cmarkbrowser/
+cmarkbrowser.yaml with every setting commented out. cmarkbrowser init alone
+writes the file in the directory chosen above. Missing folders are made and a
+file that is there is never changed. Since a parent's .cmarkbrowser is not
+looked for, name it in CMARKBROWSER_DIR to use a workspace from its subfolders. init
+makes nothing of cmarkfind's; for index sets of its own, run cmarkfind init in
+a .cmarkfind there. A folder named init is opened as ./init. Exit 0, also when
+the file is there; 2 for bad arguments; 73 or 77 when it cannot be written.
 
 By default the configuration file is
 ~/.local/share/cmarkbrowser/cmarkbrowser.yaml. It is read before anything is

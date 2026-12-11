@@ -16,6 +16,8 @@ cmarkbrowser find QUERY
 
 cmarkbrowser sync-bookmarks
 
+cmarkbrowser init [DIR]
+
 cmarkbrowser help [TOPIC]
 
 cmarkbrowser version
@@ -172,6 +174,12 @@ sync-bookmarks
   first when its file needs a change. With no terminal the preview is printed
   and nothing is written. See cmarkbrowser-bookmarks(7).
 
+init [DIR]
+: Write a starting cmarkbrowser.yaml, every setting commented out, and print its
+  path. With DIR it goes in DIR/.cmarkbrowser, making a workspace of DIR;
+  without, in the directory CONFIGURATION chooses. Missing folders are made and
+  a file that is there is never changed. See cmarkbrowser-config(7).
+
 -debug FILE
 : Append a log of the session to FILE, one JSON object per line: every key
   pressed, every address tried (the same address, the page's declared Markdown
@@ -189,13 +197,13 @@ is the first of these that applies:
 
 1. the directory the CMARKBROWSER_DIR variable names (made when first needed)
 2. .cmarkbrowser in the working directory (that one only, never a parent's; you
-   make it, cmarkbrowser never does)
+   make it, with init or mkdir)
 3. cmarkbrowser in your data directory: ~/.local/share/cmarkbrowser
    ($XDG_DATA_HOME is used when set), on macOS
    ~/Library/Application Support/cmarkbrowser, on Windows %LocalAppData%\cmarkbrowser
 
 The first two make a workspace, with bookmarks and history of its own:
-mkdir .cmarkbrowser is all it takes. Nothing is layered, so a workspace reads
+cmarkbrowser init DIR makes one. Nothing is layered, so a workspace reads
 only its own configuration file.
 
 By default the configuration file is

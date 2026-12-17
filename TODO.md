@@ -183,6 +183,15 @@ https://rsdoiel.github.io/blog/index.md and https://rsdoiel.github.io/antenna/in
 
 - [ ] cmarkbrowser keeps a list, in its configuration directory, of sites to be indexed; `cmarkbrowser export-search-sites` prints it, to be piped to `cmarkfind import-search-sites` (cmarkfind's side is a cmarkfind session). Goes with issue #1 and cmarkbrowser DR-0012 items 4 and 8.
 
+## Interactive Markdown web, after BonBon (exploration, 2026-12-17)
+
+Notes: `agents/projects/bonbon/notes/interactive-markdown-web-exploration-20261217.md` in the Laboratory workspace.
+
+- [ ] Explore live reload: read `urlUpdateSocket` from a site's `bonbon.json`, send `watch <url>` on a WebSocket, and reload on `update`.
+- [ ] Explore editing as BonBon does it: a page with `urlForEditing` in its front matter opens (or shows) that web editor; reload on request. `e` keeps editing local files.
+- [ ] Explore the editor's return trip (`urlForReturn`, `screenname`, `feedItem`): whether a terminal program needs it, and how it would arrive without taking `bon://` from BonBon or when used over SSH.
+- [ ] Check that `S` finds `cmarkfind server` through `bonbon.json` once cmarkfind serves it (cmarkfind DR-0036).
+
 ## GitHub
 
 - [ ] issue #10 Explore glamour image support in v2.1.0 release
